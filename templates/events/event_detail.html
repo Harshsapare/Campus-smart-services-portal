@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="detail-card">
+<h1>{{ event.title }}</h1>
+<p>{{ event.description }}</p>
+<hr>
+<p><strong>📍 Location:</strong> {{ event.location }}</p>
+<p><strong>📅 Date:</strong> {{ event.event_date|date:"d M Y, h:i A" }}</p>
+<p><strong>👥 Capacity:</strong> {{ event.capacity }}</p>
+<p><strong>🎟️ Registered:</strong> {{ registration_count }}</p>
+<p><strong>🪑 Seats Remaining:</strong> {{ seats_remaining }}</p>
+{% if registered %}
+<div class="success-message">
+You are already registered for this event.
+</div>
+{% elif is_full %}
+<div class="cancelled-message">
+This event is currently full.
+</div>
+{% else %}
+<form method="POST" action="{% url 'register_event' event.id %}">
+{% csrf_token %}
+<button type="submit">Register for Event</button>
+</form>
+{% endif %}
+<br>
+<a href="{% url 'event_list' %}">← Back to Events</a>
+</div>
+{% endblock %}

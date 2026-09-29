@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="dashboard-header">
+<div>
+<h1>Hello, {{ user.username }} 👋</h1>
+<p>Welcome back to your Campus Smart Services dashboard.</p>
+</div>
+<a href="{% url 'profile' %}" class="dashboard-profile-link">My Profile</a>
+</div>
+
+<div class="stats-grid">
+<div class="stat-card">
+<h3>🛠️ Complaints</h3>
+<p>{{ complaints_count }}</p>
+<a href="{% url 'complaint_list' %}">View Complaints →</a>
+</div>
+<div class="stat-card">
+<h3>🍱 Food Orders</h3>
+<p>{{ food_orders_count }}</p>
+<a href="{% url 'food_orders' %}">View Orders →</a>
+</div>
+<div class="stat-card">
+<h3>🎉 Events</h3>
+<p>{{ events_count }}</p>
+<a href="{% url 'my_events' %}">View Events →</a>
+</div>
+<div class="stat-card">
+<h3>🏠 Hostel Requests</h3>
+<p>{{ hostel_requests_count }}</p>
+<a href="{% url 'hostel_request_list' %}">View Requests →</a>
+</div>
+</div>
+
+<div class="quick-actions">
+<h2>Campus Services</h2>
+<a href="{% url 'complaint_list' %}" class="action-card">
+<h3>🛠️ Complaints</h3>
+<p>Report and track campus problems.</p>
+</a>
+<a href="{% url 'food_menu' %}" class="action-card">
+<h3>🍱 Food Menu</h3>
+<p>View campus food and place orders.</p>
+</a>
+<a href="{% url 'event_list' %}" class="action-card">
+<h3>🎉 Campus Events</h3>
+<p>View events and register for them.</p>
+</a>
+<a href="{% url 'hostel_request_list' %}" class="action-card">
+<h3>🏠 Hostel Services</h3>
+<p>Submit and track hostel requests.</p>
+</a>
+<a href="{% url 'notice_list' %}" class="action-card">
+<h3>📢 Campus Notices</h3>
+<p>View important campus announcements.</p>
+</a>
+<a href="{% url 'profile' %}" class="action-card">
+<h3>👤 My Profile</h3>
+<p>View and update your student profile.</p>
+</a>
+</div>
+
+<div class="dashboard-columns">
+<section class="dashboard-section">
+<div class="section-title">
+<h2>Recent Complaints</h2>
+<a href="{% url 'complaint_list' %}">View All</a>
+</div>
+{% for complaint in recent_complaints %}
+<div class="activity-card">
+<div>
+<h3>{{ complaint.title }}</h3>
+<p>{{ complaint.category }} · {{ complaint.created_at|date:"d M Y" }}</p>
+</div>
+<span class="mini-status">{{ complaint.status }}</span>
+</div>
+{% empty %}
+<div class="empty-activity">
+<p>No complaints submitted yet.</p>
+<a href="{% url 'create_complaint' %}">Submit a complaint</a>
+</div>
+{% endfor %}
+</section>
+
+<section class="dashboard-section">
+<div class="section-title">
+<h2>Recent Food Orders</h2>
+<a href="{% url 'food_orders' %}">View All</a>
+</div>
+{% for order in recent_orders %}
+<div class="activity-card">
+<div>
+<h3>Order #{{ order.id }}</h3>
+<p>{{ order.ordered_at|date:"d M Y, h:i A" }}</p>
+</div>
+<span class="mini-status">{{ order.status }}</span>
+</div>
+{% empty %}
+<div class="empty-activity">
+<p>No food orders yet.</p>
+<a href="{% url 'food_menu' %}">Order food</a>
+</div>
+{% endfor %}
+</section>
+
+<section class="dashboard-section">
+<div class="section-title">
+<h2>My Upcoming Events</h2>
+<a href="{% url 'my_events' %}">View All</a>
+</div>
+{% for registration in upcoming_events %}
+<div class="activity-card">
+<div>
+<h3>{{ registration.event.title }}</h3>
+<p>{{ registration.event.event_date|date:"d M Y, h:i A" }}</p>
+</div>
+<span class="event-tag">Registered</span>
+</div>
+{% empty %}
+<div class="empty-activity">
+<p>You haven't registered for any events.</p>
+<a href="{% url 'event_list' %}">Explore Events</a>
+</div>
+{% endfor %}
+</section>
+
+<section class="dashboard-section">
+<div class="section-title">
+<h2>Hostel Requests</h2>
+<a href="{% url 'hostel_request_list' %}">View All</a>
+</div>
+{% for hostel_request in recent_hostel_requests %}
+<div class="activity-card">
+<div>
+<h3>{{ hostel_request.request_type }}</h3>
+<p>Room {{ hostel_request.room_number }} · {{ hostel_request.created_at|date:"d M Y" }}</p>
+</div>
+<span class="mini-status">{{ hostel_request.status }}</span>
+</div>
+{% empty %}
+<div class="empty-activity">
+<p>No hostel requests yet.</p>
+<a href="{% url 'create_hostel_request' %}">Create Request</a>
+</div>
+{% endfor %}
+</section>
+</div>
+
+<section class="notice-section">
+<div class="section-title">
+<h2>Latest Campus Notices</h2>
+<a href="{% url 'notice_list' %}">View All Notices</a>
+</div>
+{% for notice in notices %}
+<div class="notice-card">
+<h3>{{ notice.title }}</h3>
+<p>{{ notice.content|truncatewords:30 }}</p>
+<small>{{ notice.created_at|date:"d M Y" }}</small>
+</div>
+{% empty %}
+<div class="empty-activity">
+<p>No new notices.</p>
+</div>
+{% endfor %}
+</section>
+{% endblock %}

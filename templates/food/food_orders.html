@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+<div>
+<h1>My Food Orders</h1>
+<p>View your previous food orders and their status.</p>
+</div>
+<a href="{% url 'food_menu' %}" class="button-link">Order Food</a>
+</div>
+{% for order in orders %}
+<div class="food-order-card">
+<div class="order-header">
+<h2>Order #{{ order.id }}</h2>
+<span class="status-badge status-{{ order.status|lower|cut:' ' }}">{{ order.status }}</span>
+</div>
+<p><strong>Ordered:</strong> {{ order.ordered_at|date:"d M Y, h:i A" }}</p>
+{% if order.status != "Cancelled" %}
+<div class="order-progress">
+<div class="progress-step {% if order.status == 'Placed' or order.status == 'Preparing' or order.status == 'Ready' or order.status == 'Completed' %}active{% endif %}">
+<span>1</span>
+<p>Placed</p>
+</div>
+<div class="progress-line"></div>
+<div class="progress-step {% if order.status == 'Preparing' or order.status == 'Ready' or order.status == 'Completed' %}active{% endif %}">
+<span>2</span>
+<p>Preparing</p>
+</div>
+<div class="progress-line"></div>
+<div class="progress-step {% if order.status == 'Ready' or order.status == 'Completed' %}active{% endif %}">
+<span>3</span>
+<p>Ready</p>
+</div>
+<div class="progress-line"></div>
+<div class="progress-step {% if order.status == 'Completed' %}active{% endif %}">
+<span>4</span>
+<p>Completed</p>
+</div>
+</div>
+{% else %}
+<div class="cancelled-message">
+<strong>Order Cancelled</strong>
+<p>This order has been cancelled.</p>
+</div>
+{% endif %}
+<h3>Items</h3>
+<ul>
+{% for item in order.items.all %}
+<li>{{ item.food_item.name }} × {{ item.quantity }} — ₹{{ item.food_item.price|floatformat:2 }} each</li>
+{% endfor %}
+</ul>
+<div class="order-total">
+<strong>Total Amount: ₹{{ order.total_price|floatformat:2 }}</strong>
+</div>
+{% if order.status == "Placed" %}
+<form method="POST" action="{% url 'cancel_order' order.id %}" class="cancel-form">
+{% csrf_token %}
+<button type="submit" class="cancel-button">Cancel Order</button>
+</form>
+{% endif %}
+</div>
+{% empty %}
+<div class="empty-card">
+<h2>No food orders yet</h2>
+<p>You have not placed any food orders.</p>
+<a href="{% url 'food_menu' %}" class="button-link">View Food Menu</a>
+</div>
+{% endfor %}
+{% endblock %}

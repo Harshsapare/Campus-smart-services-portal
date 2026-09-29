@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="form-card">
+<h1>Place Food Order</h1>
+<p>Select the quantity for each food item you want.</p>
+<form method="POST">
+{% csrf_token %}
+{{ form.non_field_errors }}
+{% for field in form %}
+<div class="food-order-row">
+<div>
+<strong>{{ field.label }}</strong>
+</div>
+<div>
+{{ field }}
+</div>
+</div>
+{% if field.errors %}
+<div class="error">{{ field.errors }}</div>
+{% endif %}
+{% endfor %}
+<button type="submit">Place Order</button>
+</form>
+<br>
+<a href="{% url 'food_menu' %}">← Back to Food Menu</a>
+</div>
+{% endblock %}

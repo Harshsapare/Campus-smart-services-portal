@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+<div>
+<h1>My Hostel Requests</h1>
+<p>Submit and track your hostel service requests.</p>
+</div>
+<a href="{% url 'create_hostel_request' %}" class="button-link">+ New Request</a>
+</div>
+{% for hostel_request in requests %}
+<div class="complaint-card">
+<div class="complaint-info">
+<h2>{{ hostel_request.request_type }}</h2>
+<p>{{ hostel_request.description|truncatewords:25 }}</p>
+<div class="complaint-meta">
+<span><strong>Room:</strong> {{ hostel_request.room_number }}</span>
+<span><strong>Submitted:</strong> {{ hostel_request.created_at|date:"d M Y, h:i A" }}</span>
+<span><strong>Updated:</strong> {{ hostel_request.updated_at|date:"d M Y, h:i A" }}</span>
+</div>
+</div>
+<div class="complaint-side">
+<div class="complaint-status-box hostel-status-box">
+<span class="status-label">STATUS</span>
+<strong>{{ hostel_request.status }}</strong>
+</div>
+<a href="{% url 'hostel_request_detail' hostel_request.id %}" class="button-link">View Details</a>
+</div>
+</div>
+{% empty %}
+<div class="empty-card">
+<h2>No Hostel Requests Yet</h2>
+<p>You have not submitted any hostel service requests.</p>
+<a href="{% url 'create_hostel_request' %}" class="button-link">Create Request</a>
+</div>
+{% endfor %}
+{% endblock %}
