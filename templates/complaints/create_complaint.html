@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="form-card">
+    <h1>Submit a Complaint</h1>
+    <p>
+        Report a problem on campus.
+    </p>
+    <form method="POST">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">
+            Submit Complaint
+        </button>
+    </form>
+</div>
+{% endblock %}

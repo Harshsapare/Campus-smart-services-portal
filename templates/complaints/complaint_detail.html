@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="detail-card">
+<div class="detail-header">
+<div>
+<h1>{{ complaint.title }}</h1>
+<p>Complaint #{{ complaint.id }}</p>
+</div>
+</div>
+<div class="complaint-detail-status">
+<span>Current Status</span>
+<strong>{{ complaint.status }}</strong>
+</div>
+<hr>
+<div class="detail-info">
+<p><strong>Category:</strong> {{ complaint.category }}</p>
+<p><strong>Location:</strong> {{ complaint.location }}</p>
+<p><strong>Description:</strong></p>
+<div class="description-box">{{ complaint.description|linebreaks }}</div>
+<p><strong>Submitted:</strong> {{ complaint.created_at|date:"d M Y, h:i A" }}</p>
+<p><strong>Last Updated:</strong> {{ complaint.updated_at|date:"d M Y, h:i A" }}</p>
+</div>
+<br>
+<a href="{% url 'complaint_list' %}">← Back to Complaints</a>
+</div>
+{% endblock %}

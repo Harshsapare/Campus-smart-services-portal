@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero-section">
+<div class="hero-content">
+<span class="hero-label">CAMPUS MANAGEMENT PLATFORM</span>
+<h1>Campus Smart<br>Services Portal</h1>
+<p>One simple platform for students to access campus services, submit requests, track activities and stay updated with important announcements.</p>
+<div class="hero-buttons">
+<a href="{% url 'login' %}" class="hero-button primary-button">Student Login</a>
+<a href="{% url 'register' %}" class="hero-button secondary-button">Create Account</a>
+<a href="/admin/" class="hero-button admin-button">Admin Login</a>
+</div>
+</div>
+</section>
+<section class="features-section">
+<div class="section-heading">
+<h2>Campus Services</h2>
+<p>Everything students need in one place.</p>
+</div>
+<div class="landing-grid">
+<div class="landing-card">
+<div class="landing-icon">🛠️</div>
+<h3>Complaints</h3>
+<p>Submit campus complaints and track their status.</p>
+</div>
+<div class="landing-card">
+<div class="landing-icon">🍱</div>
+<h3>Food Services</h3>
+<p>View the food menu, place orders and track order status.</p>
+</div>
+<div class="landing-card">
+<div class="landing-icon">🎉</div>
+<h3>Campus Events</h3>
+<p>Discover upcoming events and register easily.</p>
+</div>
+<div class="landing-card">
+<div class="landing-icon">🏠</div>
+<h3>Hostel Services</h3>
+<p>Submit hostel requests and monitor their progress.</p>
+</div>
+<div class="landing-card">
+<div class="landing-icon">📢</div>
+<h3>Campus Notices</h3>
+<p>Stay informed about important campus announcements.</p>
+</div>
+<div class="landing-card">
+<div class="landing-icon">👤</div>
+<h3>Student Profile</h3>
+<p>Manage your student information and profile picture.</p>
+</div>
+</div>
+</section>
+<section class="about-section">
+<h2>Built for a Smarter Campus</h2>
+<p>Campus Smart Services brings common student services together into one organized portal, making campus communication and service requests easier to manage.</p>
+</section>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="detail-card">
+<div class="detail-header">
+<div>
+<h1>{{ hostel_request.request_type }}</h1>
+<p>Hostel Request #{{ hostel_request.id }}</p>
+</div>
+</div>
+<div class="complaint-detail-status hostel-detail-status">
+<span>Current Status</span>
+<strong>{{ hostel_request.status }}</strong>
+</div>
+<hr>
+<div class="detail-info">
+<p><strong>Request Type:</strong> {{ hostel_request.request_type }}</p>
+<p><strong>Room Number:</strong> {{ hostel_request.room_number }}</p>
+<p><strong>Description:</strong></p>
+<div class="description-box">{{ hostel_request.description|linebreaks }}</div>
+<p><strong>Submitted:</strong> {{ hostel_request.created_at|date:"d M Y, h:i A" }}</p>
+<p><strong>Last Updated:</strong> {{ hostel_request.updated_at|date:"d M Y, h:i A" }}</p>
+</div>
+<br>
+<a href="{% url 'hostel_request_list' %}">← Back to Hostel Requests</a>
+</div>
+{% endblock %}

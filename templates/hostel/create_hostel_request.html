@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="form-card">
+<h1>Submit Hostel Request</h1>
+<p>Submit a request related to your hostel.</p>
+<form method="POST">
+{% csrf_token %}
+{{ form.as_p }}
+<button type="submit">Submit Request</button>
+</form>
+</div>
+{% endblock %}

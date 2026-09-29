@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+<h1>Campus Food Menu</h1>
+<a href="{% url 'food_orders' %}" class="button-link">My Orders</a>
+</div>
+{% if food_items %}
+<div class="food-grid">
+{% for item in food_items %}
+<div class="food-card">
+<h2>{{ item.name }}</h2>
+<p>{{ item.description }}</p>
+<h3>₹{{ item.price }}</h3>
+<a href="{% url 'place_order' %}" class="button-link">Order Now</a>
+</div>
+{% endfor %}
+</div>
+{% else %}
+<div class="empty-card">
+<h2>No food items available</h2>
+<p>Please check again later.</p>
+</div>
+{% endif %}
+{% endblock %}
