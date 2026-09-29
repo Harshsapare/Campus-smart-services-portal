@@ -165,4 +165,4 @@ Deployment to a production server
 **Harsha Sapare**
 Developed as a Django web development project.
 
-GitHub: @your-github-username
+git clone https://github.com/Harshsapare/Campus-smart-services-portal.git
