@@ -13,6 +13,7 @@ env/
 *.log
 db.sqlite3
 media/
+staticfiles/
 
 # IDE
 .idea/
