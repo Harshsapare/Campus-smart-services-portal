@@ -1,23 +1,49 @@
+
 {% extends "base.html" %}
 {% block content %}
+
 <div class="auth-card">
     <h1>Welcome Back</h1>
     <p>Login to your campus account.</p>
+
     {% if error %}
         <div class="error">
             {{ error }}
         </div>
     {% endif %}
+
     <form method="POST">
         {% csrf_token %}
-        <label>Username</label>
-        <input type="text" name="username" required>
-        <label>Password</label>
-        <input type="password" name="password" required>
+
+        <label for="username">Username</label>
+        <input
+            type="text"
+            id="username"
+            name="username"
+            placeholder="Username, Student Name, Student ID or Email"
+            required
+        >
+
+        <label for="password">Password</label>
+        <input
+            type="password"
+            id="password"
+            name="password"
+            placeholder="Enter your password"
+            required
+        >
+
         <button type="submit">
             Login
         </button>
     </form>
+
+    <p>
+        <a href="{% url 'forgot_password' %}">
+            Forgot Password?
+        </a>
+    </p>
+
     <p>
         Don't have an account?
         <a href="{% url 'register' %}">
@@ -25,4 +51,5 @@
         </a>
     </p>
 </div>
+
 {% endblock %}

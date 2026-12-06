@@ -1,0 +1,272 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Fees | Campus Portal{% endblock %}
+
+{% block content %}
+<div class="auth-card">
+    <h1>My Fee Details</h1>
+    <p>View your college fee and payment information.</p>
+
+    {% if messages %}
+        {% for message in messages %}
+            <p class="message {{ message.tags }}">{{ message }}</p>
+        {% endfor %}
+    {% endif %}
+
+    {% if fee_record %}
+        <div class="fee-details">
+            <p>
+                <strong>Student ID:</strong>
+                {{ fee_record.student.student_id }}
+            </p>
+
+            <p>
+                <strong>Total Fee:</strong>
+                ₹<span id="total-fee">{{ fee_record.total_fee|floatformat:2 }}</span>
+            </p>
+
+            <p>
+                <strong>Paid Amount:</strong>
+                ₹<span id="paid-amount">{{ fee_record.paid_amount|floatformat:2 }}</span>
+            </p>
+
+            <p>
+                <strong>Pending Amount:</strong>
+                ₹<span id="pending-amount">{{ fee_record.pending_amount|floatformat:2 }}</span>
+            </p>
+
+            <p>
+                <strong>Payment Status:</strong>
+                <span id="payment-status">{{ fee_record.payment_status }}</span>
+            </p>
+
+            <p>
+                <strong>Due Date:</strong>
+                {% if fee_record.due_date %}
+                    {{ fee_record.due_date|date:"d M Y" }}
+                {% else %}
+                    Not assigned
+                {% endif %}
+            </p>
+        </div>
+
+        <hr>
+
+        <div id="online-payment-section">
+            {% if fee_record.pending_amount > 0 %}
+                <h2>Pay Your Fee Online</h2>
+                <p>Enter the amount you want to pay.</p>
+
+                <p>
+                    <strong>Maximum payable amount:</strong>
+                    ₹<span id="maximum-payable">{{ fee_record.pending_amount|floatformat:2 }}</span>
+                </p>
+
+                <form method="POST" action="{% url 'demo_fee_payment' %}">
+                    {% csrf_token %}
+
+                    <label for="amount">Payment Amount (₹)</label>
+
+                    <input
+                        type="number"
+                        id="amount"
+                        name="amount"
+                        min="0.01"
+                        max="{{ fee_record.pending_amount }}"
+                        step="0.01"
+                        placeholder="Enter amount"
+                        required
+                    >
+
+                    <button type="submit">Pay Now (Demo)</button>
+                </form>
+
+                <p>
+                    <small>
+                        Demo payment only. No real money will be transferred.
+                    </small>
+                </p>
+            {% else %}
+                <p><strong>Your fees are fully paid.</strong></p>
+            {% endif %}
+        </div>
+
+        <hr>
+
+        <h2>Payment History</h2>
+
+        <div style="overflow-x:auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Payment Date</th>
+                        <th>Amount</th>
+                        <th>Payment Method</th>
+                        <th>Reference</th>
+                    </tr>
+                </thead>
+
+                <tbody id="payment-history">
+                    {% for payment in payments %}
+                        <tr>
+                            <td>{{ payment.payment_date|date:"d M Y" }}</td>
+                            <td>₹{{ payment.amount|floatformat:2 }}</td>
+                            <td>
+                                {% if payment.notes == "Demo online payment" %}
+                                    Online (Demo)
+                                {% else %}
+                                    Cash (Management)
+                                {% endif %}
+                            </td>
+                            <td>{{ payment.reference|default:"—" }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr id="no-payments-row">
+                            <td colspan="4">No payments recorded yet.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <p>
+            <small id="live-update-message">
+                Fee information updates automatically.
+            </small>
+        </p>
+
+        <script>
+            document.addEventListener("DOMContentLoaded", function () {
+                const statusUrl = "{% url 'student_fee_status' %}";
+
+                const totalFee = document.getElementById("total-fee");
+                const paidAmount = document.getElementById("paid-amount");
+                const pendingAmount = document.getElementById("pending-amount");
+                const paymentStatus = document.getElementById("payment-status");
+                const maximumPayable = document.getElementById("maximum-payable");
+                const paymentSection = document.getElementById("online-payment-section");
+                const historyBody = document.getElementById("payment-history");
+                const updateMessage = document.getElementById("live-update-message");
+
+                function formatAmount(value) {
+                    return Number(value).toFixed(2);
+                }
+
+                function addCell(row, value) {
+                    const cell = document.createElement("td");
+                    cell.textContent = value;
+                    row.appendChild(cell);
+                }
+
+                async function refreshFeeDetails() {
+                    try {
+                        const response = await fetch(statusUrl, {
+                            method: "GET",
+                            headers: {
+                                "X-Requested-With": "XMLHttpRequest"
+                            },
+                            credentials: "same-origin"
+                        });
+
+                        if (!response.ok) {
+                            throw new Error("Unable to refresh fee information.");
+                        }
+
+                        const data = await response.json();
+
+                        if (!data.has_fee_record) {
+                            return;
+                        }
+
+                        totalFee.textContent = formatAmount(data.total_fee);
+                        paidAmount.textContent = formatAmount(data.paid_amount);
+                        pendingAmount.textContent = formatAmount(data.pending_amount);
+                        paymentStatus.textContent = data.payment_status;
+
+                        if (maximumPayable) {
+                            maximumPayable.textContent = formatAmount(data.pending_amount);
+                        }
+
+                        const amountInput = document.getElementById("amount");
+
+                        if (amountInput) {
+                            amountInput.max = data.pending_amount;
+                        }
+
+                        if (Number(data.pending_amount) <= 0) {
+                            paymentSection.innerHTML =
+                                "<p><strong>Your fees are fully paid.</strong></p>";
+                        } else if (!amountInput) {
+                            paymentSection.innerHTML = `
+                                <h2>Pay Your Fee Online</h2>
+                                <p>Enter the amount you want to pay.</p>
+                                <p>
+                                    <strong>Maximum payable amount:</strong>
+                                    ₹${formatAmount(data.pending_amount)}
+                                </p>
+                                <form method="POST" action="{% url 'demo_fee_payment' %}">
+                                    {% csrf_token %}
+                                    <label for="amount">Payment Amount (₹)</label>
+                                    <input
+                                        type="number"
+                                        id="amount"
+                                        name="amount"
+                                        min="0.01"
+                                        max="${data.pending_amount}"
+                                        step="0.01"
+                                        placeholder="Enter amount"
+                                        required
+                                    >
+                                    <button type="submit">Pay Now (Demo)</button>
+                                </form>
+                                <p><small>Demo payment only. No real money will be transferred.</small></p>
+                            `;
+                        }
+
+                        historyBody.replaceChildren();
+
+                        if (data.payment_history.length === 0) {
+                            const row = document.createElement("tr");
+                            const cell = document.createElement("td");
+                            cell.colSpan = 4;
+                            cell.textContent = "No payments recorded yet.";
+                            row.appendChild(cell);
+                            historyBody.appendChild(row);
+                        } else {
+                            data.payment_history.forEach(function (payment) {
+                                const row = document.createElement("tr");
+
+                                addCell(row, payment.date);
+                                addCell(row, "₹" + formatAmount(payment.amount));
+                                addCell(row, payment.method);
+                                addCell(row, payment.reference);
+
+                                historyBody.appendChild(row);
+                            });
+                        }
+
+                        updateMessage.textContent = "Last updated: " + new Date().toLocaleTimeString();
+
+                    } catch (error) {
+                        updateMessage.textContent =
+                            "Live update temporarily unavailable. Your saved payment information is unchanged.";
+                    }
+                }
+
+                refreshFeeDetails();
+                setInterval(refreshFeeDetails, 5000);
+            });
+        </script>
+
+    {% else %}
+        <p>Your fee details have not been assigned yet.</p>
+    {% endif %}
+
+    <hr>
+
+    <p><strong>If you want to pay cash, meet the management.</strong></p>
+
+    <a href="{% url 'dashboard' %}">Back to Dashboard</a>
+</div>
+{% endblock %}

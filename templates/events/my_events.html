@@ -1,37 +1,60 @@
+
 {% extends "base.html" %}
+
 {% block content %}
 <div class="page-header">
-<div>
-<h1>My Events</h1>
-<p>View the campus events you have registered for.</p>
-</div>
-<a href="{% url 'event_list' %}" class="button-link">Browse Events</a>
+    <div>
+        <h1>My Events</h1>
+        <p>View the campus events you have registered for.</p>
+    </div>
+    <a href="{% url 'event_list' %}" class="button-link">
+        Browse Events
+    </a>
 </div>
 
 {% for registration in registrations %}
-<div class="event-card">
-<div class="event-header">
-<div>
-<h2>{{ registration.event.title }}</h2>
-<p>{{ registration.event.description|truncatewords:30 }}</p>
-</div>
-<span class="event-tag">Registered</span>
-</div>
+    <div class="event-card">
+        <div class="event-header">
+            <div>
+                <h2>{{ registration.event.title }}</h2>
+                <p>{{ registration.event.description|truncatewords:30 }}</p>
+            </div>
+            <span class="event-tag">Registered</span>
+        </div>
 
-<hr>
+        <hr>
 
-<p><strong>📍 Location:</strong> {{ registration.event.location }}</p>
-<p><strong>📅 Event Date:</strong> {{ registration.event.event_date|date:"d M Y, h:i A" }}</p>
-<p><strong>👥 Capacity:</strong> {{ registration.event.capacity }}</p>
-<p><strong>🎟️ Registered On:</strong> {{ registration.registered_at|date:"d M Y, h:i A" }}</p>
+        <p>
+            <strong>📍 Location:</strong>
+            {{ registration.event.location }}
+        </p>
 
-<a href="{% url 'event_detail' registration.event.id %}" class="button-link">View Event Details</a>
-</div>
+        <p>
+            <strong>📅 Event Date:</strong>
+            {{ registration.event.event_date|date:"d M Y, h:i A" }}
+        </p>
+
+        <p>
+            <strong>👥 Capacity:</strong>
+            {{ registration.event.capacity }}
+        </p>
+
+        <p>
+            <strong>🎟️ Registered On:</strong>
+            {{ registration.registered_at|date:"d M Y, h:i A" }}
+        </p>
+
+        <a href="{% url 'event_detail' registration.event.id %}" class="button-link">
+            View Event Details
+        </a>
+    </div>
 {% empty %}
-<div class="empty-card">
-<h2>No Registered Events</h2>
-<p>You have not registered for any campus events yet.</p>
-<a href="{% url 'event_list' %}" class="button-link">Explore Events</a>
-</div>
+    <div class="empty-card">
+        <h2>No Registered Events</h2>
+        <p>You have not registered for any campus events yet.</p>
+        <a href="{% url 'event_list' %}" class="button-link">
+            Explore Events
+        </a>
+    </div>
 {% endfor %}
 {% endblock %}

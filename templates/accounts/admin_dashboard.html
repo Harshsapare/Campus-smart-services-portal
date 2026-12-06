@@ -1,0 +1,317 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Admin Dashboard | Campus Portal{% endblock %}
+
+{% block content %}
+<div class="admin-dashboard">
+
+    <div class="admin-welcome">
+        <div>
+            <p class="admin-eyebrow">CAMPUS MANAGEMENT</p>
+            <h1>Welcome, {{ request.user.first_name|default:request.user.username }}!</h1>
+            <p>Here's what's happening across your campus today.</p>
+        </div>
+
+        <div class="admin-date">
+            <span>ADMINISTRATOR</span>
+            <strong>{{ request.user.username }}</strong>
+        </div>
+    </div>
+
+    <h2 class="admin-section-title">Overview</h2>
+
+    <div class="admin-stats-grid">
+
+        <div class="admin-stat-card">
+            <span class="admin-stat-icon">🎓</span>
+            <p>Total Students</p>
+            <h2>{{ total_students }}</h2>
+            <small>{{ active_students }} active students</small>
+        </div>
+
+        <div class="admin-stat-card">
+            <span class="admin-stat-icon">📩</span>
+            <p>Total Complaints</p>
+            <h2>{{ total_complaints }}</h2>
+            <small>{{ submitted_complaints }} awaiting action</small>
+        </div>
+
+        <div class="admin-stat-card">
+            <span class="admin-stat-icon">📅</span>
+            <p>Total Events</p>
+            <h2>{{ total_events }}</h2>
+            <small>{{ upcoming_events }} upcoming</small>
+        </div>
+
+        <div class="admin-stat-card">
+            <span class="admin-stat-icon">📢</span>
+            <p>Active Notices</p>
+            <h2>{{ active_notices }}</h2>
+            <small>{{ total_notices }} total notices</small>
+        </div>
+
+        <div class="admin-stat-card">
+            <span class="admin-stat-icon">💰</span>
+            <p>Fee Collection</p>
+            <h2>₹<span id="admin-total-collection">{{ total_collection|floatformat:2 }}</span></h2>
+            <small>
+                ₹<span id="admin-pending-fee">{{ pending_fee|floatformat:2 }}</span> pending
+            </small>
+            <small>
+                Total assigned: ₹<span id="admin-total-fee">{{ total_fee|floatformat:2 }}</span>
+            </small>
+        </div>
+
+        <div class="admin-stat-card">
+            <span class="admin-stat-icon">👥</span>
+            <p>Event Registrations</p>
+            <h2>{{ total_event_registrations }}</h2>
+            <small>{{ graduated_students }} graduated students</small>
+        </div>
+
+    </div>
+
+    <p>
+        <small id="admin-fee-update-time">
+            Fee information updates automatically.
+        </small>
+    </p>
+
+    <h2 class="admin-section-title">Management Centre</h2>
+
+    <div class="admin-management-grid">
+
+        <a href="{% url 'admin:accounts_studentprofile_changelist' %}"
+           class="admin-management-card">
+            <span>🎓</span>
+            <div>
+                <h3>Student Management</h3>
+                <p>View, search and manage student records.</p>
+            </div>
+            <strong>→</strong>
+        </a>
+
+        <a href="{% url 'admin:complaints_complaint_changelist' %}"
+           class="admin-management-card">
+            <span>📩</span>
+            <div>
+                <h3>Complaint Management</h3>
+                <p>Review complaints and update their status.</p>
+            </div>
+            <strong>→</strong>
+        </a>
+
+        <a href="{% url 'admin:events_event_changelist' %}"
+           class="admin-management-card">
+            <span>📅</span>
+            <div>
+                <h3>Event Management</h3>
+                <p>Create and manage campus events.</p>
+            </div>
+            <strong>→</strong>
+        </a>
+
+        <a href="{% url 'admin:notices_notice_changelist' %}"
+           class="admin-management-card">
+            <span>📢</span>
+            <div>
+                <h3>Notice Management</h3>
+                <p>Publish and manage campus notices.</p>
+            </div>
+            <strong>→</strong>
+        </a>
+
+        <a href="{% url 'admin:accounts_feerecord_changelist' %}"
+           class="admin-management-card">
+            <span>💰</span>
+            <div>
+                <h3>Fee Management</h3>
+                <p>Manage student fees and payments.</p>
+            </div>
+            <strong>→</strong>
+        </a>
+
+        <a href="{% url 'admin:accounts_hotelmanagerprofile_changelist' %}"
+           class="admin-management-card">
+            <span>🏨</span>
+            <div>
+                <h3>Hotel Manager</h3>
+                <p>View the Hotel Manager account.</p>
+            </div>
+            <strong>→</strong>
+        </a>
+
+    </div>
+
+    <div class="admin-activity-grid">
+
+        <section class="admin-activity-card">
+            <h2>Recent Students</h2>
+
+            {% for student in recent_students %}
+                <div class="admin-activity-item">
+                    <div>
+                        <strong>{{ student.user.get_full_name|default:student.user.username }}</strong>
+                        <small>{{ student.student_id }} · {{ student.department }}</small>
+                    </div>
+                    <span>{{ student.created_at|date:"d M Y" }}</span>
+                </div>
+            {% empty %}
+                <p class="admin-empty">No student registrations yet.</p>
+            {% endfor %}
+        </section>
+
+        <section class="admin-activity-card">
+            <h2>Recent Complaints</h2>
+
+            {% for complaint in recent_complaints %}
+                <div class="admin-activity-item">
+                    <div>
+                        <strong>{{ complaint.title }}</strong>
+                        <small>{{ complaint.student.username }} · {{ complaint.category }}</small>
+                    </div>
+                    <span class="admin-status">{{ complaint.status }}</span>
+                </div>
+            {% empty %}
+                <p class="admin-empty">No complaints yet.</p>
+            {% endfor %}
+        </section>
+
+        <section class="admin-activity-card">
+            <h2>Recent Fee Payments</h2>
+
+            <div id="admin-recent-payments">
+                {% for payment in recent_payments %}
+                    <div class="admin-activity-item">
+                        <div>
+                            <strong>{{ payment.fee_record.student.student_id }}</strong>
+                            <small>
+                                {{ payment.payment_date|date:"d M Y" }}
+                                ·
+                                {% if payment.notes == "Demo online payment" %}
+                                    Online (Demo)
+                                {% else %}
+                                    Cash (Management)
+                                {% endif %}
+                            </small>
+                        </div>
+                        <strong>₹{{ payment.amount|floatformat:2 }}</strong>
+                    </div>
+                {% empty %}
+                    <p class="admin-empty">No fee payments yet.</p>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="admin-activity-card">
+            <h2>Latest Notices</h2>
+
+            {% for notice in recent_notices %}
+                <div class="admin-activity-item">
+                    <div>
+                        <strong>{{ notice.title }}</strong>
+                        <small>{{ notice.created_at|date:"d M Y" }}</small>
+                    </div>
+                    <span class="admin-status">
+                        {% if notice.is_active %}Active{% else %}Inactive{% endif %}
+                    </span>
+                </div>
+            {% empty %}
+                <p class="admin-empty">No notices yet.</p>
+            {% endfor %}
+        </section>
+
+    </div>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const feeStatusUrl = "{% url 'admin_fee_status' %}";
+
+    const totalFeeElement = document.getElementById("admin-total-fee");
+    const collectionElement = document.getElementById("admin-total-collection");
+    const pendingElement = document.getElementById("admin-pending-fee");
+    const recentPaymentsElement = document.getElementById("admin-recent-payments");
+    const updateTimeElement = document.getElementById("admin-fee-update-time");
+
+    function formatAmount(value) {
+        return Number(value).toFixed(2);
+    }
+
+    function addCellText(element, text) {
+        element.textContent = text;
+    }
+
+    async function refreshAdminFees() {
+        try {
+            const response = await fetch(feeStatusUrl, {
+                method: "GET",
+                headers: {
+                    "X-Requested-With": "XMLHttpRequest"
+                },
+                credentials: "same-origin"
+            });
+
+            if (!response.ok) {
+                throw new Error("Could not refresh fee information.");
+            }
+
+            const data = await response.json();
+
+            addCellText(totalFeeElement, formatAmount(data.total_fee));
+            addCellText(collectionElement, formatAmount(data.total_collection));
+            addCellText(pendingElement, formatAmount(data.pending_fee));
+
+            recentPaymentsElement.replaceChildren();
+
+            if (data.recent_payments.length === 0) {
+                const emptyMessage = document.createElement("p");
+                emptyMessage.className = "admin-empty";
+                emptyMessage.textContent = "No fee payments yet.";
+                recentPaymentsElement.appendChild(emptyMessage);
+            } else {
+                data.recent_payments.forEach(function (payment) {
+                    const item = document.createElement("div");
+                    item.className = "admin-activity-item";
+
+                    const details = document.createElement("div");
+
+                    const student = document.createElement("strong");
+                    student.textContent = payment.student_id;
+
+                    const date = document.createElement("small");
+                    date.textContent = payment.date + " · " + payment.method;
+
+                    const amount = document.createElement("strong");
+                    amount.textContent = "₹" + formatAmount(payment.amount);
+
+                    details.appendChild(student);
+                    details.appendChild(date);
+
+                    item.appendChild(details);
+                    item.appendChild(amount);
+
+                    recentPaymentsElement.appendChild(item);
+                });
+            }
+
+            updateTimeElement.textContent =
+                "Fee information last updated: " +
+                new Date().toLocaleTimeString();
+
+        } catch (error) {
+            updateTimeElement.textContent =
+                "Live fee update temporarily unavailable.";
+        }
+    }
+
+    refreshAdminFees();
+    setInterval(refreshAdminFees, 5000);
+
+});
+</script>
+{% endblock %}

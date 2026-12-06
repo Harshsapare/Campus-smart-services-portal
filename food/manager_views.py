@@ -1,0 +1,261 @@
+
+from functools import wraps
+
+from django import forms
+from django.contrib import messages
+from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import render, redirect, get_object_or_404
+from django.views.decorators.http import require_POST
+
+from accounts.models import HotelManagerProfile
+from .models import FoodItem, FoodOrder
+
+
+def hotel_manager_required(view_func):
+    @wraps(view_func)
+    @login_required(login_url="/hotel-manager/login/")
+    def wrapper(request, *args, **kwargs):
+        if (
+            request.user.is_staff
+            or request.user.is_superuser
+            or not request.user.is_active
+        ):
+            return redirect("hotel_manager_login")
+
+        if not HotelManagerProfile.objects.filter(
+            user=request.user
+        ).exists():
+            return redirect("hotel_manager_login")
+
+        return view_func(request, *args, **kwargs)
+
+    return wrapper
+
+
+class FoodItemForm(forms.ModelForm):
+    class Meta:
+        model = FoodItem
+        fields = ["name", "description", "price", "available"]
+        widgets = {
+            "name": forms.TextInput(attrs={"class": "form-control"}),
+            "description": forms.Textarea(
+                attrs={"class": "form-control", "rows": 3}
+            ),
+            "price": forms.NumberInput(
+                attrs={
+                    "class": "form-control",
+                    "min": "0.01",
+                    "step": "0.01",
+                }
+            ),
+            "available": forms.CheckboxInput(),
+        }
+
+    def clean_price(self):
+        price = self.cleaned_data["price"]
+        if price <= 0:
+            raise forms.ValidationError(
+                "Price must be greater than zero."
+            )
+        return price
+
+
+def hotel_manager_login(request):
+    if request.user.is_authenticated:
+        if (
+            request.user.is_active
+            and not request.user.is_staff
+            and not request.user.is_superuser
+            and HotelManagerProfile.objects.filter(
+                user=request.user
+            ).exists()
+        ):
+            return redirect("hotel_manager_dashboard")
+
+        logout(request)
+
+    if request.method == "POST":
+        username = request.POST.get("username", "").strip()
+        password = request.POST.get("password", "")
+
+        user = authenticate(
+            request,
+            username=username,
+            password=password,
+        )
+
+        if user is not None:
+            is_manager = HotelManagerProfile.objects.filter(
+                user=user
+            ).exists()
+
+            if (
+                is_manager
+                and user.is_active
+                and not user.is_staff
+                and not user.is_superuser
+            ):
+                login(request, user)
+                return redirect("hotel_manager_dashboard")
+
+        messages.error(
+            request,
+            "Invalid Hotel Manager username or password."
+        )
+
+    return render(request, "food_manager/login.html")
+
+
+@hotel_manager_required
+def hotel_manager_dashboard(request):
+    food_items = FoodItem.objects.all().order_by("name")
+
+    recent_orders = (
+        FoodOrder.objects
+        .select_related("student")
+        .order_by("-ordered_at")[:10]
+    )
+
+    context = {
+        "food_items": food_items,
+        "recent_orders": recent_orders,
+        "total_food_items": food_items.count(),
+        "available_items": food_items.filter(available=True).count(),
+        "total_orders": FoodOrder.objects.count(),
+    }
+
+    return render(
+        request,
+        "food_manager/dashboard.html",
+        context,
+    )
+
+
+@hotel_manager_required
+def manager_food_add(request):
+    if request.method == "POST":
+        form = FoodItemForm(request.POST)
+
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Food item added successfully.")
+            return redirect("hotel_manager_dashboard")
+    else:
+        form = FoodItemForm()
+
+    return render(
+        request,
+        "food_manager/food_form.html",
+        {
+            "form": form,
+            "page_title": "Add Food Item",
+        },
+    )
+
+
+@hotel_manager_required
+def manager_food_edit(request, item_id):
+    item = get_object_or_404(FoodItem, id=item_id)
+
+    if request.method == "POST":
+        form = FoodItemForm(request.POST, instance=item)
+
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Food item updated successfully.")
+            return redirect("hotel_manager_dashboard")
+    else:
+        form = FoodItemForm(instance=item)
+
+    return render(
+        request,
+        "food_manager/food_form.html",
+        {
+            "form": form,
+            "page_title": "Edit Food Item",
+        },
+    )
+
+
+@hotel_manager_required
+def manager_food_delete(request, item_id):
+    item = get_object_or_404(FoodItem, id=item_id)
+
+    if request.method == "POST":
+        item.delete()
+        messages.success(request, "Food item deleted successfully.")
+        return redirect("hotel_manager_dashboard")
+
+    return render(
+        request,
+        "food_manager/food_confirm_delete.html",
+        {"item": item},
+    )
+
+
+@hotel_manager_required
+def manager_orders(request):
+    orders = (
+        FoodOrder.objects
+        .select_related("student")
+        .order_by("-ordered_at")
+    )
+
+    return render(
+        request,
+        "food_manager/orders.html",
+        {"orders": orders},
+    )
+
+
+@hotel_manager_required
+def manager_order_detail(request, order_id):
+    order = get_object_or_404(
+        FoodOrder.objects.select_related("student"),
+        id=order_id,
+    )
+
+    order_items = order.items.select_related("food_item").all()
+
+    return render(
+        request,
+        "food_manager/order_detail.html",
+        {
+            "order": order,
+            "order_items": order_items,
+            "status_choices": FoodOrder._meta.get_field(
+                "status"
+            ).choices,
+        },
+    )
+
+
+@hotel_manager_required
+@require_POST
+def manager_update_order_status(request, order_id):
+    order = get_object_or_404(FoodOrder, id=order_id)
+    new_status = request.POST.get("status")
+
+    valid_statuses = [
+        choice[0]
+        for choice in FoodOrder._meta.get_field("status").choices
+    ]
+
+    if new_status in valid_statuses:
+        order.status = new_status
+        order.save(update_fields=["status"])
+        messages.success(request, "Order status updated.")
+    else:
+        messages.error(request, "Invalid order status.")
+
+    return redirect(
+        "manager_order_detail",
+        order_id=order.id,
+    )
+
+
+@require_POST
+def hotel_manager_logout(request):
+    logout(request)
+    return redirect("/")

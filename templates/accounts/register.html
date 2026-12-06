@@ -1,20 +1,136 @@
+
 {% extends "base.html" %}
 {% block content %}
+
 <div class="auth-card">
     <h1>Create Account</h1>
     <p>Register as a student.</p>
+
     <form method="POST">
         {% csrf_token %}
-        {{ form.as_p }}
-        <button type="submit">
-            Create Account
-        </button>
+
+        {% if form.non_field_errors %}
+            <div class="error">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <label for="{{ form.first_name.id_for_label }}">First Name</label>
+        {{ form.first_name }}
+        {% for error in form.first_name.errors %}
+            <small class="error">{{ error }}</small>
+        {% endfor %}
+
+        <label for="{{ form.last_name.id_for_label }}">Last Name</label>
+        {{ form.last_name }}
+        {% for error in form.last_name.errors %}
+            <small class="error">{{ error }}</small>
+        {% endfor %}
+
+        <label for="{{ form.email.id_for_label }}">Email Address</label>
+        {{ form.email }}
+        {% for error in form.email.errors %}
+            <small class="error">{{ error }}</small>
+        {% endfor %}
+
+        <label for="{{ form.department.id_for_label }}">Department</label>
+        {{ form.department }}
+        {% for error in form.department.errors %}
+            <small class="error">{{ error }}</small>
+        {% endfor %}
+
+        <label for="{{ form.year.id_for_label }}">Academic Year</label>
+        {{ form.year }}
+        {% for error in form.year.errors %}
+            <small class="error">{{ error }}</small>
+        {% endfor %}
+
+        <label for="{{ form.phone.id_for_label }}">Mobile Number</label>
+        <div class="phone-input">
+            <span>+91</span>
+            {{ form.phone }}
+        </div>
+        <small>Enter your 10-digit mobile number.</small>
+        {% for error in form.phone.errors %}
+            <small class="error">{{ error }}</small>
+        {% endfor %}
+
+        <label for="{{ form.password.id_for_label }}">Password</label>
+        <div class="password-input">
+            {{ form.password }}
+            <button class="password-toggle" type="button" onclick="togglePassword('{{ form.password.id_for_label }}', this)">Show</button>
+        </div>
+        {% for error in form.password.errors %}
+            <small class="error">{{ error }}</small>
+        {% endfor %}
+
+        <label for="{{ form.confirm_password.id_for_label }}">Confirm Password</label>
+        <div class="password-input">
+            {{ form.confirm_password }}
+            <button class="password-toggle" type="button" onclick="togglePassword('{{ form.confirm_password.id_for_label }}', this)">Show</button>
+        </div>
+        {% for error in form.confirm_password.errors %}
+            <small class="error">{{ error }}</small>
+        {% endfor %}
+
+        <button type="submit">Create Account</button>
     </form>
+
     <p>
         Already have an account?
-        <a href="{% url 'login' %}">
-            Login
-        </a>
+        <a href="{% url 'login' %}">Login</a>
     </p>
 </div>
+
+{% if registration_success %}
+<div class="registration-modal">
+    <div class="registration-modal-content">
+        <div class="success-icon">✓</div>
+        <h2>Registration Successful!</h2>
+        <p>Welcome to Campus Smart Services Portal!</p>
+        <h3>Save your login details</h3>
+
+        <p class="login-instruction">
+            For your next login and all future visits as a student,
+            use any ONE of these username options:
+        </p>
+
+        <div class="login-details">
+            <h3>USERNAME</h3>
+            <p>• <strong>Generated Username:</strong><br>{{ registered_user.username }}</p>
+            <p>• <strong>Student Name:</strong><br>{{ registered_user.first_name }} {{ registered_user.last_name }}</p>
+            <p>• <strong>Student ID:</strong><br>{{ registered_profile.student_id }}</p>
+            <p>• <strong>Registered Email:</strong><br>{{ registered_user.email }}</p>
+        </div>
+
+        <div class="password-information">
+            <h3>PASSWORD</h3>
+            <p>Use the password you created during registration.</p>
+        </div>
+
+        <small class="security-note">
+            Keep your login details safe. Never share your password.
+        </small>
+
+        <a href="{% url 'login' %}" class="registration-continue">
+            Continue to Login
+        </a>
+    </div>
+</div>
+{% endif %}
+
+<script>
+function togglePassword(fieldId, button) {
+    const field = document.getElementById(fieldId);
+
+    if (field.type === "password") {
+        field.type = "text";
+        button.textContent = "Hide";
+    } else {
+        field.type = "password";
+        button.textContent = "Show";
+    }
+}
+</script>
+
 {% endblock %}

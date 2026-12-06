@@ -1,31 +1,104 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Campus Smart Services</title>
-{% load static %}
-<link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Campus Smart Services Portal{% endblock %}</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    <style>
+        .nav-logout {
+            background: #dc2626;
+            color: white;
+            border: none;
+            padding: 9px 18px;
+            border-radius: 7px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s ease, transform 0.2s ease;
+        }
+
+        .nav-logout:hover {
+            background: #b91c1c;
+            transform: translateY(-1px);
+        }
+
+        .navbar nav form {
+            display: inline-block;
+            margin: 0;
+        }
+    </style>
 </head>
 <body>
 <header class="navbar">
-<div class="logo"><a href="{% url 'home' %}">Campus Smart Services</a></div>
-{% if user.is_authenticated %}
-<nav>
-<a href="{% url 'dashboard' %}">Dashboard</a>
-<a href="{% url 'profile' %}">Profile</a>
-<a href="{% url 'logout' %}">Logout</a>
-</nav>
-{% else %}
-<nav>
-<a href="{% url 'login' %}">Login</a>
-<a href="{% url 'register' %}">Register</a>
-</nav>
-{% endif %}
+    <div class="logo">
+        {% if user.is_authenticated and user.is_superuser %}
+            <a href="{% url 'admin_dashboard' %}">Campus Smart Services</a>
+        {% elif user.is_authenticated and user.hotel_manager_profile %}
+            <a href="{% url 'hotel_manager_dashboard' %}">Campus Smart Services</a>
+        {% else %}
+            <a href="/">Campus Smart Services</a>
+        {% endif %}
+    </div>
+
+    {% if user.is_authenticated %}
+        <nav>
+            {% if user.is_superuser %}
+                <a href="{% url 'admin_dashboard' %}">Admin Dashboard</a>
+                <a href="/admin/">Django Admin</a>
+
+                <form method="post" action="/admin/logout/">
+                    {% csrf_token %}
+                    <button type="submit" class="nav-logout">Logout</button>
+                </form>
+
+            {% elif user.hotel_manager_profile %}
+                <a href="{% url 'hotel_manager_dashboard' %}">Dashboard</a>
+
+                <form method="post" action="{% url 'hotel_manager_logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="nav-logout">Logout</button>
+                </form>
+
+            {% else %}
+                <a href="{% url 'dashboard' %}">Dashboard</a>
+                <a href="{% url 'profile' %}">Profile</a>
+                <a href="{% url 'my_fees' %}">My Fees</a>
+
+                <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="nav-logout">Logout</button>
+                </form>
+            {% endif %}
+        </nav>
+    {% else %}
+        <nav>
+            <a href="{% url 'login' %}">Login</a>
+            <a href="{% url 'register' %}">Register</a>
+        </nav>
+    {% endif %}
 </header>
+
 <main class="container">
-{% block content %}
-{% endblock %}
+    {% if messages %}
+        <div class="messages-container">
+            {% for message in messages %}
+                <div class="message {{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    {% block content %}
+    {% endblock %}
 </main>
+
+<footer class="site-footer">
+    <p>© {% now "Y" %} Campus Smart Services Portal. All rights reserved.</p>
+</footer>
 </body>
 </html>

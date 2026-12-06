@@ -1,13 +1,22 @@
+
 {% extends "base.html" %}
+
 {% block content %}
 <div class="detail-card">
-<h1>{{ notice.title }}</h1>
-<small>Posted: {{ notice.created_at|date:"d M Y, h:i A" }}</small>
-<hr>
-<div class="description">
-{{ notice.content|linebreaks }}
-</div>
-<br>
-<a href="{% url 'notice_list' %}">← Back to Notices</a>
+    <h1>{{ notice.title }}</h1>
+
+    <small>
+        Posted: {{ notice.created_at|date:"d M Y, h:i A" }}
+    </small>
+
+    <hr>
+
+    <div class="description">
+        {{ notice.content|linebreaks }}
+    </div>
+
+    <br>
+
+    <a href="{% url 'notice_list' %}">← Back to Notices</a>
 </div>
 {% endblock %}

@@ -1,55 +1,120 @@
-from django.contrib.auth.decorators import login_required
-from django.shortcuts import get_object_or_404,redirect,render
+
+from django.contrib import messages
+from django.db import transaction
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
+
+from accounts.decorators import student_required
 from .forms import FoodOrderForm
-from .models import FoodItem,FoodOrder,FoodOrderItem
+from .models import FoodItem, FoodOrder, FoodOrderItem
 
-@login_required
+
+@student_required
 def food_menu(request):
-    food_items=FoodItem.objects.filter(available=True)
-    return render(request,"food/food_menu.html",{"food_items":food_items})
+    food_items = FoodItem.objects.filter(
+        available=True
+    ).order_by("name")
 
-@login_required
-def place_order(request):
-    food_items=FoodItem.objects.filter(available=True)
-    if request.method=="POST":
-        form=FoodOrderForm(request.POST)
-        if form.is_valid():
-            selected_items=[]
-            for item in food_items:
-                quantity=form.cleaned_data.get(f"food_{item.id}") or 0
-                if quantity>0:
-                    selected_items.append((item,quantity))
-            if selected_items:
-                order=FoodOrder.objects.create(student=request.user)
-                for item,quantity in selected_items:
-                    FoodOrderItem.objects.create(
-                        order=order,
-                        food_item=item,
-                        quantity=quantity
-                    )
-                return redirect("food_orders")
-            form.add_error(None,"Please select at least one food item.")
-    else:
-        form=FoodOrderForm()
-    return render(request,"food/place_order.html",{"form":form,"food_items":food_items})
-
-@login_required
-def food_orders(request):
-    orders=FoodOrder.objects.filter(
-        student=request.user
-    ).prefetch_related(
-        "items__food_item"
-    ).order_by("-ordered_at")
-    return render(request,"food/food_orders.html",{"orders":orders})
-
-@login_required
-def cancel_order(request,order_id):
-    order=get_object_or_404(
-        FoodOrder,
-        id=order_id,
-        student=request.user
+    return render(
+        request,
+        "food/food_menu.html",
+        {"food_items": food_items},
     )
-    if request.method=="POST" and order.status=="Placed":
-        order.status="Cancelled"
-        order.save()
+
+
+@student_required
+def place_order(request):
+    food_items = FoodItem.objects.filter(
+        available=True
+    ).order_by("name")
+
+    if request.method == "POST":
+        form = FoodOrderForm(request.POST)
+
+        if form.is_valid():
+            selected_items = []
+
+            for item in food_items:
+                quantity = form.cleaned_data.get(
+                    f"food_{item.id}"
+                ) or 0
+
+                if quantity > 0:
+                    selected_items.append((item, quantity))
+
+            if selected_items:
+                with transaction.atomic():
+                    order = FoodOrder.objects.create(
+                        student=request.user
+                    )
+
+                    for item, quantity in selected_items:
+                        FoodOrderItem.objects.create(
+                            order=order,
+                            food_item=item,
+                            quantity=quantity,
+                        )
+
+                messages.success(
+                    request,
+                    "Your food order was placed successfully.",
+                )
+                return redirect("food_orders")
+
+            form.add_error(
+                None,
+                "Please select at least one food item.",
+            )
+    else:
+        form = FoodOrderForm()
+
+    return render(
+        request,
+        "food/place_order.html",
+        {
+            "form": form,
+            "food_items": food_items,
+        },
+    )
+
+
+@student_required
+def food_orders(request):
+    orders = (
+        FoodOrder.objects
+        .filter(student=request.user)
+        .prefetch_related("items__food_item")
+        .order_by("-ordered_at")
+    )
+
+    return render(
+        request,
+        "food/food_orders.html",
+        {"orders": orders},
+    )
+
+
+@student_required
+@require_POST
+def cancel_order(request, order_id):
+    with transaction.atomic():
+        order = get_object_or_404(
+            FoodOrder.objects.select_for_update(),
+            id=order_id,
+            student=request.user,
+        )
+
+        if order.status == "Placed":
+            order.status = "Cancelled"
+            order.save(update_fields=["status"])
+            messages.success(
+                request,
+                "Your order has been cancelled.",
+            )
+        else:
+            messages.error(
+                request,
+                "Only orders with Placed status can be cancelled.",
+            )
+
     return redirect("food_orders")

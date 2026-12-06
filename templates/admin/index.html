@@ -5,73 +5,149 @@
 {% block content %}
 <div id="content-main">
 
-    <div class="module">
-        <table>
-            <caption>Account Overview</caption>
-            <tr>
-                <th>Total Admin Accounts</th>
-                <td>{{ total_admin_accounts }}</td>
-            </tr>
-            <tr>
-                <th>Total Student Accounts</th>
-                <td>{{ total_student_accounts }}</td>
-            </tr>
-        </table>
+    <style>
+        .dashboard-heading {
+            margin: 20px 0;
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .dashboard-card {
+            background: var(--body-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 18px;
+            overflow-x: auto;
+        }
+
+        .dashboard-card h2 {
+            font-size: 16px;
+            margin: 0 0 15px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .dashboard-card table {
+            width: 100%;
+        }
+
+        .dashboard-card th,
+        .dashboard-card td {
+            padding: 10px;
+        }
+
+        .dashboard-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .dashboard-links a {
+            display: inline-block;
+            padding: 11px 16px;
+            background: var(--button-bg);
+            color: var(--button-fg);
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .dashboard-links a:hover {
+            background: var(--button-hover-bg);
+        }
+    </style>
+
+    <h1 class="dashboard-heading">Campus Administration Overview</h1>
+
+    <div class="dashboard-grid">
+
+        <!-- Account Overview -->
+        <div class="dashboard-card">
+            <h2>Account Overview</h2>
+            <table>
+                <tr>
+                    <th>Total Admin Accounts</th>
+                    <td><strong>{{ total_admin_accounts }}</strong></td>
+                </tr>
+                <tr>
+                    <th>Total Student Accounts</th>
+                    <td><strong>{{ total_student_accounts }}</strong></td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Department Statistics -->
+        <div class="dashboard-card">
+            <h2>Department-wise Student Statistics</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Department</th>
+                        <th>Total Students</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in department_counts %}
+                    <tr>
+                        <td>{{ item.department|default:"Not Specified" }}</td>
+                        <td><strong>{{ item.total }}</strong></td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="2">No student records found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Year Statistics -->
+        <div class="dashboard-card">
+            <h2>Year-wise Student Statistics</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Academic Year</th>
+                        <th>Total Students</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in year_counts %}
+                    <tr>
+                        <td>Year {{ item.year }}</td>
+                        <td><strong>{{ item.total }}</strong></td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="2">No student records found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
     </div>
 
-    <div class="module">
-        <table>
-            <caption>Department-wise Student Statistics</caption>
-            <thead>
-                <tr>
-                    <th>Department</th>
-                    <th>Total Students</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for item in department_counts %}
-                <tr>
-                    <td>{{ item.department|default:"Not Specified" }}</td>
-                    <td>{{ item.total }}</td>
-                </tr>
-                {% empty %}
-                <tr>
-                    <td colspan="2">No student records found.</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+    <!-- Quick Admin Links -->
+    <div class="dashboard-card">
+        <h2>Quick Admin Links</h2>
+        <div class="dashboard-links">
+            <a href="/campus-admin/">Campus Admin Dashboard</a>
+            <a href="/admin/accounts/studentprofile/">Manage Students</a>
+            <a href="/admin/complaints/complaint/">Manage Complaints</a>
+            <a href="/admin/events/event/">Manage Events</a>
+            <a href="/admin/notices/notice/">Manage Notices</a>
+            <a href="/admin/accounts/feerecord/">Manage Fees</a>
+            <a href="/admin/accounts/hotelmanagerprofile/">Manage Hotel Managers</a>
+        </div>
     </div>
-
-    <div class="module">
-        <table>
-            <caption>Year-wise Student Statistics</caption>
-            <thead>
-                <tr>
-                    <th>Academic Year</th>
-                    <th>Total Students</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for item in year_counts %}
-                <tr>
-                    <td>Year {{ item.year }}</td>
-                    <td>{{ item.total }}</td>
-                </tr>
-                {% empty %}
-                <tr>
-                    <td colspan="2">No student records found.</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-
-    {% if app_list %}
-        {% include "admin/app_list.html" with app_list=app_list show_changelinks=True %}
-    {% else %}
-        <p>{% translate "You don't have permission to view or edit anything." %}</p>
-    {% endif %}
 
 </div>
 {% endblock %}

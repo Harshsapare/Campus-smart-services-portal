@@ -1,23 +1,36 @@
+
 {% extends "base.html" %}
+
 {% block content %}
 <div class="page-header">
-<h1>Campus Notices</h1>
-<a href="{% url 'dashboard' %}" class="button-link">Dashboard</a>
+    <h1>Campus Notices</h1>
+    <a href="{% url 'dashboard' %}" class="button-link">Dashboard</a>
 </div>
+
 {% if notices %}
-{% for notice in notices %}
-<div class="notice-card">
-<h2>{{ notice.title }}</h2>
-<p>{{ notice.content|truncatewords:30 }}</p>
-<small>Posted: {{ notice.created_at|date:"d M Y, h:i A" }}</small>
-<br><br>
-<a href="{% url 'notice_detail' notice.id %}">Read Full Notice →</a>
-</div>
-{% endfor %}
+    <div class="notices-container">
+        {% for notice in notices %}
+            <div class="notice-card">
+                <h2>{{ notice.title }}</h2>
+
+                <p>{{ notice.content|truncatewords:30 }}</p>
+
+                <small>
+                    Posted: {{ notice.created_at|date:"d M Y, h:i A" }}
+                </small>
+
+                <br><br>
+
+                <a href="{% url 'notice_detail' notice.id %}">
+                    Read Full Notice →
+                </a>
+            </div>
+        {% endfor %}
+    </div>
 {% else %}
-<div class="empty-card">
-<h2>No active notices</h2>
-<p>There are no campus notices at the moment.</p>
-</div>
+    <div class="empty-card">
+        <h2>No active notices</h2>
+        <p>There are no campus notices at the moment.</p>
+    </div>
 {% endif %}
 {% endblock %}

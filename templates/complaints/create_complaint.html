@@ -1,16 +1,41 @@
+
 {% extends "base.html" %}
+
 {% block content %}
 <div class="form-card">
     <h1>Submit a Complaint</h1>
-    <p>
-        Report a problem on campus.
-    </p>
+    <p>Report a problem on campus.</p>
+
+    {% if form.non_field_errors %}
+        <div class="error">
+            {{ form.non_field_errors }}
+        </div>
+    {% endif %}
+
     <form method="POST">
         {% csrf_token %}
-        {{ form.as_p }}
-        <button type="submit">
-            Submit Complaint
-        </button>
+
+        {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">
+                    {{ field.label }}
+                </label>
+
+                {{ field }}
+
+                {% for error in field.errors %}
+                    <p class="error">{{ error }}</p>
+                {% endfor %}
+            </div>
+        {% endfor %}
+
+        <button type="submit">Submit Complaint</button>
     </form>
+
+    <p>
+        <a href="{% url 'complaint_list' %}">
+            ← Back to My Complaints
+        </a>
+    </p>
 </div>
 {% endblock %}

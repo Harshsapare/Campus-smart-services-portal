@@ -1,20 +1,36 @@
+
 from django.contrib.auth.models import User
 from django.db import models
+from django.core.exceptions import ValidationError
+from django.utils import timezone
 
 
 class Event(models.Model):
     title = models.CharField(max_length=200)
     description = models.TextField()
     location = models.CharField(max_length=200)
-
     event_date = models.DateTimeField()
-
     capacity = models.PositiveIntegerField(default=100)
-
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
         return self.title
+
+    @property
+    def registered_count(self):
+        return self.registrations.count()
+
+    @property
+    def available_seats(self):
+        return max(0, self.capacity - self.registered_count)
+
+    @property
+    def is_full(self):
+        return self.registered_count >= self.capacity
+
+    @property
+    def is_past(self):
+        return self.event_date < timezone.now()
 
 
 class EventRegistration(models.Model):
@@ -33,7 +49,20 @@ class EventRegistration(models.Model):
     registered_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        unique_together = ("event", "student")
+        constraints = [
+            models.UniqueConstraint(
+                fields=["event", "student"],
+                name="unique_event_student_registration"
+            )
+        ]
+
+    def clean(self):
+        if self.event_id and self.event.is_past:
+            raise ValidationError("Registration for past events is not allowed.")
+
+        if self.event_id and not self.pk:
+            if self.event.registrations.count() >= self.event.capacity:
+                raise ValidationError("This event is already full.")
 
     def __str__(self):
         return f"{self.student.username} - {self.event.title}"

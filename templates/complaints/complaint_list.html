@@ -1,36 +1,62 @@
+
 {% extends "base.html" %}
+
 {% block content %}
 <div class="page-header">
-<div>
-<h1>My Complaints</h1>
-<p>Submit and track your campus complaints.</p>
+    <div>
+        <h1>My Complaints</h1>
+        <p>Submit and track your campus complaints.</p>
+    </div>
+
+    <a href="{% url 'create_complaint' %}" class="button-link">
+        + New Complaint
+    </a>
 </div>
-<a href="{% url 'create_complaint' %}" class="button-link">+ New Complaint</a>
-</div>
+
 {% for complaint in complaints %}
-<div class="complaint-card">
-<div class="complaint-info">
-<h2>{{ complaint.title }}</h2>
-<p>{{ complaint.description|truncatewords:25 }}</p>
-<div class="complaint-meta">
-<span><strong>Category:</strong> {{ complaint.category }}</span>
-<span><strong>Location:</strong> {{ complaint.location }}</span>
-<span><strong>Submitted:</strong> {{ complaint.created_at|date:"d M Y, h:i A" }}</span>
-</div>
-</div>
-<div class="complaint-side">
-<div class="complaint-status-box">
-<span class="status-label">STATUS</span>
-<strong>{{ complaint.status }}</strong>
-</div>
-<a href="{% url 'complaint_detail' complaint.id %}" class="button-link">View Details</a>
-</div>
-</div>
+    <div class="complaint-card">
+        <div class="complaint-info">
+            <h2>{{ complaint.title }}</h2>
+
+            <p>{{ complaint.description|truncatewords:25 }}</p>
+
+            <div class="complaint-meta">
+                <span>
+                    <strong>Category:</strong>
+                    {{ complaint.category }}
+                </span>
+
+                <span>
+                    <strong>Location:</strong>
+                    {{ complaint.location }}
+                </span>
+
+                <span>
+                    <strong>Submitted:</strong>
+                    {{ complaint.created_at|date:"d M Y, h:i A" }}
+                </span>
+            </div>
+        </div>
+
+        <div class="complaint-side">
+            <div class="complaint-status-box">
+                <span class="status-label">STATUS</span>
+                <strong>{{ complaint.status }}</strong>
+            </div>
+
+            <a href="{% url 'complaint_detail' complaint.id %}" class="button-link">
+                View Details
+            </a>
+        </div>
+    </div>
 {% empty %}
-<div class="empty-card">
-<h2>No Complaints Yet</h2>
-<p>You have not submitted any campus complaints.</p>
-<a href="{% url 'create_complaint' %}" class="button-link">Submit a Complaint</a>
-</div>
+    <div class="empty-card">
+        <h2>No Complaints Yet</h2>
+        <p>You have not submitted any campus complaints.</p>
+
+        <a href="{% url 'create_complaint' %}" class="button-link">
+            Submit a Complaint
+        </a>
+    </div>
 {% endfor %}
 {% endblock %}

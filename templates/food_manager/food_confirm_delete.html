@@ -1,0 +1,16 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <h2>Delete Food Item</h2>
+
+    <p>Are you sure you want to delete <strong>{{ item.name }}</strong>?</p>
+
+    <form method="POST">
+        {% csrf_token %}
+        <button type="submit" class="btn">Confirm Delete</button>
+        <a href="{% url 'hotel_manager_dashboard' %}">Cancel</a>
+    </form>
+</div>
+{% endblock %}

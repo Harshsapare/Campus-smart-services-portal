@@ -1,117 +1,657 @@
-from django.contrib.auth import authenticate,login,logout
-from django.contrib.auth.decorators import login_required
-from django.contrib.auth.models import User
-from django.shortcuts import render,redirect
-from .forms import RegistrationForm,ProfileUpdateForm
-from .models import StudentProfile
+
+import re
+import secrets
+import time
+
+from decimal import Decimal, InvalidOperation
+
+from django.conf import settings
+from django.contrib import messages
+from django.contrib.auth import (
+    authenticate,
+    get_user_model,
+    login,
+    logout,
+)
+from django.contrib.auth.hashers import make_password, check_password
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
+from django.db import transaction
+from django.shortcuts import render, redirect
+from django.views.decorators.http import require_POST
+
+from .forms import RegistrationForm, ProfileUpdateForm
+from .models import StudentProfile, FeeRecord, FeePayment
+from .decorators import student_required
+from .student_id import generate_student_id
+from .academic import get_academic_session_year
+
 from complaints.models import Complaint
 from food.models import FoodOrder
 from events.models import EventRegistration
 from hostel.models import HostelRequest
 from notices.models import Notice
 
+
+User = get_user_model()
+
+
 def home_view(request):
-    if request.user.is_authenticated:
-        return redirect("dashboard")
-    return render(request,"home.html")
+    return render(request, "home.html")
+
+
+def create_username(first_name, last_name):
+    base = f"{first_name.strip().lower()}.{last_name.strip().lower()}"
+    base = "".join(c for c in base if c.isalnum() or c == ".")
+
+    username = base
+    counter = 1
+
+    while User.objects.filter(username=username).exists():
+        username = f"{base}{counter}"
+        counter += 1
+
+    return username
+
 
 def register_view(request):
     if request.user.is_authenticated:
+        if request.user.is_staff or request.user.is_superuser:
+            return redirect("admin_dashboard")
+
+        if hasattr(request.user, "hotel_manager_profile"):
+            return redirect("hotel_manager_dashboard")
+
         return redirect("dashboard")
-    if request.method=="POST":
-        form=RegistrationForm(request.POST)
+
+    if request.method == "POST":
+        form = RegistrationForm(request.POST)
+
         if form.is_valid():
-            user=User.objects.create_user(
-                username=form.cleaned_data["username"],
-                email=form.cleaned_data["email"],
-                password=form.cleaned_data["password"]
+            data = form.cleaned_data
+
+            user_for_validation = User(
+                username=create_username(
+                    data["first_name"],
+                    data["last_name"]
+                ),
+                first_name=data["first_name"],
+                last_name=data["last_name"],
+                email=data["email"],
             )
-            StudentProfile.objects.create(
-                user=user,
-                student_id=form.cleaned_data["student_id"],
-                department=form.cleaned_data["department"],
-                year=form.cleaned_data["year"],
-                phone=form.cleaned_data["phone"]
-            )
-            login(request,user)
-            return redirect("dashboard")
+
+            try:
+                validate_password(data["password"], user_for_validation)
+            except ValidationError as error:
+                for message in error.messages:
+                    form.add_error("password", message)
+
+            if form.is_valid():
+                session_year = get_academic_session_year()
+                selected_year = int(data["year"])
+                admission_year = session_year - selected_year + 1
+
+                try:
+                    with transaction.atomic():
+                        username = create_username(
+                            data["first_name"],
+                            data["last_name"]
+                        )
+
+                        student_id = generate_student_id(
+                            admission_year,
+                            data["department"]
+                        )
+
+                        user = User.objects.create_user(
+                            username=username,
+                            first_name=data["first_name"].strip(),
+                            last_name=data["last_name"].strip(),
+                            email=data["email"],
+                            password=data["password"]
+                        )
+
+                        profile = StudentProfile.objects.create(
+                            user=user,
+                            student_id=student_id,
+                            department=data["department"],
+                            admission_year=admission_year,
+                            year=selected_year,
+                            phone=data["phone"]
+                        )
+
+                    return render(
+                        request,
+                        "accounts/register.html",
+                        {
+                            "form": RegistrationForm(),
+                            "registration_success": True,
+                            "registered_user": user,
+                            "registered_profile": profile,
+                        }
+                    )
+
+                except Exception:
+                    messages.error(
+                        request,
+                        "Registration could not be completed. Please try again."
+                    )
+
     else:
-        form=RegistrationForm()
-    return render(request,"accounts/register.html",{"form":form})
+        form = RegistrationForm()
+
+    return render(request, "accounts/register.html", {"form": form})
+
 
 def login_view(request):
     if request.user.is_authenticated:
+        if request.user.is_staff or request.user.is_superuser:
+            return redirect("admin_dashboard")
+
+        if hasattr(request.user, "hotel_manager_profile"):
+            return redirect("hotel_manager_dashboard")
+
         return redirect("dashboard")
-    if request.method=="POST":
-        username=request.POST.get("username")
-        password=request.POST.get("password")
-        user=authenticate(request,username=username,password=password)
+
+    if request.method == "POST":
+        identifier = request.POST.get("username", "").strip()
+        password = request.POST.get("password", "")
+
+        matching_users = {}
+
+        user_by_username = User.objects.filter(
+            username__iexact=identifier
+        ).first()
+
+        if user_by_username:
+            matching_users[user_by_username.pk] = user_by_username
+
+        for user in User.objects.filter(email__iexact=identifier):
+            matching_users[user.pk] = user
+
+        profile_by_student_id = StudentProfile.objects.filter(
+            student_id__iexact=identifier
+        ).select_related("user").first()
+
+        if profile_by_student_id:
+            matching_users[profile_by_student_id.user_id] = (
+                profile_by_student_id.user
+            )
+
+        name_parts = identifier.split()
+
+        if len(name_parts) >= 2:
+            first_name = name_parts[0]
+            last_name = " ".join(name_parts[1:])
+
+            named_users = User.objects.filter(
+                first_name__iexact=first_name,
+                last_name__iexact=last_name,
+                student_profile__isnull=False
+            )
+
+            for user in named_users:
+                matching_users[user.pk] = user
+
+        if len(matching_users) > 1:
+            return render(
+                request,
+                "accounts/login.html",
+                {
+                    "error": (
+                        "More than one account matches these details. "
+                        "Please use your Student ID, username or email."
+                    )
+                }
+            )
+
+        user = None
+
+        if matching_users:
+            matched_user = next(iter(matching_users.values()))
+
+            user = authenticate(
+                request,
+                username=matched_user.username,
+                password=password
+            )
+
         if user is not None:
-            login(request,user)
+            if (
+                user.is_staff
+                or user.is_superuser
+                or hasattr(user, "hotel_manager_profile")
+            ):
+                return render(
+                    request,
+                    "accounts/login.html",
+                    {"error": "Please use your designated login portal."}
+                )
+
+            if not StudentProfile.objects.filter(user=user).exists():
+                return render(
+                    request,
+                    "accounts/login.html",
+                    {"error": "Student account not found."}
+                )
+
+            login(request, user)
             return redirect("dashboard")
-        return render(request,"accounts/login.html",{"error":"Invalid username or password."})
-    return render(request,"accounts/login.html")
 
-@login_required
+        return render(
+            request,
+            "accounts/login.html",
+            {
+                "error": (
+                    "Invalid username, student name, "
+                    "Student ID, email or password."
+                )
+            }
+        )
+
+    return render(request, "accounts/login.html")
+
+
+@student_required
 def dashboard(request):
-    complaints_count=Complaint.objects.filter(student=request.user).count()
-    food_orders_count=FoodOrder.objects.filter(student=request.user).count()
-    events_count=EventRegistration.objects.filter(student=request.user).count()
-    hostel_requests_count=HostelRequest.objects.filter(student=request.user).count()
+    profile = StudentProfile.objects.filter(user=request.user).first()
 
-    recent_complaints=Complaint.objects.filter(
+    complaints = Complaint.objects.filter(
         student=request.user
-    ).order_by("-created_at")[:3]
+    ).order_by("-created_at")
 
-    recent_orders=FoodOrder.objects.filter(
+    orders = FoodOrder.objects.filter(
         student=request.user
-    ).order_by("-ordered_at")[:3]
+    ).order_by("-ordered_at")
 
-    upcoming_events=EventRegistration.objects.filter(
+    registrations = EventRegistration.objects.filter(
         student=request.user
-    ).select_related("event").order_by("event__event_date")[:3]
+    ).select_related("event").order_by("event__event_date")
 
-    recent_hostel_requests=HostelRequest.objects.filter(
+    hostel_requests = HostelRequest.objects.filter(
         student=request.user
-    ).order_by("-created_at")[:3]
+    ).order_by("-created_at")
 
-    notices=Notice.objects.filter(
+    notices = Notice.objects.filter(
         is_active=True
     ).order_by("-created_at")[:5]
 
-    context={
-        "complaints_count":complaints_count,
-        "food_orders_count":food_orders_count,
-        "events_count":events_count,
-        "hostel_requests_count":hostel_requests_count,
-        "recent_complaints":recent_complaints,
-        "recent_orders":recent_orders,
-        "upcoming_events":upcoming_events,
-        "recent_hostel_requests":recent_hostel_requests,
-        "notices":notices,
-    }
-    return render(request,"accounts/dashboard.html",context)
+    fee_record = None
 
-@login_required
+    if profile:
+        fee_record = FeeRecord.objects.filter(student=profile).first()
+
+    context = {
+        "profile": profile,
+        "complaints_count": complaints.count(),
+        "food_orders_count": orders.count(),
+        "events_count": registrations.count(),
+        "hostel_requests_count": hostel_requests.count(),
+        "recent_complaints": complaints[:3],
+        "recent_orders": orders[:3],
+        "upcoming_events": registrations[:3],
+        "recent_hostel_requests": hostel_requests[:3],
+        "notices": notices,
+        "fee_record": fee_record,
+    }
+
+    return render(request, "accounts/dashboard.html", context)
+
+
+@student_required
 def profile_view(request):
-    profile,created=StudentProfile.objects.get_or_create(
-        user=request.user,
-        defaults={
-            "student_id":f"TEMP{request.user.id}",
-            "department":"Not Specified",
-            "year":1,
-            "phone":""
-        }
-    )
-    if request.method=="POST":
-        form=ProfileUpdateForm(request.POST,request.FILES,instance=profile)
+    profile = StudentProfile.objects.filter(user=request.user).first()
+
+    if not profile:
+        messages.error(request, "Your student profile is not available.")
+        return redirect("dashboard")
+
+    if request.method == "POST":
+        form = ProfileUpdateForm(
+            request.POST,
+            request.FILES,
+            instance=profile
+        )
+
         if form.is_valid():
             form.save()
+            messages.success(request, "Profile updated successfully.")
             return redirect("profile")
-    else:
-        form=ProfileUpdateForm(instance=profile)
-    return render(request,"accounts/profile.html",{"profile":profile,"form":form})
 
+    else:
+        form = ProfileUpdateForm(instance=profile)
+
+    return render(
+        request,
+        "accounts/profile.html",
+        {"profile": profile, "form": form}
+    )
+
+
+@student_required
+def my_fees(request):
+    profile = StudentProfile.objects.filter(user=request.user).first()
+
+    if not profile:
+        messages.error(request, "Student profile not found.")
+        return redirect("dashboard")
+
+    fee_record = (
+        FeeRecord.objects
+        .filter(student=profile)
+        .prefetch_related("payments")
+        .first()
+    )
+
+    payments = (
+        fee_record.payments.all().order_by("-payment_date", "-created_at")
+        if fee_record else []
+    )
+
+    return render(
+        request,
+        "accounts/my_fees.html",
+        {
+            "fee_record": fee_record,
+            "payments": payments,
+        }
+    )
+
+
+@student_required
+@require_POST
+def demo_fee_payment(request):
+    profile = StudentProfile.objects.filter(user=request.user).first()
+
+    if not profile:
+        messages.error(request, "Student profile not found.")
+        return redirect("dashboard")
+
+    try:
+        amount = Decimal(request.POST.get("amount", "").strip())
+
+    except (InvalidOperation, AttributeError):
+        messages.error(request, "Please enter a valid payment amount.")
+        return redirect("my_fees")
+
+    if not amount.is_finite() or amount <= 0:
+        messages.error(
+            request,
+            "Payment amount must be greater than zero."
+        )
+        return redirect("my_fees")
+
+    if amount.as_tuple().exponent < -2:
+        messages.error(
+            request,
+            "Payment amount can have at most two decimal places."
+        )
+        return redirect("my_fees")
+
+    with transaction.atomic():
+        fee_record = (
+            FeeRecord.objects
+            .select_for_update()
+            .filter(student=profile)
+            .first()
+        )
+
+        if not fee_record:
+            messages.error(
+                request,
+                "Your fee details have not been assigned."
+            )
+            return redirect("my_fees")
+
+        if amount > fee_record.pending_amount:
+            messages.error(
+                request,
+                "Payment cannot exceed your pending fee."
+            )
+            return redirect("my_fees")
+
+        payment = FeePayment(
+            fee_record=fee_record,
+            amount=amount,
+            notes="Demo online payment",
+        )
+
+        try:
+            payment.full_clean()
+            payment.save()
+
+        except ValidationError as error:
+            messages.error(request, " ".join(error.messages))
+            return redirect("my_fees")
+
+    messages.success(
+        request,
+        "Demo payment recorded successfully. No real money was transferred."
+    )
+
+    return redirect("my_fees")
+
+
+@require_POST
 def logout_view(request):
     logout(request)
     return redirect("home")
+
+
+def forgot_password_view(request):
+    session_key = "password_reset_data"
+
+    if request.method == "GET":
+        request.session.pop(session_key, None)
+
+    if request.method == "POST":
+        action = request.POST.get("action")
+        reset_data = request.session.get(session_key)
+
+        if action == "send_otp":
+            phone = request.POST.get("phone", "").strip()
+
+            if not re.fullmatch(r"[6-9]\d{9}", phone):
+                messages.error(
+                    request,
+                    "Enter a valid 10-digit mobile number."
+                )
+                return render(
+                    request,
+                    "accounts/forgot_password.html"
+                )
+
+            profiles = (
+                StudentProfile.objects
+                .filter(phone=phone)
+                .select_related("user")
+            )
+
+            if profiles.count() != 1:
+                messages.error(
+                    request,
+                    "No unique student account was found for this mobile number."
+                )
+                return render(
+                    request,
+                    "accounts/forgot_password.html"
+                )
+
+            if not settings.DEBUG:
+                messages.error(
+                    request,
+                    "OTP delivery is not configured. Please contact the administrator."
+                )
+                return render(
+                    request,
+                    "accounts/forgot_password.html"
+                )
+
+            profile = profiles.first()
+            otp = str(secrets.randbelow(900000) + 100000)
+
+            request.session[session_key] = {
+                "user_id": profile.user_id,
+                "phone": phone,
+                "otp_hash": make_password(otp),
+                "expires_at": time.time() + 300,
+                "attempts": 0,
+                "verified": False,
+            }
+
+            return render(
+                request,
+                "accounts/forgot_password.html",
+                {
+                    "otp_sent": True,
+                    "demo_otp": otp,
+                    "phone": phone,
+                },
+            )
+
+        if not reset_data:
+            messages.error(request, "Please generate a new OTP.")
+            return render(
+                request,
+                "accounts/forgot_password.html"
+            )
+
+        if time.time() > reset_data.get("expires_at", 0):
+            request.session.pop(session_key, None)
+
+            messages.error(
+                request,
+                "OTP expired. Please generate a new OTP."
+            )
+
+            return render(
+                request,
+                "accounts/forgot_password.html"
+            )
+
+        if action == "verify_otp":
+            if reset_data.get("attempts", 0) >= 5:
+                request.session.pop(session_key, None)
+
+                messages.error(
+                    request,
+                    "Too many attempts. Generate a new OTP."
+                )
+
+                return render(
+                    request,
+                    "accounts/forgot_password.html"
+                )
+
+            entered_otp = request.POST.get("otp", "").strip()
+            reset_data["attempts"] += 1
+
+            if check_password(entered_otp, reset_data["otp_hash"]):
+                reset_data["verified"] = True
+                request.session[session_key] = reset_data
+
+                return render(
+                    request,
+                    "accounts/forgot_password.html",
+                    {
+                        "otp_sent": True,
+                        "verified": True,
+                        "phone": reset_data["phone"],
+                    },
+                )
+
+            request.session[session_key] = reset_data
+
+            messages.error(
+                request,
+                "Incorrect OTP. Please try again."
+            )
+
+            return render(
+                request,
+                "accounts/forgot_password.html",
+                {
+                    "otp_sent": True,
+                    "phone": reset_data["phone"],
+                },
+            )
+
+        if action == "reset_password":
+            if not reset_data.get("verified"):
+                messages.error(
+                    request,
+                    "Please verify your OTP first."
+                )
+
+                return render(
+                    request,
+                    "accounts/forgot_password.html"
+                )
+
+            password = request.POST.get("password", "")
+            confirm_password = request.POST.get("confirm_password", "")
+
+            if password != confirm_password:
+                messages.error(request, "Passwords do not match.")
+
+                return render(
+                    request,
+                    "accounts/forgot_password.html",
+                    {
+                        "otp_sent": True,
+                        "verified": True,
+                        "phone": reset_data["phone"],
+                    },
+                )
+
+            try:
+                user = User.objects.get(pk=reset_data["user_id"])
+                validate_password(password, user)
+
+            except User.DoesNotExist:
+                request.session.pop(session_key, None)
+
+                messages.error(request, "Account not found.")
+
+                return render(
+                    request,
+                    "accounts/forgot_password.html"
+                )
+
+            except ValidationError as error:
+                for message in error.messages:
+                    messages.error(request, message)
+
+                return render(
+                    request,
+                    "accounts/forgot_password.html",
+                    {
+                        "otp_sent": True,
+                        "verified": True,
+                        "phone": reset_data["phone"],
+                    },
+                )
+
+            user.set_password(password)
+            user.save(update_fields=["password"])
+
+            request.session.pop(session_key, None)
+
+            messages.success(
+                request,
+                "Password changed successfully. Please log in."
+            )
+
+            return redirect("login")
+
+    reset_data = request.session.get(session_key, {})
+
+    return render(
+        request,
+        "accounts/forgot_password.html",
+        {
+            "otp_sent": bool(reset_data),
+            "verified": reset_data.get("verified", False),
+            "phone": reset_data.get("phone", ""),
+        }
+    )

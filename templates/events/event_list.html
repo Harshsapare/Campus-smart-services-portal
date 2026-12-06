@@ -1,34 +1,56 @@
+
 {% extends "base.html" %}
+
 {% block content %}
 <div class="page-header">
-<div>
-<h1>Campus Events</h1>
-<p>Discover upcoming campus events and activities.</p>
+    <div>
+        <h1>Campus Events</h1>
+        <p>Discover upcoming campus events and activities.</p>
+    </div>
+    <a href="{% url 'my_events' %}" class="button-link">My Events</a>
 </div>
-<a href="{% url 'my_events' %}" class="button-link">My Events</a>
-</div>
+
 <div class="event-grid">
-{% for item in event_data %}
-<div class="event-card">
-<h2>{{ item.event.title }}</h2>
-<p>{{ item.event.description|truncatewords:25 }}</p>
-<p><strong>📍 Location:</strong> {{ item.event.location }}</p>
-<p><strong>📅 Date:</strong> {{ item.event.event_date|date:"d M Y, h:i A" }}</p>
-<div class="event-capacity">
-<p><strong>Registered:</strong> {{ item.registered_count }} / {{ item.event.capacity }}</p>
-<p><strong>Seats Remaining:</strong> {{ item.seats_remaining }}</p>
-</div>
-{% if item.is_full %}
-<span class="event-full">Event Full</span>
-{% else %}
-<a href="{% url 'event_detail' item.event.id %}" class="button-link">View Event</a>
-{% endif %}
-</div>
-{% empty %}
-<div class="empty-card">
-<h2>No Upcoming Events</h2>
-<p>There are currently no upcoming campus events.</p>
-</div>
-{% endfor %}
+    {% for item in event_data %}
+        <div class="event-card">
+            <h2>{{ item.event.title }}</h2>
+
+            <p>{{ item.event.description|truncatewords:25 }}</p>
+
+            <p>
+                <strong>📍 Location:</strong>
+                {{ item.event.location }}
+            </p>
+
+            <p>
+                <strong>📅 Date:</strong>
+                {{ item.event.event_date|date:"d M Y, h:i A" }}
+            </p>
+
+            <div class="event-capacity">
+                <p>
+                    <strong>Registered:</strong>
+                    {{ item.registered_count }} / {{ item.event.capacity }}
+                </p>
+                <p>
+                    <strong>Seats Remaining:</strong>
+                    {{ item.seats_remaining }}
+                </p>
+            </div>
+
+            {% if item.is_full %}
+                <span class="event-full">Event Full</span>
+            {% else %}
+                <a href="{% url 'event_detail' item.event.id %}" class="button-link">
+                    View Event
+                </a>
+            {% endif %}
+        </div>
+    {% empty %}
+        <div class="empty-card">
+            <h2>No Upcoming Events</h2>
+            <p>There are currently no upcoming campus events.</p>
+        </div>
+    {% endfor %}
 </div>
 {% endblock %}
