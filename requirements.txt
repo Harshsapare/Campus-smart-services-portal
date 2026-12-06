@@ -1,6 +1,7 @@
+
 Django
 Pillow
 dj-database-url
-psycopg2-binary
+psycopg[binary]>=3.2
 whitenoise
 gunicorn
