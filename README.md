@@ -1,57 +1,80 @@
 # Campus Smart Services Portal
 
-A Django-based campus management web application that brings common student services together in one platform.
+A Django-based campus management web application that brings essential student services, campus administration and hotel food management together in one platform.
+
+**Live Demo:** https://campus-smart-services-portal.onrender.com
 
 ## Features
 
+### Student Services
 - Student registration and login
-- Student dashboard
-- Student profile management
+- Student dashboard and profile management
 - Profile image upload
 - Campus complaint submission and status tracking
-- Food menu and multi-item food ordering
-- Food order status tracking
-- Food order cancellation
+- Food menu browsing and multi-item food ordering
+- Food order tracking and cancellation
 - Campus event listing and registration
 - Event capacity and seat tracking
-- Hostel service requests
-- Hostel request status tracking
+- Hostel service requests and status tracking
 - Campus notices and announcements
-- Django Admin panel for management
+- Password reset with OTP verification
+
+### Administration
+- Django Admin panel
+- Campus Admin dashboard
+- Student and campus service management
+- Complaint, food, event, hostel and notice management
+
+### Hotel Manager
+- Separate Hotel Manager login
+- Hotel Manager dashboard
+- Food item management
+- Food order management and status updates
 
 ## Technologies Used
 
-- Python
+- Python 3.13
 - Django
-- HTML
-- CSS
-- SQLite
+- HTML5
+- CSS3
+- SQLite (local development)
+- PostgreSQL (production database)
+- Neon PostgreSQL
 - Pillow
+- Gunicorn
+- WhiteNoise
+- dj-database-url
 
 ## Project Modules
 
 ### Accounts
-Handles student registration, login, dashboard and profile management.
+Handles student registration, authentication, profiles and password management.
 
 ### Complaints
 Allows students to submit complaints and track their status.
 
 ### Food Services
-Allows students to view available food items, place multiple-item orders and track order status.
+Supports food menu management, multi-item ordering, order history and order status tracking.
 
 ### Events
-Allows students to view upcoming events, register for events and check available seats.
+Allows students to view events, register and check available seats.
 
 ### Hostel Services
 Allows students to submit hostel-related requests and track their status.
 
 ### Notices
-Displays important campus announcements to students.
+Displays important campus announcements.
+
+### Administration
+Provides Django Admin and Campus Admin interfaces for managing campus services.
+
+### Hotel Manager
+Provides a separate management portal for food items and food orders.
 
 ## Project Structure
 
 ```text
-campus_smart_portal/
+Campus-smart-services-portal/
 ├── manage.py
 ├── config/
 ├── accounts/
@@ -63,106 +86,102 @@ campus_smart_portal/
 ├── templates/
 ├── static/
 ├── media/
+├── requirements.txt
 └── README.md
+```
 
-## Installation
+## Installation and Setup
 
-1. Clone the repository
+### 1. Clone the repository
 
-git clone <your-github-repository-url>
-cd campus_smart_portal
+```bash
+git clone https://github.com/Harshsapare/Campus-smart-services-portal.git
+cd Campus-smart-services-portal
+```
 
-2. Create a virtual environment
+### 2. Create a virtual environment
 
-python -m venv venv
+```bash
+python -m venv .venv
+```
 
-3. Activate the virtual environment
-Windows:
+### 3. Activate the environment (Windows)
 
-venv\Scripts\activate
+```bash
+.venv\Scripts\activate
+```
 
-4. Install dependencies
+### 4. Install dependencies
 
+```bash
 pip install -r requirements.txt
+```
 
-5. Apply migrations
+### 5. Apply database migrations
 
+```bash
 python manage.py migrate
+```
 
-6. Create an admin account
+### 6. Create an administrator account
 
+```bash
 python manage.py createsuperuser
+```
 
-7. Start the development server
+### 7. Start the development server
 
+```bash
 python manage.py runserver
+```
 
-Open:
-http://127.0.0.1:8000/
+Open: http://127.0.0.1:8000/
 
+## Application Portals
 
-## Admin Panel
+| Portal | URL |
+|---|---|
+| Main Website | https://campus-smart-services-portal.onrender.com/ |
+| Student Dashboard | /dashboard/ |
+| Django Admin | /admin/ |
+| Campus Admin | /campus-admin/ |
+| Hotel Manager | /hotel-manager/ |
 
-The Django administration panel is available at:
+## Database
 
-http://127.0.0.1:8000/admin/
+The application uses SQLite for local development and Neon PostgreSQL for production.
 
-## Administrators can manage:
+Django migrations manage the database schema. The deployed website uses the Neon PostgreSQL database.
 
-Students
-Complaints
-Food items
-Food orders
-Events
-Event registrations
-Hostel requests
-Notices
+## Deployment
 
+The application is deployed using Render and connected to the GitHub repository.
 
-## Student Workflow:
+- **Source Code:** GitHub
+- **Hosting:** Render
+- **Production Database:** Neon PostgreSQL
+- **Deployment:** Automatic deployment from the GitHub master branch
 
-Register
-   ↓
-Login
-   ↓
-Dashboard
-   ↓
-Campus Services
-   ├── Complaints
-   ├── Food Services
-   ├── Events
-   ├── Hostel Services
-   └── Notices
+## Security
 
+- Django authentication and session management
+- Role-based access for students, administrators and hotel managers
+- Students can access only their own service records
+- CSRF protection for forms
+- Password hashing through Django authentication
+- Sensitive configuration stored using environment variables
 
-## Database:
+## Future Improvements
 
-The project uses SQLite for development.
-Database migrations are managed using Django's migration system.
-
-## Security:
-
-Django authentication is used for student accounts.
-Login is required for student service pages.
-Students can access only their own complaints, orders and hostel requests.
-Django CSRF protection is enabled for forms.
-Sensitive/local files are excluded using .gitignore.
-
-
-## Future Improvements:
-## Possible future improvements include:
-
-Email notifications
-Online payment integration
-Advanced administrator reports
-Search and filtering
-Student feedback and ratings
-Deployment to a production server
-
+- Android application using WebView
+- Email notifications
+- Online payment integration
+- Advanced administrator reports
+- Search and filtering
+- Student feedback and ratings
 
 ## Author
 
 **Harsha Sapare**
-Developed as a Django web development project.
 
-GitHub: @your-github-username
+GitHub: https://github.com/Harshsapare
