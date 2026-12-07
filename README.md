@@ -6,15 +6,13 @@ A full-stack campus management platform built with Django and an Android applica
 
 ## Android Application
 
-Download the Android app:
+Download and install the Campus Smart Services Portal Android app.
 
-[**Download Campus Smart Services Portal – Android v1.0.0**](https://github.com/Harshsapare/Campus-smart-services-portal/releases/tag/v1.0.0)
+< **[Download Android App (APK) – v1.0.0](https://github.com/Harshsapare/Campus-smart-services-portal/releases/download/v1.0.0/app-debug.apk)**
 
-- **Latest Version:** v1.0.0
+- **Version:** 1.0.0
 - **Platform:** Android
-- **Release Type:** Initial Release
-
-Visit the GitHub Releases page to download the APK and view release details.
+- **Release:** Initial Release
 
 **GitHub Repository:** https://github.com/Harshsapare/Campus-smart-services-portal
 
