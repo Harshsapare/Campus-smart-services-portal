@@ -4,6 +4,18 @@ A full-stack campus management platform built with Django and an Android applica
 
 **Live Demo:** https://campus-smart-services-portal.onrender.com
 
+## Android Application
+
+Download the Android app:
+
+[**Download Campus Smart Services Portal – Android v1.0.0**](https://github.com/Harshsapare/Campus-smart-services-portal/releases/tag/v1.0.0)
+
+- **Latest Version:** v1.0.0
+- **Platform:** Android
+- **Release Type:** Initial Release
+
+Visit the GitHub Releases page to download the APK and view release details.
+
 **GitHub Repository:** https://github.com/Harshsapare/Campus-smart-services-portal
 
 ## Features
