@@ -1,24 +1,51 @@
 {% extends "base.html" %}
+
 {% block content %}
 <div class="page-header">
-<h1>Campus Food Menu</h1>
-<a href="{% url 'food_orders' %}" class="button-link">My Orders</a>
+    <div>
+        <h1>Campus Food Menu</h1>
+        <p>Choose a category to explore our food menu.</p>
+    </div>
+    <a href="{% url 'food_orders' %}" class="button-link">My Orders</a>
 </div>
-{% if food_items %}
+
+<h2>Food Categories</h2>
+
 <div class="food-grid">
-{% for item in food_items %}
-<div class="food-card">
-<h2>{{ item.name }}</h2>
-<p>{{ item.description }}</p>
-<h3>₹{{ item.price }}</h3>
-<a href="{% url 'place_order' %}" class="button-link">Order Now</a>
+    {% for category in categories %}
+    <div class="food-card">
+        <h2>{{ category.name }}</h2>
+        <p>{{ category.description|default:"Explore our delicious food items." }}</p>
+        <p>{{ category.food_items.count }} food items</p>
+        <a href="{% url 'food_category_detail' category.id %}" class="button-link">
+            View Menu
+        </a>
+    </div>
+    {% empty %}
+    <div class="empty-card">
+        <h2>No food categories available</h2>
+        <p>Please check again later.</p>
+    </div>
+    {% endfor %}
 </div>
-{% endfor %}
-</div>
-{% else %}
-<div class="empty-card">
-<h2>No food items available</h2>
-<p>Please check again later.</p>
+
+{% if uncategorized_items %}
+<h2>Other Available Items</h2>
+
+<div class="food-grid">
+    {% for item in uncategorized_items %}
+    <div class="food-card">
+        {% if item.image %}
+        <img src="{{ item.image.url }}" alt="{{ item.name }}"
+             style="width:100%; height:180px; object-fit:cover; border-radius:10px;">
+        {% endif %}
+        <h2>{{ item.name }}</h2>
+        <p>{{ item.description }}</p>
+        <h3>₹{{ item.price }}</h3>
+        <a href="{% url 'place_order' %}" class="button-link">Order Food</a>
+    </div>
+    {% endfor %}
 </div>
 {% endif %}
+
 {% endblock %}

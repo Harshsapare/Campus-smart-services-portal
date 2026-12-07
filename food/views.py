@@ -6,19 +6,52 @@ from django.views.decorators.http import require_POST
 
 from accounts.decorators import student_required
 from .forms import FoodOrderForm
-from .models import FoodItem, FoodOrder, FoodOrderItem
+from .models import FoodCategory, FoodItem, FoodOrder, FoodOrderItem
 
 
 @student_required
 def food_menu(request):
-    food_items = FoodItem.objects.filter(
-        available=True
+    categories = (
+        FoodCategory.objects
+        .filter(food_items__available=True)
+        .distinct()
+        .order_by("name")
+    )
+
+    uncategorized_items = FoodItem.objects.filter(
+        available=True,
+        category__isnull=True,
     ).order_by("name")
 
     return render(
         request,
         "food/food_menu.html",
-        {"food_items": food_items},
+        {
+            "categories": categories,
+            "uncategorized_items": uncategorized_items,
+        },
+    )
+
+
+@student_required
+def food_category_detail(request, category_id):
+    category = get_object_or_404(
+        FoodCategory,
+        id=category_id,
+    )
+
+    food_items = FoodItem.objects.filter(
+        category=category,
+        available=True,
+    ).order_by("name")
+
+    return render(
+        request,
+        "food/category_detail.html",
+        {
+            "category": category,
+            "food_items": food_items,
+        },
     )
 
 

@@ -1,8 +1,14 @@
 
+from datetime import date
+from decimal import Decimal
+
 from django.db import transaction
 from django.utils import timezone
 
-from .models import StudentProfile
+from .models import StudentProfile, FeeRecord
+
+
+ANNUAL_FEE = Decimal("200000.00")
 
 
 def get_academic_session_year(date=None):
@@ -22,7 +28,9 @@ def promote_students(date=None):
     Promotion happens from July 1 each year.
     Students on promotion hold are not promoted.
     Student IDs and admission years remain unchanged.
+    A fee record is created for the current academic year.
     """
+
     date = date or timezone.localdate()
 
     # Do not promote students before July.
@@ -58,5 +66,15 @@ def promote_students(date=None):
             profile.year = expected_year
             profile.save(update_fields=["year"])
             promoted += 1
+
+        # Assign the annual fee for the student's current course year.
+        FeeRecord.objects.get_or_create(
+            student=profile,
+            academic_year=profile.year,
+            defaults={
+                "total_fee": ANNUAL_FEE,
+                "due_date": date.replace(month=7, day=6),
+            },
+        )
 
     return promoted

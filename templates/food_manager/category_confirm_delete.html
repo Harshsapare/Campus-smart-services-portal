@@ -1,0 +1,24 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <h2>Delete Food Category</h2>
+
+    <p>
+        Are you sure you want to delete
+        <strong>{{ category.name }}</strong>?
+    </p>
+
+    <p>
+        Food items inside this category will be kept,
+        but they will become uncategorized.
+    </p>
+
+    <form method="POST">
+        {% csrf_token %}
+        <button type="submit" class="btn">Confirm Delete</button>
+        <a href="{% url 'hotel_manager_dashboard' %}">Cancel</a>
+    </form>
+</div>
+{% endblock %}

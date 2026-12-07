@@ -1,7 +1,9 @@
-
 Django
 Pillow
 dj-database-url
 psycopg[binary]>=3.2
 whitenoise
 gunicorn
+cloudinary==1.47.0
+django-cloudinary-storage==0.3.0
+python-dotenv==1.2.4

@@ -5,11 +5,13 @@ from django import forms
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
+from django.db import transaction
+from django.db.models import ProtectedError
 from django.shortcuts import render, redirect, get_object_or_404
 from django.views.decorators.http import require_POST
 
 from accounts.models import HotelManagerProfile
-from .models import FoodItem, FoodOrder
+from .models import FoodCategory, FoodItem, FoodOrder
 
 
 def hotel_manager_required(view_func):
@@ -33,12 +35,38 @@ def hotel_manager_required(view_func):
     return wrapper
 
 
+class FoodCategoryForm(forms.ModelForm):
+    class Meta:
+        model = FoodCategory
+        fields = ["name", "description"]
+        widgets = {
+            "name": forms.TextInput(
+                attrs={"class": "form-control"}
+            ),
+            "description": forms.Textarea(
+                attrs={"class": "form-control", "rows": 3}
+            ),
+        }
+
+
 class FoodItemForm(forms.ModelForm):
     class Meta:
         model = FoodItem
-        fields = ["name", "description", "price", "available"]
+        fields = [
+            "category",
+            "name",
+            "description",
+            "image",
+            "price",
+            "available",
+        ]
         widgets = {
-            "name": forms.TextInput(attrs={"class": "form-control"}),
+            "category": forms.Select(
+                attrs={"class": "form-control"}
+            ),
+            "name": forms.TextInput(
+                attrs={"class": "form-control"}
+            ),
             "description": forms.Textarea(
                 attrs={"class": "form-control", "rows": 3}
             ),
@@ -51,6 +79,12 @@ class FoodItemForm(forms.ModelForm):
             ),
             "available": forms.CheckboxInput(),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["category"].queryset = FoodCategory.objects.all()
+        self.fields["category"].required = False
+        self.fields["image"].required = False
 
     def clean_price(self):
         price = self.cleaned_data["price"]
@@ -109,7 +143,14 @@ def hotel_manager_login(request):
 
 @hotel_manager_required
 def hotel_manager_dashboard(request):
-    food_items = FoodItem.objects.all().order_by("name")
+    food_items = (
+        FoodItem.objects
+        .select_related("category")
+        .all()
+        .order_by("name")
+    )
+
+    categories = FoodCategory.objects.all()
 
     recent_orders = (
         FoodOrder.objects
@@ -119,9 +160,12 @@ def hotel_manager_dashboard(request):
 
     context = {
         "food_items": food_items,
+        "categories": categories,
         "recent_orders": recent_orders,
         "total_food_items": food_items.count(),
-        "available_items": food_items.filter(available=True).count(),
+        "available_items": food_items.filter(
+            available=True
+        ).count(),
         "total_orders": FoodOrder.objects.count(),
     }
 
@@ -133,13 +177,100 @@ def hotel_manager_dashboard(request):
 
 
 @hotel_manager_required
-def manager_food_add(request):
+def manager_category_add(request):
     if request.method == "POST":
-        form = FoodItemForm(request.POST)
+        form = FoodCategoryForm(request.POST)
 
         if form.is_valid():
             form.save()
-            messages.success(request, "Food item added successfully.")
+            messages.success(
+                request,
+                "Food category added successfully."
+            )
+            return redirect("hotel_manager_dashboard")
+    else:
+        form = FoodCategoryForm()
+
+    return render(
+        request,
+        "food_manager/category_form.html",
+        {
+            "form": form,
+            "page_title": "Add Food Category",
+        },
+    )
+
+
+@hotel_manager_required
+def manager_category_edit(request, category_id):
+    category = get_object_or_404(
+        FoodCategory,
+        id=category_id,
+    )
+
+    if request.method == "POST":
+        form = FoodCategoryForm(
+            request.POST,
+            instance=category,
+        )
+
+        if form.is_valid():
+            form.save()
+            messages.success(
+                request,
+                "Food category updated successfully."
+            )
+            return redirect("hotel_manager_dashboard")
+    else:
+        form = FoodCategoryForm(instance=category)
+
+    return render(
+        request,
+        "food_manager/category_form.html",
+        {
+            "form": form,
+            "page_title": "Edit Food Category",
+        },
+    )
+
+
+@hotel_manager_required
+def manager_category_delete(request, category_id):
+    category = get_object_or_404(
+        FoodCategory,
+        id=category_id,
+    )
+
+    if request.method == "POST":
+        category.delete()
+        messages.success(
+            request,
+            "Food category deleted successfully. "
+            "Its food items have been kept."
+        )
+        return redirect("hotel_manager_dashboard")
+
+    return render(
+        request,
+        "food_manager/category_confirm_delete.html",
+        {"category": category},
+    )
+
+
+@hotel_manager_required
+def manager_food_add(request):
+    if request.method == "POST":
+        form = FoodItemForm(
+            request.POST,
+            request.FILES,
+        )
+
+        if form.is_valid():
+            form.save()
+            messages.success(
+                request,
+                "Food item added successfully."
+            )
             return redirect("hotel_manager_dashboard")
     else:
         form = FoodItemForm()
@@ -156,14 +287,24 @@ def manager_food_add(request):
 
 @hotel_manager_required
 def manager_food_edit(request, item_id):
-    item = get_object_or_404(FoodItem, id=item_id)
+    item = get_object_or_404(
+        FoodItem,
+        id=item_id,
+    )
 
     if request.method == "POST":
-        form = FoodItemForm(request.POST, instance=item)
+        form = FoodItemForm(
+            request.POST,
+            request.FILES,
+            instance=item,
+        )
 
         if form.is_valid():
             form.save()
-            messages.success(request, "Food item updated successfully.")
+            messages.success(
+                request,
+                "Food item updated successfully."
+            )
             return redirect("hotel_manager_dashboard")
     else:
         form = FoodItemForm(instance=item)
@@ -174,17 +315,38 @@ def manager_food_edit(request, item_id):
         {
             "form": form,
             "page_title": "Edit Food Item",
+            "item": item,
         },
     )
 
 
 @hotel_manager_required
 def manager_food_delete(request, item_id):
-    item = get_object_or_404(FoodItem, id=item_id)
+    item = get_object_or_404(
+        FoodItem,
+        id=item_id,
+    )
 
     if request.method == "POST":
-        item.delete()
-        messages.success(request, "Food item deleted successfully.")
+        try:
+            item.delete()
+
+            messages.success(
+                request,
+                "Food item deleted successfully."
+            )
+
+        except ProtectedError:
+            item.available = False
+            item.save(update_fields=["available"])
+
+            messages.warning(
+                request,
+                "This food item has previous orders. "
+                "It has been marked as unavailable instead "
+                "to preserve order history."
+            )
+
         return redirect("hotel_manager_dashboard")
 
     return render(
@@ -216,7 +378,9 @@ def manager_order_detail(request, order_id):
         id=order_id,
     )
 
-    order_items = order.items.select_related("food_item").all()
+    order_items = order.items.select_related(
+        "food_item"
+    ).all()
 
     return render(
         request,
@@ -234,20 +398,32 @@ def manager_order_detail(request, order_id):
 @hotel_manager_required
 @require_POST
 def manager_update_order_status(request, order_id):
-    order = get_object_or_404(FoodOrder, id=order_id)
+    order = get_object_or_404(
+        FoodOrder,
+        id=order_id,
+    )
+
     new_status = request.POST.get("status")
 
     valid_statuses = [
         choice[0]
-        for choice in FoodOrder._meta.get_field("status").choices
+        for choice in FoodOrder._meta.get_field(
+            "status"
+        ).choices
     ]
 
     if new_status in valid_statuses:
         order.status = new_status
         order.save(update_fields=["status"])
-        messages.success(request, "Order status updated.")
+        messages.success(
+            request,
+            "Order status updated."
+        )
     else:
-        messages.error(request, "Invalid order status.")
+        messages.error(
+            request,
+            "Invalid order status."
+        )
 
     return redirect(
         "manager_order_detail",

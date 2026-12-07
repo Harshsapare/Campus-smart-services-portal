@@ -6,7 +6,7 @@
 {% block content %}
 <div class="auth-card">
     <h1>My Fee Details</h1>
-    <p>View your college fee and payment information.</p>
+    <p>View your academic-year fees and payment information.</p>
 
     {% if messages %}
         {% for message in messages %}
@@ -14,53 +14,76 @@
         {% endfor %}
     {% endif %}
 
-    {% if fee_record %}
+    {% if fee_records %}
         <div class="fee-details">
+            <p><strong>Student ID:</strong> {{ fee_records.0.student.student_id }}</p>
+
+            <h2>Overall Fee Summary</h2>
+
             <p>
-                <strong>Student ID:</strong>
-                {{ fee_record.student.student_id }}
+                <strong>Total Course Fee:</strong>
+                ₹<span id="total-fee">{{ total_fee|floatformat:2 }}</span>
             </p>
 
             <p>
-                <strong>Total Fee:</strong>
-                ₹<span id="total-fee">{{ fee_record.total_fee|floatformat:2 }}</span>
+                <strong>Total Paid:</strong>
+                ₹<span id="paid-amount">{{ total_paid|floatformat:2 }}</span>
             </p>
 
             <p>
-                <strong>Paid Amount:</strong>
-                ₹<span id="paid-amount">{{ fee_record.paid_amount|floatformat:2 }}</span>
-            </p>
-
-            <p>
-                <strong>Pending Amount:</strong>
-                ₹<span id="pending-amount">{{ fee_record.pending_amount|floatformat:2 }}</span>
-            </p>
-
-            <p>
-                <strong>Payment Status:</strong>
-                <span id="payment-status">{{ fee_record.payment_status }}</span>
-            </p>
-
-            <p>
-                <strong>Due Date:</strong>
-                {% if fee_record.due_date %}
-                    {{ fee_record.due_date|date:"d M Y" }}
-                {% else %}
-                    Not assigned
-                {% endif %}
+                <strong>Total Pending:</strong>
+                ₹<span id="pending-amount">{{ total_pending|floatformat:2 }}</span>
             </p>
         </div>
 
         <hr>
 
+        <h2>Academic Year Fee Details</h2>
+
+        <div style="overflow-x:auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Course Year</th>
+                        <th>Total Fee</th>
+                        <th>Paid</th>
+                        <th>Pending</th>
+                        <th>Due Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody id="year-wise-fees">
+                    {% for record in fee_records %}
+                        <tr>
+                            <td>{{ record.academic_year_name }}</td>
+                            <td>₹{{ record.total_fee|floatformat:2 }}</td>
+                            <td>₹{{ record.paid_amount|floatformat:2 }}</td>
+                            <td>₹{{ record.pending_amount|floatformat:2 }}</td>
+                            <td>
+                                {% if record.due_date %}
+                                    {{ record.due_date|date:"d M Y" }}
+                                {% else %}
+                                    Not assigned
+                                {% endif %}
+                            </td>
+                            <td>{{ record.payment_status }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <hr>
+
         <div id="online-payment-section">
-            {% if fee_record.pending_amount > 0 %}
+            {% if total_pending > 0 %}
                 <h2>Pay Your Fee Online</h2>
-                <p>Enter the amount you want to pay.</p>
+                <p>You can make partial payments or pay multiple academic years in advance.</p>
 
                 <p>
                     <strong>Maximum payable amount:</strong>
-                    ₹<span id="maximum-payable">{{ fee_record.pending_amount|floatformat:2 }}</span>
+                    ₹<span id="maximum-payable">{{ total_pending|floatformat:2 }}</span>
                 </p>
 
                 <form method="POST" action="{% url 'demo_fee_payment' %}">
@@ -73,7 +96,7 @@
                         id="amount"
                         name="amount"
                         min="0.01"
-                        max="{{ fee_record.pending_amount }}"
+                        max="{{ total_pending }}"
                         step="0.01"
                         placeholder="Enter amount"
                         required
@@ -88,7 +111,7 @@
                     </small>
                 </p>
             {% else %}
-                <p><strong>Your fees are fully paid.</strong></p>
+                <p><strong>Your assigned fees are fully paid.</strong></p>
             {% endif %}
         </div>
 
@@ -101,6 +124,7 @@
                 <thead>
                     <tr>
                         <th>Payment Date</th>
+                        <th>Academic Year</th>
                         <th>Amount</th>
                         <th>Payment Method</th>
                         <th>Reference</th>
@@ -111,9 +135,10 @@
                     {% for payment in payments %}
                         <tr>
                             <td>{{ payment.payment_date|date:"d M Y" }}</td>
+                            <td>{{ payment.fee_record.academic_year_name }}</td>
                             <td>₹{{ payment.amount|floatformat:2 }}</td>
                             <td>
-                                {% if payment.notes == "Demo online payment" %}
+                                {% if payment.payment_method == "ONLINE_DEMO" or payment.notes == "Demo online payment" %}
                                     Online (Demo)
                                 {% else %}
                                     Cash (Management)
@@ -122,8 +147,8 @@
                             <td>{{ payment.reference|default:"—" }}</td>
                         </tr>
                     {% empty %}
-                        <tr id="no-payments-row">
-                            <td colspan="4">No payments recorded yet.</td>
+                        <tr>
+                            <td colspan="5">No payments recorded yet.</td>
                         </tr>
                     {% endfor %}
                 </tbody>
@@ -143,9 +168,9 @@
                 const totalFee = document.getElementById("total-fee");
                 const paidAmount = document.getElementById("paid-amount");
                 const pendingAmount = document.getElementById("pending-amount");
-                const paymentStatus = document.getElementById("payment-status");
                 const maximumPayable = document.getElementById("maximum-payable");
                 const paymentSection = document.getElementById("online-payment-section");
+                const yearWiseBody = document.getElementById("year-wise-fees");
                 const historyBody = document.getElementById("payment-history");
                 const updateMessage = document.getElementById("live-update-message");
 
@@ -157,6 +182,51 @@
                     const cell = document.createElement("td");
                     cell.textContent = value;
                     row.appendChild(cell);
+                }
+
+                function refreshYearWiseFees(records) {
+                    yearWiseBody.replaceChildren();
+
+                    records.forEach(function (record) {
+                        const row = document.createElement("tr");
+
+                        addCell(row, record.academic_year_name);
+                        addCell(row, "₹" + formatAmount(record.total_fee));
+                        addCell(row, "₹" + formatAmount(record.paid_amount));
+                        addCell(row, "₹" + formatAmount(record.pending_amount));
+                        addCell(row, record.due_date || "Not assigned");
+                        addCell(row, record.payment_status);
+
+                        yearWiseBody.appendChild(row);
+                    });
+                }
+
+                function refreshPaymentHistory(payments) {
+                    historyBody.replaceChildren();
+
+                    if (!payments || payments.length === 0) {
+                        const row = document.createElement("tr");
+                        const cell = document.createElement("td");
+
+                        cell.colSpan = 5;
+                        cell.textContent = "No payments recorded yet.";
+
+                        row.appendChild(cell);
+                        historyBody.appendChild(row);
+                        return;
+                    }
+
+                    payments.forEach(function (payment) {
+                        const row = document.createElement("tr");
+
+                        addCell(row, payment.date);
+                        addCell(row, payment.academic_year_name);
+                        addCell(row, "₹" + formatAmount(payment.amount));
+                        addCell(row, payment.method);
+                        addCell(row, payment.reference);
+
+                        historyBody.appendChild(row);
+                    });
                 }
 
                 async function refreshFeeDetails() {
@@ -176,16 +246,18 @@
                         const data = await response.json();
 
                         if (!data.has_fee_record) {
+                            updateMessage.textContent =
+                                "Fee details have not been assigned.";
                             return;
                         }
 
                         totalFee.textContent = formatAmount(data.total_fee);
                         paidAmount.textContent = formatAmount(data.paid_amount);
                         pendingAmount.textContent = formatAmount(data.pending_amount);
-                        paymentStatus.textContent = data.payment_status;
 
                         if (maximumPayable) {
-                            maximumPayable.textContent = formatAmount(data.pending_amount);
+                            maximumPayable.textContent =
+                                formatAmount(data.pending_amount);
                         }
 
                         const amountInput = document.getElementById("amount");
@@ -196,57 +268,14 @@
 
                         if (Number(data.pending_amount) <= 0) {
                             paymentSection.innerHTML =
-                                "<p><strong>Your fees are fully paid.</strong></p>";
-                        } else if (!amountInput) {
-                            paymentSection.innerHTML = `
-                                <h2>Pay Your Fee Online</h2>
-                                <p>Enter the amount you want to pay.</p>
-                                <p>
-                                    <strong>Maximum payable amount:</strong>
-                                    ₹${formatAmount(data.pending_amount)}
-                                </p>
-                                <form method="POST" action="{% url 'demo_fee_payment' %}">
-                                    {% csrf_token %}
-                                    <label for="amount">Payment Amount (₹)</label>
-                                    <input
-                                        type="number"
-                                        id="amount"
-                                        name="amount"
-                                        min="0.01"
-                                        max="${data.pending_amount}"
-                                        step="0.01"
-                                        placeholder="Enter amount"
-                                        required
-                                    >
-                                    <button type="submit">Pay Now (Demo)</button>
-                                </form>
-                                <p><small>Demo payment only. No real money will be transferred.</small></p>
-                            `;
+                                "<p><strong>Your assigned fees are fully paid.</strong></p>";
                         }
 
-                        historyBody.replaceChildren();
+                        refreshYearWiseFees(data.year_wise_fees || []);
+                        refreshPaymentHistory(data.payment_history || []);
 
-                        if (data.payment_history.length === 0) {
-                            const row = document.createElement("tr");
-                            const cell = document.createElement("td");
-                            cell.colSpan = 4;
-                            cell.textContent = "No payments recorded yet.";
-                            row.appendChild(cell);
-                            historyBody.appendChild(row);
-                        } else {
-                            data.payment_history.forEach(function (payment) {
-                                const row = document.createElement("tr");
-
-                                addCell(row, payment.date);
-                                addCell(row, "₹" + formatAmount(payment.amount));
-                                addCell(row, payment.method);
-                                addCell(row, payment.reference);
-
-                                historyBody.appendChild(row);
-                            });
-                        }
-
-                        updateMessage.textContent = "Last updated: " + new Date().toLocaleTimeString();
+                        updateMessage.textContent =
+                            "Last updated: " + new Date().toLocaleTimeString();
 
                     } catch (error) {
                         updateMessage.textContent =
@@ -265,7 +294,7 @@
 
     <hr>
 
-    <p><strong>If you want to pay cash, meet the management.</strong></p>
+    <p><strong>Cash payments:</strong> Pay the management directly. The administrator will record and confirm the payment in your fee account.</p>
 
     <a href="{% url 'dashboard' %}">Back to Dashboard</a>
 </div>

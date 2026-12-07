@@ -3,6 +3,7 @@ import re
 import secrets
 import time
 
+from datetime import timedelta, date
 from decimal import Decimal, InvalidOperation
 
 from django.conf import settings
@@ -18,6 +19,7 @@ from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.shortcuts import render, redirect
+from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from .forms import RegistrationForm, ProfileUpdateForm
@@ -34,6 +36,8 @@ from notices.models import Notice
 
 
 User = get_user_model()
+
+ANNUAL_FEE = Decimal("200000.00")
 
 
 def home_view(request):
@@ -52,6 +56,47 @@ def create_username(first_name, last_name):
         counter += 1
 
     return username
+
+
+def create_student_fee_records(profile, registration_date=None):
+    """
+    Create fee records for each remaining course year.
+    Current year is due five days after registration.
+    Future years have a July 6 due date.
+    Existing fee records are never overwritten.
+    """
+    registration_date = registration_date or timezone.localdate()
+
+    for course_year in range(profile.year, 5):
+        academic_start_year = profile.admission_year + course_year - 1
+
+        if course_year == profile.year:
+            due_date = registration_date + timedelta(days=5)
+        else:
+            due_date = date(academic_start_year, 7, 6)
+
+        FeeRecord.objects.get_or_create(
+            student=profile,
+            academic_year=course_year,
+            defaults={
+                "total_fee": ANNUAL_FEE,
+                "due_date": due_date,
+            },
+        )
+
+
+def get_student_fee_records(profile):
+    """
+    Ensure the student's remaining course-year fee records exist.
+    """
+    create_student_fee_records(profile)
+
+    return (
+        FeeRecord.objects
+        .filter(student=profile)
+        .prefetch_related("payments")
+        .order_by("academic_year")
+    )
 
 
 def register_view(request):
@@ -81,10 +126,13 @@ def register_view(request):
             )
 
             try:
-                validate_password(data["password"], user_for_validation)
+                validate_password(
+                    data["password"],
+                    user_for_validation
+                )
             except ValidationError as error:
-                for message in error.messages:
-                    form.add_error("password", message)
+                for error_message in error.messages:
+                    form.add_error("password", error_message)
 
             if form.is_valid():
                 session_year = get_academic_session_year()
@@ -119,6 +167,8 @@ def register_view(request):
                             year=selected_year,
                             phone=data["phone"]
                         )
+
+                        create_student_fee_records(profile)
 
                     return render(
                         request,
@@ -276,10 +326,27 @@ def dashboard(request):
         is_active=True
     ).order_by("-created_at")[:5]
 
-    fee_record = None
+    fee_records = []
+    current_fee_record = None
+    overdue_fee = False
 
     if profile:
-        fee_record = FeeRecord.objects.filter(student=profile).first()
+        fee_records = get_student_fee_records(profile)
+
+        current_fee_record = next(
+            (
+                record for record in fee_records
+                if record.academic_year == profile.year
+            ),
+            None
+        )
+
+        if current_fee_record:
+            overdue_fee = (
+                current_fee_record.pending_amount > 0
+                and current_fee_record.due_date is not None
+                and current_fee_record.due_date < timezone.localdate()
+            )
 
     context = {
         "profile": profile,
@@ -292,7 +359,10 @@ def dashboard(request):
         "upcoming_events": registrations[:3],
         "recent_hostel_requests": hostel_requests[:3],
         "notices": notices,
-        "fee_record": fee_record,
+        "fee_record": current_fee_record,
+        "current_fee_record": current_fee_record,
+        "fee_records": fee_records,
+        "overdue_fee": overdue_fee,
     }
 
     return render(request, "accounts/dashboard.html", context)
@@ -336,24 +406,42 @@ def my_fees(request):
         messages.error(request, "Student profile not found.")
         return redirect("dashboard")
 
-    fee_record = (
-        FeeRecord.objects
-        .filter(student=profile)
-        .prefetch_related("payments")
-        .first()
+    fee_records = get_student_fee_records(profile)
+
+    total_fee = sum(
+        (record.total_fee for record in fee_records),
+        Decimal("0.00")
+    )
+
+    total_paid = sum(
+        (record.paid_amount for record in fee_records),
+        Decimal("0.00")
+    )
+
+    total_pending = max(
+        total_fee - total_paid,
+        Decimal("0.00")
     )
 
     payments = (
-        fee_record.payments.all().order_by("-payment_date", "-created_at")
-        if fee_record else []
+        FeePayment.objects
+        .filter(fee_record__student=profile)
+        .select_related("fee_record")
+        .order_by("-payment_date", "-created_at")
     )
 
     return render(
         request,
         "accounts/my_fees.html",
         {
-            "fee_record": fee_record,
+            "fee_records": fee_records,
+            "fee_record": fee_records.filter(
+                academic_year=profile.year
+            ).first(),
             "payments": payments,
+            "total_fee": total_fee,
+            "total_paid": total_paid,
+            "total_pending": total_pending,
         }
     )
 
@@ -368,7 +456,9 @@ def demo_fee_payment(request):
         return redirect("dashboard")
 
     try:
-        amount = Decimal(request.POST.get("amount", "").strip())
+        amount = Decimal(
+            request.POST.get("amount", "").strip()
+        )
 
     except (InvalidOperation, AttributeError):
         messages.error(request, "Please enter a valid payment amount.")
@@ -389,44 +479,73 @@ def demo_fee_payment(request):
         return redirect("my_fees")
 
     with transaction.atomic():
-        fee_record = (
+        locked_profile = (
+            StudentProfile.objects
+            .select_for_update()
+            .get(pk=profile.pk)
+        )
+
+        create_student_fee_records(locked_profile)
+
+        fee_records = list(
             FeeRecord.objects
             .select_for_update()
-            .filter(student=profile)
-            .first()
+            .filter(student=locked_profile)
+            .order_by("academic_year")
         )
 
-        if not fee_record:
+        total_pending = sum(
+            (record.pending_amount for record in fee_records),
+            Decimal("0.00")
+        )
+
+        if amount > total_pending:
             messages.error(
                 request,
-                "Your fee details have not been assigned."
+                "Payment cannot exceed your total remaining course fee."
             )
             return redirect("my_fees")
 
-        if amount > fee_record.pending_amount:
-            messages.error(
-                request,
-                "Payment cannot exceed your pending fee."
+        remaining_amount = amount
+
+        for fee_record in fee_records:
+            if remaining_amount <= 0:
+                break
+
+            pending = fee_record.pending_amount
+
+            if pending <= 0:
+                continue
+
+            allocated_amount = min(
+                remaining_amount,
+                pending
             )
-            return redirect("my_fees")
 
-        payment = FeePayment(
-            fee_record=fee_record,
-            amount=amount,
-            notes="Demo online payment",
-        )
+            payment = FeePayment(
+                fee_record=fee_record,
+                amount=allocated_amount,
+                payment_method="ONLINE_DEMO",
+                notes="Demo online payment",
+            )
 
-        try:
-            payment.full_clean()
-            payment.save()
+            try:
+                payment.full_clean()
+                payment.save()
 
-        except ValidationError as error:
-            messages.error(request, " ".join(error.messages))
-            return redirect("my_fees")
+            except ValidationError as error:
+                messages.error(
+                    request,
+                    " ".join(error.messages)
+                )
+                return redirect("my_fees")
+
+            remaining_amount -= allocated_amount
 
     messages.success(
         request,
-        "Demo payment recorded successfully. No real money was transferred."
+        "Demo payment recorded successfully. "
+        "No real money was transferred."
     )
 
     return redirect("my_fees")
@@ -619,8 +738,8 @@ def forgot_password_view(request):
                 )
 
             except ValidationError as error:
-                for message in error.messages:
-                    messages.error(request, message)
+                for error_message in error.messages:
+                    messages.error(request, error_message)
 
                 return render(
                     request,

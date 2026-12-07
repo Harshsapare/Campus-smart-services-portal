@@ -2,19 +2,34 @@
 {% extends "base.html" %}
 {% block content %}
 
-<div class="form-card">
+<div class="form-card profile-page">
     <h1>Student Profile</h1>
-    <p>View your student details and update your contact information.</p>
+    <p>View your student details and manage your profile picture.</p>
 
-    {% if profile.profile_image %}
-        <img src="{{ profile.profile_image.url }}"
-             alt="Profile Image"
-             class="profile-image">
-    {% else %}
-        <div class="profile-image-placeholder">
-            👤
-        </div>
-    {% endif %}
+    <div class="profile-picture-section">
+        {% if profile.profile_image %}
+            <img
+                src="{{ profile.profile_image.url }}"
+                alt="Student Profile Picture"
+                class="profile-image"
+                id="profilePreview"
+            >
+        {% else %}
+            <div class="profile-image-placeholder" id="profilePlaceholder">
+                👤
+            </div>
+            <img
+                src=""
+                alt="Selected Profile Picture"
+                class="profile-image"
+                id="profilePreview"
+                style="display: none;"
+            >
+        {% endif %}
+
+        <p class="profile-picture-label">Student Profile Picture</p>
+        <small>Select a new photo below to preview it.</small>
+    </div>
 
     <div class="profile-details">
         <p><strong>Username:</strong> {{ user.username }}</p>
@@ -40,19 +55,62 @@
         {% csrf_token %}
 
         {% for field in form %}
-            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-            {{ field }}
+            <label for="{{ field.id_for_label }}">
+                {{ field.label }}
+            </label>
+
+            {% if field.name == "profile_image" %}
+                {{ field }}
+                <small class="profile-upload-help">
+                    Choose an image from your device.
+                </small>
+            {% else %}
+                {{ field }}
+            {% endif %}
 
             {% for error in field.errors %}
                 <small class="error">{{ error }}</small>
             {% endfor %}
         {% endfor %}
 
-        <button type="submit">Update Profile</button>
+        <button type="submit">Save Profile Changes</button>
     </form>
 
     <br>
     <a href="{% url 'dashboard' %}">← Back to Dashboard</a>
 </div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const imageInput = document.getElementById("id_profile_image");
+    const preview = document.getElementById("profilePreview");
+    const placeholder = document.getElementById("profilePlaceholder");
+
+    if (imageInput && preview) {
+        imageInput.addEventListener("change", function () {
+            const file = this.files[0];
+
+            if (!file) {
+                return;
+            }
+
+            if (!file.type.startsWith("image/")) {
+                alert("Please select a valid image file.");
+                this.value = "";
+                return;
+            }
+
+            const imageURL = URL.createObjectURL(file);
+
+            preview.src = imageURL;
+            preview.style.display = "block";
+
+            if (placeholder) {
+                placeholder.style.display = "none";
+            }
+        });
+    }
+});
+</script>
 
 {% endblock %}

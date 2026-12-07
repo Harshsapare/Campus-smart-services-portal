@@ -20,7 +20,7 @@ from notices.models import Notice
 @login_required(login_url="/login/")
 def admin_dashboard(request):
 
-    # Only superusers can access Campus Admin
+    # Only superusers can access Campus Admin.
     if not request.user.is_superuser:
         messages.error(
             request,
@@ -30,7 +30,7 @@ def admin_dashboard(request):
 
     today = timezone.now()
 
-    # Student statistics
+    # Student statistics.
     total_students = StudentProfile.objects.count()
 
     active_students = StudentProfile.objects.filter(
@@ -47,7 +47,7 @@ def admin_dashboard(request):
         discontinued=True
     ).count()
 
-    # Complaint statistics
+    # Complaint statistics.
     total_complaints = Complaint.objects.count()
 
     submitted_complaints = Complaint.objects.filter(
@@ -66,7 +66,7 @@ def admin_dashboard(request):
         status="Rejected"
     ).count()
 
-    # Event statistics
+    # Event statistics.
     total_events = Event.objects.count()
 
     upcoming_events = Event.objects.filter(
@@ -75,7 +75,7 @@ def admin_dashboard(request):
 
     total_event_registrations = EventRegistration.objects.count()
 
-    # Notice statistics
+    # Notice statistics.
     total_notices = Notice.objects.count()
 
     active_notices = Notice.objects.filter(
@@ -86,7 +86,7 @@ def admin_dashboard(request):
         is_active=False
     ).count()
 
-    # Fee statistics
+    # Fee statistics across all academic years.
     total_fee = (
         FeeRecord.objects.aggregate(
             total=Sum("total_fee")
@@ -102,7 +102,7 @@ def admin_dashboard(request):
     )
 
     pending_fee = Decimal("0.00")
-    paid_students = 0
+    paid_fee_records = 0
 
     fee_records = FeeRecord.objects.prefetch_related("payments")
 
@@ -110,9 +110,29 @@ def admin_dashboard(request):
         pending_fee += fee_record.pending_amount
 
         if fee_record.payment_status == "Paid":
+            paid_fee_records += 1
+
+    # Count students whose all assigned fee records are paid.
+    student_ids = (
+        FeeRecord.objects
+        .values_list("student_id", flat=True)
+        .distinct()
+    )
+
+    paid_students = 0
+
+    for student_id in student_ids:
+        student_records = fee_records.filter(
+            student_id=student_id
+        )
+
+        if student_records.exists() and all(
+            record.payment_status == "Paid"
+            for record in student_records
+        ):
             paid_students += 1
 
-    # Recent activity
+    # Recent activity.
     recent_students = (
         StudentProfile.objects
         .select_related("user")
@@ -157,6 +177,7 @@ def admin_dashboard(request):
         "total_collection": total_collection,
         "pending_fee": pending_fee,
         "paid_students": paid_students,
+        "paid_fee_records": paid_fee_records,
 
         "recent_students": recent_students,
         "recent_complaints": recent_complaints,

@@ -5,10 +5,21 @@
 <div class="container">
     <h2>{{ page_title }}</h2>
 
-    <form method="POST">
+    <form method="POST" enctype="multipart/form-data">
         {% csrf_token %}
 
         {{ form.as_p }}
+
+        {% if item and item.image %}
+            <div class="current-food-image">
+                <p><strong>Current Food Image:</strong></p>
+                <img
+                    src="{{ item.image.url }}"
+                    alt="{{ item.name }}"
+                    style="max-width: 250px; height: auto; border-radius: 10px;"
+                >
+            </div>
+        {% endif %}
 
         <button type="submit" class="btn">Save Food Item</button>
         <a href="{% url 'hotel_manager_dashboard' %}">Cancel</a>

@@ -6,9 +6,35 @@ from django.core.validators import MinValueValidator
 from django.db import models
 
 
+class FoodCategory(models.Model):
+    name = models.CharField(max_length=100, unique=True)
+    description = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Food Category"
+        verbose_name_plural = "Food Categories"
+        ordering = ["name"]
+
+    def __str__(self):
+        return self.name
+
+
 class FoodItem(models.Model):
+    category = models.ForeignKey(
+        FoodCategory,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="food_items",
+    )
     name = models.CharField(max_length=150)
     description = models.TextField(blank=True)
+    image = models.ImageField(
+        upload_to="food_items/",
+        blank=True,
+        null=True,
+    )
     price = models.DecimalField(
         max_digits=8,
         decimal_places=2,

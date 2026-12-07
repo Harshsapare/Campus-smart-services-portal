@@ -128,7 +128,17 @@
             <span>💰</span>
             <div>
                 <h3>Fee Management</h3>
-                <p>Manage student fees and payments.</p>
+                <p>View academic-year fees, record cash payments and track pending balances.</p>
+            </div>
+            <strong>→</strong>
+        </a>
+
+        <a href="{% url 'admin:accounts_feepayment_changelist' %}"
+           class="admin-management-card">
+            <span>🧾</span>
+            <div>
+                <h3>Payment History</h3>
+                <p>View all recorded payments, dates and payment methods.</p>
             </div>
             <strong>→</strong>
         </a>
@@ -188,13 +198,9 @@
                         <div>
                             <strong>{{ payment.fee_record.student.student_id }}</strong>
                             <small>
-                                {{ payment.payment_date|date:"d M Y" }}
-                                ·
-                                {% if payment.notes == "Demo online payment" %}
-                                    Online (Demo)
-                                {% else %}
-                                    Cash (Management)
-                                {% endif %}
+                                {{ payment.fee_record.academic_year_name }}
+                                · {{ payment.payment_date|date:"d M Y" }}
+                                · {{ payment.get_payment_method_display }}
                             </small>
                         </div>
                         <strong>₹{{ payment.amount|floatformat:2 }}</strong>
@@ -239,11 +245,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const updateTimeElement = document.getElementById("admin-fee-update-time");
 
     function formatAmount(value) {
-        return Number(value).toFixed(2);
-    }
-
-    function addCellText(element, text) {
-        element.textContent = text;
+        return Number(value || 0).toFixed(2);
     }
 
     async function refreshAdminFees() {
@@ -262,19 +264,21 @@ document.addEventListener("DOMContentLoaded", function () {
 
             const data = await response.json();
 
-            addCellText(totalFeeElement, formatAmount(data.total_fee));
-            addCellText(collectionElement, formatAmount(data.total_collection));
-            addCellText(pendingElement, formatAmount(data.pending_fee));
+            totalFeeElement.textContent = formatAmount(data.total_fee);
+            collectionElement.textContent = formatAmount(data.total_collection);
+            pendingElement.textContent = formatAmount(data.pending_fee);
 
             recentPaymentsElement.replaceChildren();
 
-            if (data.recent_payments.length === 0) {
+            if (!data.recent_payments || data.recent_payments.length === 0) {
                 const emptyMessage = document.createElement("p");
                 emptyMessage.className = "admin-empty";
                 emptyMessage.textContent = "No fee payments yet.";
                 recentPaymentsElement.appendChild(emptyMessage);
             } else {
+
                 data.recent_payments.forEach(function (payment) {
+
                     const item = document.createElement("div");
                     item.className = "admin-activity-item";
 
@@ -284,7 +288,13 @@ document.addEventListener("DOMContentLoaded", function () {
                     student.textContent = payment.student_id;
 
                     const date = document.createElement("small");
-                    date.textContent = payment.date + " · " + payment.method;
+
+                    date.textContent =
+                        (payment.academic_year || "Academic year") +
+                        " · " +
+                        payment.date +
+                        " · " +
+                        payment.method;
 
                     const amount = document.createElement("strong");
                     amount.textContent = "₹" + formatAmount(payment.amount);
@@ -305,7 +315,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         } catch (error) {
             updateTimeElement.textContent =
-                "Live fee update temporarily unavailable.";
+                "Fee update temporarily unavailable.";
         }
     }
 

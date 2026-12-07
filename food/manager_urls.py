@@ -20,6 +20,25 @@ urlpatterns = [
         manager_views.hotel_manager_dashboard,
         name="hotel_manager_dashboard",
     ),
+
+    # Food categories
+    path(
+        "categories/add/",
+        manager_views.manager_category_add,
+        name="manager_category_add",
+    ),
+    path(
+        "categories/<int:category_id>/edit/",
+        manager_views.manager_category_edit,
+        name="manager_category_edit",
+    ),
+    path(
+        "categories/<int:category_id>/delete/",
+        manager_views.manager_category_delete,
+        name="manager_category_delete",
+    ),
+
+    # Food items
     path(
         "food/add/",
         manager_views.manager_food_add,
@@ -35,6 +54,8 @@ urlpatterns = [
         manager_views.manager_food_delete,
         name="manager_food_delete",
     ),
+
+    # Orders
     path(
         "orders/",
         manager_views.manager_orders,
