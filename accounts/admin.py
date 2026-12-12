@@ -684,10 +684,16 @@ class CustomUserAdmin(UserAdmin):
                     phone=form.cleaned_data["phone"],
                 )
 
+
     # CUSTOM DASHBOARD URLS
 
     def get_urls(self):
         custom_urls = [
+            path(
+                "all/",
+                self.admin_site.admin_view(self.changelist_view),
+                name="auth_user_all",
+            ),
             path(
                 "",
                 self.admin_site.admin_view(self.users_dashboard),
@@ -716,6 +722,7 @@ class CustomUserAdmin(UserAdmin):
         ]
 
         return custom_urls + super().get_urls()
+
 
     def check_dashboard_permission(self, request):
         if not is_master_admin(request.user):
