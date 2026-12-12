@@ -1,4 +1,3 @@
-
 from academics.models import StudentMark, StudentAcademicRecord
 from decimal import Decimal
 from urllib.parse import urlencode
@@ -175,7 +174,6 @@ class StudentProfileAdmin(admin.ModelAdmin):
     def has_delete_permission(self, request, obj=None):
         return is_master_admin(request.user)
 
-
     def save_model(self, request, obj, form, change):
         super().save_model(request, obj, form, change)
 
@@ -201,36 +199,53 @@ class StudentProfileAdmin(admin.ModelAdmin):
         obj.year = year
 
     # DELETE STUDENT AND LINKED USER ACCOUNT
+
     def delete_model(self, request, obj):
         if not is_master_admin(request.user):
-            raise PermissionDenied
+            raise PermissionDenied(
+                "Only the master admin can delete students."
+            )
 
         with transaction.atomic():
-            linked_user = obj.user
+            linked_user = User.objects.get(pk=obj.user_id)
 
             if linked_user.is_superuser:
                 raise PermissionDenied(
                     "A superuser account cannot be deleted through Student Profiles."
                 )
 
+            # Deleting the User also deletes the linked StudentProfile
+            # because StudentProfile.user uses on_delete=models.CASCADE.
             linked_user.delete()
 
     # SUPPORT BULK DELETE
+
     def delete_queryset(self, request, queryset):
         if not is_master_admin(request.user):
-            raise PermissionDenied
+            raise PermissionDenied(
+                "Only the master admin can delete students."
+            )
 
         with transaction.atomic():
-            for student in queryset.select_related("user").iterator():
-                linked_user = student.user
+            user_ids = list(
+                queryset.values_list("user_id", flat=True)
+            )
 
-                if linked_user.is_superuser:
-                    raise PermissionDenied(
-                        "A superuser account cannot be deleted through Student Profiles."
-                    )
+            # Protect superuser accounts before deleting anything.
+            if User.objects.filter(
+                id__in=user_ids,
+                is_superuser=True,
+            ).exists():
+                raise PermissionDenied(
+                    "A superuser account cannot be deleted through Student Profiles."
+                )
 
-                linked_user.delete()
-
+            # Delete linked User accounts. Their StudentProfiles
+            # are automatically deleted by CASCADE.
+            User.objects.filter(
+                id__in=user_ids,
+                is_superuser=False,
+            ).delete()
 
 
 # =========================================================
@@ -626,20 +641,20 @@ class CustomUserAdmin(UserAdmin):
     # CREATE RELATED PROFILE AFTER USER CREATION
 
     def save_related(self, request, form, formsets, change):
-        super().save_related(
-            request,
-            form,
-            formsets,
-            change,
-        )
-
-        if change:
-            return
-
-        user = form.instance
-        account_type = form.cleaned_data["account_type"]
-
         with transaction.atomic():
+            super().save_related(
+                request,
+                form,
+                formsets,
+                change,
+            )
+
+            if change:
+                return
+
+            user = form.instance
+            account_type = form.cleaned_data["account_type"]
+
             if account_type == "STUDENT":
                 student = StudentProfile.objects.create(
                     user=user,
@@ -684,7 +699,6 @@ class CustomUserAdmin(UserAdmin):
                     phone=form.cleaned_data["phone"],
                 )
 
-
     # CUSTOM DASHBOARD URLS
 
     def get_urls(self):
@@ -722,7 +736,6 @@ class CustomUserAdmin(UserAdmin):
         ]
 
         return custom_urls + super().get_urls()
-
 
     def check_dashboard_permission(self, request):
         if not is_master_admin(request.user):
@@ -897,11 +910,32 @@ class CustomUserAdmin(UserAdmin):
 
         return True
 
+    # DELETE ONE USER
+
+    def delete_model(self, request, obj):
+        if not is_master_admin(request.user):
+            raise PermissionDenied(
+                "Only the master admin can delete users."
+            )
+
+        if obj.is_superuser:
+            raise PermissionDenied(
+                "A superuser account cannot be deleted."
+            )
+
+        with transaction.atomic():
+            obj.delete()
+
+    # DELETE MULTIPLE USERS
+
     def delete_queryset(self, request, queryset):
         if not is_master_admin(request.user):
-            raise PermissionDenied
+            raise PermissionDenied(
+                "Only the master admin can delete users."
+            )
 
-        queryset.exclude(is_superuser=True).delete()
+        with transaction.atomic():
+            queryset.exclude(is_superuser=True).delete()
 
 
 # =========================================================
@@ -1494,7 +1528,6 @@ class StudentFeeOverviewAdmin(admin.ModelAdmin):
 # FEE PAYMENT ADMIN
 # =========================================================
 
-
 @admin.register(FeePayment)
 class FeePaymentAdmin(admin.ModelAdmin):
     change_list_template = "admin/accounts/feepayment/change_list.html"
@@ -1659,15 +1692,16 @@ class FeePaymentAdmin(admin.ModelAdmin):
             )
 
             # ALL FOUR YEARS' FEE DETAILS AND PAYMENT HISTORY
+
             fee_details = []
 
             for record in records:
                 payment_history = []
 
                 for payment in record.payments.all().order_by(
-                        "payment_date",
-                        "created_at",
-                        "id",
+                    "payment_date",
+                    "created_at",
+                    "id",
                 ):
                     payment_history.append({
                         "date": payment.payment_date,
@@ -1686,8 +1720,8 @@ class FeePaymentAdmin(admin.ModelAdmin):
                     "status": record.payment_status,
                     "payment_history": payment_history,
                     "add_payment_url": (
-                            reverse("admin:accounts_feepayment_add")
-                            + f"?fee_record={record.pk}"
+                        reverse("admin:accounts_feepayment_add")
+                        + f"?fee_record={record.pk}"
                     ),
                 })
 
@@ -1819,7 +1853,6 @@ class FeePaymentAdmin(admin.ModelAdmin):
                 "Payment saved and marked as confirmed.",
                 messages.SUCCESS,
             )
-
 
 
 # =========================================================

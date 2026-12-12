@@ -313,13 +313,12 @@ def register_view(request):
                             "registered_profile": profile,
                         }
                     )
-
-                except Exception:
+                except Exception as error:
+                    print("REGISTRATION ERROR:", repr(error))
                     messages.error(
                         request,
-                        "Registration could not be completed. Please try again."
+                        f"Registration failed: {error}"
                     )
-
     else:
         form = RegistrationForm()
 
