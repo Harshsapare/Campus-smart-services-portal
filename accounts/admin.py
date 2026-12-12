@@ -175,6 +175,7 @@ class StudentProfileAdmin(admin.ModelAdmin):
     def has_delete_permission(self, request, obj=None):
         return is_master_admin(request.user)
 
+
     def save_model(self, request, obj, form, change):
         super().save_model(request, obj, form, change)
 
@@ -198,6 +199,38 @@ class StudentProfileAdmin(admin.ModelAdmin):
             StudentProfile.objects.filter(pk=obj.pk).update(year=year)
 
         obj.year = year
+
+    # DELETE STUDENT AND LINKED USER ACCOUNT
+    def delete_model(self, request, obj):
+        if not is_master_admin(request.user):
+            raise PermissionDenied
+
+        with transaction.atomic():
+            linked_user = obj.user
+
+            if linked_user.is_superuser:
+                raise PermissionDenied(
+                    "A superuser account cannot be deleted through Student Profiles."
+                )
+
+            linked_user.delete()
+
+    # SUPPORT BULK DELETE
+    def delete_queryset(self, request, queryset):
+        if not is_master_admin(request.user):
+            raise PermissionDenied
+
+        with transaction.atomic():
+            for student in queryset.select_related("user").iterator():
+                linked_user = student.user
+
+                if linked_user.is_superuser:
+                    raise PermissionDenied(
+                        "A superuser account cannot be deleted through Student Profiles."
+                    )
+
+                linked_user.delete()
+
 
 
 # =========================================================
