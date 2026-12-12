@@ -1,0 +1,53 @@
+
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+<h1>Staff</h1>
+<p>Total matching staff: <strong>{{ count }}</strong></p>
+
+<form method="get" style="margin:20px 0;">
+    <input type="text" name="q" value="{{ search }}"
+           placeholder="Search username, name or email"
+           style="width:350px;max-width:100%;padding:9px;">
+    <button type="submit" class="button">Search</button>
+    <a href="{% url 'admin:auth_user_staff' %}" class="button">Clear</a>
+</form>
+
+<div style="overflow-x:auto;">
+<table style="width:100%;border-collapse:collapse;">
+    <thead>
+        <tr>
+            <th style="padding:10px;text-align:left;">Username</th>
+            <th style="padding:10px;text-align:left;">Name</th>
+            <th style="padding:10px;text-align:left;">Email</th>
+            <th style="padding:10px;text-align:left;">Active</th>
+            <th style="padding:10px;text-align:left;">Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for member in staff_members %}
+        <tr>
+            <td style="padding:10px;">{{ member.username }}</td>
+            <td style="padding:10px;">
+                {{ member.get_full_name|default:member.username }}
+            </td>
+            <td style="padding:10px;">{{ member.email }}</td>
+            <td style="padding:10px;">{{ member.is_active|yesno:"Yes,No" }}</td>
+            <td style="padding:10px;">
+                <a href="{% url 'admin:auth_user_change' member.pk %}"
+                   class="button">Edit</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="5" style="padding:15px;">No staff accounts found.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+
+<p style="margin-top:20px;">
+    <a href="{% url 'admin:auth_user_dashboard' %}" class="button">Back to Dashboard</a>
+</p>
+{% endblock %}

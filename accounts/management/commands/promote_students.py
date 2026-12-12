@@ -1,16 +1,11 @@
 
 from django.core.management.base import BaseCommand
-from accounts.academic import promote_students
+from academics.services import run_semester_promotion
 
 
 class Command(BaseCommand):
-    help = "Promote eligible students for the current academic session."
+    help = "Run the current semester promotion system."
 
     def handle(self, *args, **options):
-        count = promote_students()
-
-        self.stdout.write(
-            self.style.SUCCESS(
-                f"Academic promotion completed. {count} students promoted."
-            )
-        )
+        result = run_semester_promotion()
+        self.stdout.write(self.style.SUCCESS(str(result)))

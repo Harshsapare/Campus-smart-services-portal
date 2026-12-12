@@ -1,0 +1,82 @@
+{% extends "admin/base_site.html" %}
+
+{% block title %}Student Fee Overview{% endblock %}
+
+{% block content %}
+<style>
+.department-container {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin: 20px 0;
+}
+.department-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-height: 96px;
+    padding: 18px;
+    border: 1px solid #cccccc;
+    border-radius: 10px;
+    background: #f8f8f8;
+    color: #222222;
+    text-decoration: none;
+    text-align: center;
+    transition: 0.2s ease;
+}
+.department-card:hover {
+    background: #eeeeee;
+    border-color: #777777;
+    color: #111111;
+    transform: translateY(-2px);
+}
+.department-code {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 7px;
+}
+.department-name {
+    font-size: 12px;
+}
+.department-count {
+    margin-top: 7px;
+    font-size: 11px;
+    color: #666666;
+}
+@media (max-width: 700px) {
+    .department-container {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@media (max-width: 450px) {
+    .department-container {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<h1>Student Fee Overview</h1>
+<p>Select a department to view its student details and fee information.</p>
+
+<div class="department-container">
+    {% for department in departments %}
+    <a class="department-card"
+       href="{% url 'admin:accounts_studentfeeoverview_department_students' department.code %}">
+
+        <div class="department-code">
+            {{ department.code }}
+        </div>
+
+        <div class="department-name">
+            {{ department.label }}
+        </div>
+
+        <div class="department-count">
+            {{ department.count }} Students
+        </div>
+
+    </a>
+    {% endfor %}
+</div>
+{% endblock %}

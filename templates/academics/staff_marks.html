@@ -1,0 +1,178 @@
+
+{% extends "base.html" %}
+
+{% block title %}Manage Student Marks | Campus Portal{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1>Manage Student Marks</h1>
+    <p>Select Department → Student → Semester to manage marks.</p>
+
+    {% if messages %}
+        {% for message in messages %}
+            <p>{{ message }}</p>
+        {% endfor %}
+    {% endif %}
+
+    <form method="get">
+        <label for="department">1. Select Department</label>
+        <select name="department" id="department" required onchange="this.form.submit()">
+            <option value="">Choose Department</option>
+            {% for department in departments %}
+                <option value="{{ department }}"
+                    {% if selected_department == department %}selected{% endif %}>
+                    {{ department }}
+                </option>
+            {% endfor %}
+        </select>
+
+        {% if selected_department %}
+            <label for="student_id">2. Select Student</label>
+            <select name="student_id" id="student_id" required>
+                <option value="">Choose Student</option>
+                {% for student in students %}
+                    <option value="{{ student.student_id }}"
+                        {% if selected_student_id == student.student_id %}selected{% endif %}>
+                        {{ student.student_id }} -
+                        {{ student.user.get_full_name|default:student.user.username }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <label for="semester">3. Select Semester</label>
+            <select name="semester" id="semester">
+                {% for number in semesters %}
+                    <option value="{{ number }}"
+                        {% if selected_semester == number %}selected{% endif %}>
+                        Semester {{ number }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <button type="submit">Load Marks</button>
+        {% endif %}
+    </form>
+
+    {% if selected_student and academic_record %}
+        <hr>
+
+        <h2>Student Details</h2>
+        <p><strong>Name:</strong> {{ selected_student.user.get_full_name|default:selected_student.user.username }}</p>
+        <p><strong>Student ID:</strong> {{ selected_student.student_id }}</p>
+        <p><strong>Department:</strong> {{ selected_student.department }}</p>
+        <p><strong>Current Semester:</strong> {{ current_semester }}</p>
+
+        {% if selected_semester == current_semester %}
+            <h2>4. Semester {{ selected_semester }} Marks</h2>
+            <p>You can enter or update marks for this semester.</p>
+
+            {% if subjects %}
+                <div style="overflow-x:auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Subject</th>
+                                <th>Credits</th>
+                                <th>Internal Test 1 / 10</th>
+                                <th>Internal Test 2 / 10</th>
+                                <th>Assignments / 10</th>
+                                <th>Semester Exam / 70</th>
+                                <th>Save</th>
+                                <th>Delete</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in subjects %}
+                                <tr>
+                                    <form method="post">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="save">
+                                        <input type="hidden" name="department" value="{{ selected_department }}">
+                                        <input type="hidden" name="student_id" value="{{ selected_student.student_id }}">
+                                        <input type="hidden" name="semester" value="{{ selected_semester }}">
+                                        <input type="hidden" name="subject" value="{{ item.subject.id }}">
+
+                                        <td>
+                                            {{ item.subject.subject_code }} -
+                                            {{ item.subject.subject_name }}
+                                        </td>
+                                        <td>{{ item.subject.credits }}</td>
+                                        <td>
+                                            <input type="number" name="internal_test_1"
+                                                min="0" max="10" step="0.01"
+                                                value="{{ item.mark.internal_test_1|default_if_none:'' }}">
+                                        </td>
+                                        <td>
+                                            <input type="number" name="internal_test_2"
+                                                min="0" max="10" step="0.01"
+                                                value="{{ item.mark.internal_test_2|default_if_none:'' }}">
+                                        </td>
+                                        <td>
+                                            <input type="number" name="assignments"
+                                                min="0" max="10" step="0.01"
+                                                value="{{ item.mark.assignments|default_if_none:'' }}">
+                                        </td>
+                                        <td>
+                                            <input type="number" name="semester_exam_marks"
+                                                min="0" max="70" step="0.01"
+                                                value="{{ item.mark.semester_exam_marks|default_if_none:'' }}">
+                                        </td>
+                                        <td>
+                                            <button type="submit">Save</button>
+                                        </td>
+                                    </form>
+                                    <td>
+                                        {% if item.mark %}
+                                            <form method="post"
+                                                onsubmit="return confirm('Delete marks for this subject?');">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="action" value="delete">
+                                                <input type="hidden" name="department" value="{{ selected_department }}">
+                                                <input type="hidden" name="student_id" value="{{ selected_student.student_id }}">
+                                                <input type="hidden" name="semester" value="{{ selected_semester }}">
+                                                <input type="hidden" name="mark_id" value="{{ item.mark.id }}">
+                                                <button type="submit">Delete</button>
+                                            </form>
+                                        {% else %}
+                                            —
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p>No active subjects found for this department and semester.</p>
+            {% endif %}
+        {% else %}
+            <p><strong>Semester {{ selected_semester }} is not the student's current semester.</strong></p>
+            <p>Marks can only be entered, edited or deleted for Semester {{ current_semester }}.</p>
+        {% endif %}
+
+        {% if semester_summary %}
+            <hr>
+            <h2>Semester {{ selected_semester }} Academic Summary</h2>
+            <p><strong>Total Credits:</strong> {{ semester_summary.total_credits }}</p>
+            <p><strong>Completed Credits:</strong> {{ semester_summary.completed_credits }}</p>
+            <p><strong>SGPA:</strong>
+                {% if semester_summary.sgpa != None %}
+                    {{ semester_summary.sgpa }}
+                {% else %}
+                    Pending
+                {% endif %}
+            </p>
+            <p><strong>Cumulative Credits:</strong> {{ cumulative_summary.total_credits }}</p>
+            <p><strong>CGPA:</strong>
+                {% if cumulative_summary.cgpa != None %}
+                    {{ cumulative_summary.cgpa }}
+                {% else %}
+                    Pending
+                {% endif %}
+            </p>
+        {% endif %}
+    {% elif selected_student %}
+        <p>Academic record is not available for this student.</p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -30,7 +30,26 @@
             display: inline-block;
             margin: 0;
         }
+
+        /* Hide duplicate website header and footer inside Android app */
+        body.android-app .navbar,
+        body.android-app .site-footer {
+            display: none !important;
+        }
+
+        body.android-app .container {
+            margin-top: 0 !important;
+        }
     </style>
+
+    <script>
+        if (navigator.userAgent.includes("CampusSmartApp")) {
+            document.documentElement.classList.add("android-app");
+            document.addEventListener("DOMContentLoaded", function () {
+                document.body.classList.add("android-app");
+            });
+        }
+    </script>
 </head>
 <body>
 <header class="navbar">

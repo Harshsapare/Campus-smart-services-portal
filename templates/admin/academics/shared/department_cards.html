@@ -1,0 +1,60 @@
+
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+<style>
+    .department-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 20px;
+        margin-top: 25px;
+    }
+
+    .department-card {
+        min-height: 120px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 22px;
+        box-sizing: border-box;
+        text-align: center;
+        text-decoration: none !important;
+        color: var(--body-fg) !important;
+        background: var(--darkened-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+        font-size: 17px;
+        font-weight: 600;
+        transition: background 0.2s, transform 0.2s;
+    }
+
+    .department-card:hover {
+        background: var(--selected-bg);
+        transform: translateY(-3px);
+    }
+
+    @media (max-width: 900px) {
+        .department-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 550px) {
+        .department-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<h1>{{ title }}</h1>
+
+<div class="department-grid">
+    {% for department in departments %}
+        <a href="{{ department.url }}" class="department-card">
+            {{ department.name }}
+        </a>
+    {% empty %}
+        <p>No departments available.</p>
+    {% endfor %}
+</div>
+{% endblock %}

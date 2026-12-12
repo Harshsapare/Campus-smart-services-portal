@@ -1,0 +1,66 @@
+
+{% extends "admin/base_site.html" %}
+
+{% block title %}Select Department | Student Marks{% endblock %}
+
+{% block content %}
+<style>
+    .marks-department-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 20px;
+        margin-top: 25px;
+    }
+
+    .marks-department-card {
+        min-height: 120px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 22px;
+        box-sizing: border-box;
+        text-align: center;
+        text-decoration: none !important;
+        color: var(--body-fg) !important;
+        background: var(--darkened-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+        font-size: 17px;
+        font-weight: 600;
+        transition: background 0.2s, transform 0.2s;
+    }
+
+    .marks-department-card:hover {
+        background: var(--selected-bg);
+        transform: translateY(-3px);
+    }
+
+    @media (max-width: 900px) {
+        .marks-department-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 550px) {
+        .marks-department-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div id="content-main">
+    <h1>Student Marks</h1>
+    <p>Select a department to continue.</p>
+
+    <div class="marks-department-grid">
+        {% for code, name in departments %}
+            <a class="marks-department-card"
+               href="{% url 'admin:academics_studentmark_years' code %}">
+                {{ name }}
+            </a>
+        {% empty %}
+            <p>No departments found.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

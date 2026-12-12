@@ -1,0 +1,213 @@
+
+{% extends "admin/base_site.html" %}
+
+{% block title %}Select Student | Student Marks{% endblock %}
+
+{% block content %}
+<style>
+    .student-page-info {
+        margin: 15px 0 20px;
+        padding: 15px 18px;
+        background: var(--darkened-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+    }
+
+    .student-search {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 20px 0;
+        max-width: 600px;
+    }
+
+    .student-search input {
+        flex: 1;
+        min-width: 0;
+        padding: 10px 12px;
+        border: 1px solid var(--border-color);
+        border-radius: 6px;
+        font-size: 14px;
+    }
+
+    .student-search button {
+        padding: 10px 20px;
+        border: 0;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 600;
+    }
+
+    .student-table-wrapper {
+        overflow-x: auto;
+        margin-top: 15px;
+    }
+
+    .student-table {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: auto;
+    }
+
+    .student-table th,
+    .student-table td {
+        padding: 14px 16px;
+        text-align: left;
+        vertical-align: middle;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .student-table th {
+        white-space: nowrap;
+        font-weight: 700;
+    }
+
+    .student-table td:last-child,
+    .student-table th:last-child {
+        text-align: center;
+    }
+
+    .student-table .button {
+        white-space: nowrap;
+    }
+
+    .no-results {
+        text-align: center !important;
+        padding: 25px !important;
+    }
+
+    @media (max-width: 600px) {
+        .student-search {
+            max-width: 100%;
+        }
+    }
+</style>
+
+<div id="content-main">
+
+    <h1>Student Marks</h1>
+
+    <div class="student-page-info">
+        <strong>Department:</strong> {{ department_name }}
+        &nbsp;&nbsp; | &nbsp;&nbsp;
+        <strong>Year:</strong> {{ year_name }}
+    </div>
+
+    <p>Select a student to view their semesters and marks.</p>
+
+    <div class="student-search">
+        <input
+            type="search"
+            id="studentSearch"
+            placeholder="Search Student ID, Name or Username..."
+            aria-label="Search students"
+        >
+        <button type="button" class="button" id="searchButton">
+            Search
+        </button>
+        <button type="button" id="clearSearch">
+            Clear
+        </button>
+    </div>
+
+    <div class="student-table-wrapper">
+        <table class="student-table">
+            <thead>
+                <tr>
+                    <th>Student ID</th>
+                    <th>Student Name</th>
+                    <th>Username</th>
+                    <th>Current Semester</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody id="studentTableBody">
+                {% for student in students %}
+                <tr class="student-row">
+                    <td>{{ student.student_id }}</td>
+
+                    <td>
+                        {{ student.user.get_full_name|default:student.user.username }}
+                    </td>
+
+                    <td>{{ student.user.username }}</td>
+
+                    <td>
+                        {% if student.academic_record %}
+                            Semester {{ student.academic_record.current_semester }}
+                        {% else %}
+                            Not assigned
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <a class="button"
+                           href="{% url 'admin:academics_studentmark_semesters' department year student.pk %}">
+                            View Semesters
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="no-results">
+                        No students found in this department and year.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <p id="noSearchResults" class="no-results" style="display:none;">
+            No matching students found.
+        </p>
+    </div>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const searchInput = document.getElementById("studentSearch");
+    const searchButton = document.getElementById("searchButton");
+    const clearButton = document.getElementById("clearSearch");
+    const rows = document.querySelectorAll(".student-row");
+    const noResults = document.getElementById("noSearchResults");
+
+    function searchStudents() {
+        const query = searchInput.value.trim().toLowerCase();
+        let visibleCount = 0;
+
+        rows.forEach(function (row) {
+            const text = row.innerText.toLowerCase();
+            const matches = text.includes(query);
+
+            row.style.display = matches ? "" : "none";
+
+            if (matches) {
+                visibleCount++;
+            }
+        });
+
+        noResults.style.display =
+            visibleCount === 0 && rows.length > 0 ? "block" : "none";
+    }
+
+    searchButton.addEventListener("click", searchStudents);
+
+    searchInput.addEventListener("input", searchStudents);
+
+    searchInput.addEventListener("keydown", function (event) {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            searchStudents();
+        }
+    });
+
+    clearButton.addEventListener("click", function () {
+        searchInput.value = "";
+        searchStudents();
+        searchInput.focus();
+    });
+});
+</script>
+{% endblock %}

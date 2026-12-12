@@ -2,7 +2,7 @@
 import re
 import secrets
 import time
-
+from django.db.models import Prefetch
 from datetime import timedelta, date
 from decimal import Decimal, InvalidOperation
 
@@ -18,12 +18,19 @@ from django.contrib.auth.hashers import make_password, check_password
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.db.models import Sum
 from django.shortcuts import render, redirect
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from .forms import RegistrationForm, ProfileUpdateForm
-from .models import StudentProfile, FeeRecord, FeePayment
+from .models import (
+    StudentProfile,
+    FeeRecord,
+    FeePayment,
+    ANNUAL_FEE,
+)
+
 from .decorators import student_required
 from .student_id import generate_student_id
 from .academic import get_academic_session_year
@@ -37,7 +44,7 @@ from notices.models import Notice
 
 User = get_user_model()
 
-ANNUAL_FEE = Decimal("200000.00")
+PREVIOUS_YEAR_REFERENCE = "SYSTEM_PREVIOUS_YEAR_CREDIT"
 
 
 def home_view(request):
@@ -58,24 +65,113 @@ def create_username(first_name, last_name):
     return username
 
 
-def create_student_fee_records(profile, registration_date=None):
-    """
-    Create fee records for each remaining course year.
-    Current year is due five days after registration.
-    Future years have a July 6 due date.
-    Existing fee records are never overwritten.
-    """
-    registration_date = registration_date or timezone.localdate()
 
+
+def create_student_fee_records(
+    profile,
+    registration_date=None,
+    direct_entry=False
+):
+    """
+    Create previous, current and future fee records.
+
+    Historical payments are generated only for direct-entry students.
+    Current-year due date = original registration date + 5 days.
+    Future-year due date = 6 July of that academic year.
+    Existing payment records are preserved.
+    """
+
+    registration_date = (
+        registration_date
+        or profile.created_at.date()
+    )
+
+    # PREVIOUS ACADEMIC YEARS
+    if direct_entry:
+        for course_year in range(1, profile.year):
+
+            academic_start_year = (
+                profile.admission_year + course_year - 1
+            )
+
+            historical_payment_date = date(
+                academic_start_year + 1,
+                6,
+                30,
+            )
+
+            fee_record, _ = FeeRecord.objects.get_or_create(
+                student=profile,
+                academic_year=course_year,
+                defaults={
+                    "total_fee": ANNUAL_FEE,
+                },
+            )
+
+            reference = (
+                f"{PREVIOUS_YEAR_REFERENCE}_"
+                f"{profile.student_id}_YEAR_{course_year}"
+            )
+
+            existing_history = FeePayment.objects.filter(
+                fee_record=fee_record,
+                reference=reference,
+            ).first()
+
+            if existing_history:
+                if existing_history.payment_date != historical_payment_date:
+                    existing_history.payment_date = historical_payment_date
+                    existing_history.save(
+                        update_fields=["payment_date"]
+                    )
+                continue
+
+            confirmed_amount = (
+                FeePayment.objects.filter(
+                    fee_record=fee_record,
+                    status="CONFIRMED",
+                ).aggregate(
+                    total=Sum("amount")
+                )["total"]
+                or Decimal("0.00")
+            )
+
+            remaining = max(
+                fee_record.total_fee - confirmed_amount,
+                Decimal("0.00"),
+            )
+
+            if remaining > 0:
+                FeePayment.objects.create(
+                    fee_record=fee_record,
+                    amount=remaining,
+                    payment_method="ONLINE_DEMO",
+                    status="CONFIRMED",
+                    payment_date=historical_payment_date,
+                    reference=reference,
+                    notes=(
+                        "System-generated previous academic year "
+                        "paid history. Not an actual money collection."
+                    ),
+                )
+
+    # CURRENT AND FUTURE ACADEMIC YEARS
     for course_year in range(profile.year, 5):
-        academic_start_year = profile.admission_year + course_year - 1
+
+        academic_start_year = (
+            profile.admission_year + course_year - 1
+        )
 
         if course_year == profile.year:
             due_date = registration_date + timedelta(days=5)
         else:
-            due_date = date(academic_start_year, 7, 6)
+            due_date = date(
+                academic_start_year,
+                7,
+                6,
+            )
 
-        FeeRecord.objects.get_or_create(
+        FeeRecord.objects.update_or_create(
             student=profile,
             academic_year=course_year,
             defaults={
@@ -85,19 +181,28 @@ def create_student_fee_records(profile, registration_date=None):
         )
 
 
+
 def get_student_fee_records(profile):
     """
-    Ensure the student's remaining course-year fee records exist.
+    Return all academic years with payment history
+    ordered from oldest payment date to newest.
     """
-    create_student_fee_records(profile)
 
     return (
         FeeRecord.objects
         .filter(student=profile)
-        .prefetch_related("payments")
+        .prefetch_related(
+            Prefetch(
+                "payments",
+                queryset=FeePayment.objects.order_by(
+                    "payment_date",
+                    "created_at",
+                    "id"
+                )
+            )
+        )
         .order_by("academic_year")
     )
-
 
 def register_view(request):
     if request.user.is_authenticated:
@@ -168,7 +273,35 @@ def register_view(request):
                             phone=data["phone"]
                         )
 
-                        create_student_fee_records(profile)
+                        from academics.models import StudentAcademicRecord
+
+                        registration_date = timezone.localdate()
+
+                        if 7 <= registration_date.month <= 12:
+                            semester_mapping = {
+                                1: 1,
+                                2: 3,
+                                3: 5,
+                                4: 7,
+                            }
+                        else:
+                            semester_mapping = {
+                                1: 2,
+                                2: 4,
+                                3: 6,
+                                4: 8,
+                            }
+
+                        StudentAcademicRecord.objects.create(
+                            student=profile,
+                            current_semester=semester_mapping[selected_year],
+                        )
+
+                        create_student_fee_records(
+                            profile,
+                            registration_date,
+                            direct_entry=(selected_year > 1)
+                        )
 
                     return render(
                         request,
@@ -333,13 +466,9 @@ def dashboard(request):
     if profile:
         fee_records = get_student_fee_records(profile)
 
-        current_fee_record = next(
-            (
-                record for record in fee_records
-                if record.academic_year == profile.year
-            ),
-            None
-        )
+        current_fee_record = fee_records.filter(
+            academic_year=profile.year
+        ).first()
 
         if current_fee_record:
             overdue_fee = (
@@ -398,6 +527,7 @@ def profile_view(request):
     )
 
 
+
 @student_required
 def my_fees(request):
     profile = StudentProfile.objects.filter(user=request.user).first()
@@ -406,20 +536,33 @@ def my_fees(request):
         messages.error(request, "Student profile not found.")
         return redirect("dashboard")
 
-    fee_records = get_student_fee_records(profile)
+    # Get all four academic years.
+    all_fee_records = get_student_fee_records(profile)
 
+    # Only current and future years are payable.
+    payable_fee_records = all_fee_records.filter(
+        academic_year__gte=profile.year
+    )
+
+    # Overall summary: entire four-year course.
     total_fee = sum(
-        (record.total_fee for record in fee_records),
+        (record.total_fee for record in all_fee_records),
         Decimal("0.00")
     )
 
     total_paid = sum(
-        (record.paid_amount for record in fee_records),
+        (record.paid_amount for record in all_fee_records),
         Decimal("0.00")
     )
 
     total_pending = max(
         total_fee - total_paid,
+        Decimal("0.00")
+    )
+
+    # Payment limit: current and future years only.
+    payable_pending = sum(
+        (record.pending_amount for record in payable_fee_records),
         Decimal("0.00")
     )
 
@@ -434,16 +577,19 @@ def my_fees(request):
         request,
         "accounts/my_fees.html",
         {
-            "fee_records": fee_records,
-            "fee_record": fee_records.filter(
+            "fee_records": all_fee_records,
+            "payable_fee_records": payable_fee_records,
+            "fee_record": all_fee_records.filter(
                 academic_year=profile.year
             ).first(),
             "payments": payments,
             "total_fee": total_fee,
             "total_paid": total_paid,
             "total_pending": total_pending,
+            "payable_pending": payable_pending,
         }
     )
+
 
 
 @student_required
@@ -490,7 +636,10 @@ def demo_fee_payment(request):
         fee_records = list(
             FeeRecord.objects
             .select_for_update()
-            .filter(student=locked_profile)
+            .filter(
+                student=locked_profile,
+                academic_year__gte=locked_profile.year,
+            )
             .order_by("academic_year")
         )
 
@@ -530,7 +679,6 @@ def demo_fee_payment(request):
             )
 
             try:
-                payment.full_clean()
                 payment.save()
 
             except ValidationError as error:

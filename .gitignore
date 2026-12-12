@@ -25,3 +25,7 @@ Thumbs.db
 
 # Environment variables
 .env
+
+# Local Windows automation
+automation_log.txt
+run_daily_automation.bat

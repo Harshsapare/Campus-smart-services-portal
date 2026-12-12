@@ -1,0 +1,47 @@
+
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+<h1>Hotel Manager</h1>
+<p>Total Hotel Managers: <strong>{{ count }}</strong></p>
+
+<div style="overflow-x:auto;">
+<table style="width:100%;border-collapse:collapse;">
+    <thead>
+        <tr>
+            <th style="padding:10px;text-align:left;">Username</th>
+            <th style="padding:10px;text-align:left;">Name</th>
+            <th style="padding:10px;text-align:left;">Email</th>
+            <th style="padding:10px;text-align:left;">Active</th>
+            <th style="padding:10px;text-align:left;">Created At</th>
+            <th style="padding:10px;text-align:left;">Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for manager in managers %}
+        <tr>
+            <td style="padding:10px;">{{ manager.user.username }}</td>
+            <td style="padding:10px;">
+                {{ manager.user.get_full_name|default:manager.user.username }}
+            </td>
+            <td style="padding:10px;">{{ manager.user.email }}</td>
+            <td style="padding:10px;">{{ manager.user.is_active|yesno:"Yes,No" }}</td>
+            <td style="padding:10px;">{{ manager.created_at|default:"-" }}</td>
+            <td style="padding:10px;">
+                <a href="{% url 'admin:auth_user_change' manager.user.pk %}"
+                   class="button">Edit</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="6" style="padding:15px;">No Hotel Manager assigned.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+
+<p style="margin-top:20px;">
+    <a href="{% url 'admin:auth_user_dashboard' %}" class="button">Back to Dashboard</a>
+</p>
+{% endblock %}

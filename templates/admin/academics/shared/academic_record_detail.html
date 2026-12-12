@@ -1,0 +1,43 @@
+
+{% extends "admin/base_site.html" %}
+
+{% block title %}Student Academic Record{% endblock %}
+
+{% block content %}
+<div id="content-main">
+    <h1>Student Academic Record</h1>
+
+    <div class="module">
+        <table>
+            <tr>
+                <th>Student Name</th>
+                <td>{{ record.student.user.get_full_name|default:record.student.user.username }}</td>
+            </tr>
+            <tr>
+                <th>Student ID</th>
+                <td>{{ record.student.student_id }}</td>
+            </tr>
+            <tr>
+                <th>Department</th>
+                <td>{{ record.student.department }}</td>
+            </tr>
+            <tr>
+                <th>Current Semester</th>
+                <td>{{ record.current_semester }}</td>
+            </tr>
+            <tr>
+                <th>Current Year</th>
+                <td>{{ record.current_year }}</td>
+            </tr>
+            <tr>
+                <th>Last Updated</th>
+                <td>{{ record.updated_at }}</td>
+            </tr>
+        </table>
+    </div>
+
+    <p>
+        <a href="javascript:history.back();" class="button">Back</a>
+    </p>
+</div>
+{% endblock %}

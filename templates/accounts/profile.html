@@ -40,6 +40,21 @@
         <p><strong>Department:</strong> {{ profile.get_department_display }}</p>
         <p><strong>Admission Year:</strong> {{ profile.admission_year }}</p>
         <p><strong>Academic Year:</strong> {{ profile.get_year_display }}</p>
+
+        {% if profile.academic_record %}
+            <p>
+                <strong>Current Semester:</strong>
+                {{ profile.academic_record.current_semester }}
+                {% if profile.academic_record.current_semester == 1 %}st
+                {% elif profile.academic_record.current_semester == 2 %}nd
+                {% elif profile.academic_record.current_semester == 3 %}rd
+                {% else %}th
+                {% endif %} Semester
+            </p>
+        {% else %}
+            <p><strong>Current Semester:</strong> Not assigned</p>
+        {% endif %}
+
         <p><strong>Mobile Number:</strong> +91 {{ profile.phone }}</p>
     </div>
 

@@ -69,6 +69,33 @@
         <p>View total fees, paid amount and pending fees.</p>
     </a>
 
+    <a href="{% url 'academics:course_details' %}" class="action-card">
+        <h3>📚 Course Details</h3>
+        <p>Explore all 8 semesters and your department's course structure.</p>
+    </a>
+
+    {% if user.is_staff or user.is_superuser %}
+        <a href="{% url 'academics:staff_marks' %}" class="action-card">
+            <h3>📝 Manage Student Marks</h3>
+            <p>Add, update and delete student marks semester-wise.</p>
+        </a>
+
+        <a href="{% url 'admin:academics_timetable_departments' %}" class="action-card">
+            <h3>📅 Manage Timetables</h3>
+            <p>View and manage department-wise semester timetables.</p>
+        </a>
+    {% else %}
+        <a href="{% url 'academics:student_marks' %}" class="action-card">
+            <h3>📊 My Marks</h3>
+            <p>View your internal and semester examination marks.</p>
+        </a>
+
+        <a href="{% url 'academics:student_timetable' %}" class="action-card">
+            <h3>📅 My Timetable</h3>
+            <p>View your department's current semester timetable.</p>
+        </a>
+    {% endif %}
+
     <a href="{% url 'profile' %}" class="action-card">
         <h3>👤 My Profile</h3>
         <p>View and update your student profile.</p>

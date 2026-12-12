@@ -3,7 +3,7 @@ from decimal import Decimal
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.db.models import Sum
+from django.db.models import Sum, F
 from django.shortcuts import render, redirect
 from django.utils import timezone
 
@@ -36,15 +36,10 @@ def admin_dashboard(request):
     active_students = StudentProfile.objects.filter(
         user__is_active=True,
         graduated=False,
-        discontinued=False,
     ).count()
 
     graduated_students = StudentProfile.objects.filter(
         graduated=True
-    ).count()
-
-    discontinued_students = StudentProfile.objects.filter(
-        discontinued=True
     ).count()
 
     # Complaint statistics.
@@ -86,25 +81,44 @@ def admin_dashboard(request):
         is_active=False
     ).count()
 
-    # Fee statistics across all academic years.
+    # Fee records for current and future academic years only.
+    fee_records = (
+        FeeRecord.objects
+        .filter(academic_year__gte=F("student__year"))
+        .select_related("student", "student__user")
+        .prefetch_related("payments")
+        .order_by("student__student_id", "academic_year")
+    )
+
+    # Total fee for current and future academic years.
     total_fee = (
-        FeeRecord.objects.aggregate(
+        fee_records.aggregate(
             total=Sum("total_fee")
         )["total"]
         or Decimal("0.00")
     )
 
+    # Actual confirmed fee collection across all academic years.
+    # System-generated previous-year credits are not real collections.
     total_collection = (
-        FeePayment.objects.aggregate(
-            total=Sum("amount")
-        )["total"]
-        or Decimal("0.00")
+            FeePayment.objects
+            .filter(
+                status="CONFIRMED",
+            )
+            .exclude(
+                reference__startswith="SYSTEM_PREVIOUS_YEAR_CREDIT_"
+            )
+            .aggregate(
+                total=Sum("amount")
+            )["total"]
+            or Decimal("0.00")
     )
 
+    # Calculate pending fee and paid fee records.
     pending_fee = Decimal("0.00")
     paid_fee_records = 0
 
-    fee_records = FeeRecord.objects.prefetch_related("payments")
+    student_fee_status = {}
 
     for fee_record in fee_records:
         pending_fee += fee_record.pending_amount
@@ -112,25 +126,24 @@ def admin_dashboard(request):
         if fee_record.payment_status == "Paid":
             paid_fee_records += 1
 
-    # Count students whose all assigned fee records are paid.
-    student_ids = (
-        FeeRecord.objects
-        .values_list("student_id", flat=True)
-        .distinct()
-    )
+        student_id = fee_record.student_id
 
-    paid_students = 0
+        if student_id not in student_fee_status:
+            student_fee_status[student_id] = []
 
-    for student_id in student_ids:
-        student_records = fee_records.filter(
-            student_id=student_id
+        student_fee_status[student_id].append(
+            fee_record.payment_status
         )
 
-        if student_records.exists() and all(
-            record.payment_status == "Paid"
-            for record in student_records
-        ):
-            paid_students += 1
+    # Count students whose current and future fee records are all paid.
+    paid_students = sum(
+        1
+        for statuses in student_fee_status.values()
+        if statuses and all(
+            status == "Paid"
+            for status in statuses
+        )
+    )
 
     # Recent activity.
     recent_students = (
@@ -147,6 +160,12 @@ def admin_dashboard(request):
 
     recent_payments = (
         FeePayment.objects
+        .filter(
+            status="CONFIRMED",
+            fee_record__academic_year__gte=F(
+                "fee_record__student__year"
+            ),
+        )
         .select_related("fee_record__student__user")
         .order_by("-created_at")[:5]
     )
@@ -157,7 +176,6 @@ def admin_dashboard(request):
         "total_students": total_students,
         "active_students": active_students,
         "graduated_students": graduated_students,
-        "discontinued_students": discontinued_students,
 
         "total_complaints": total_complaints,
         "submitted_complaints": submitted_complaints,

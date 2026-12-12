@@ -2,7 +2,7 @@
 from decimal import Decimal
 
 from django.contrib.auth.decorators import login_required
-from django.db.models import Sum
+from django.db.models import Sum, F
 from django.http import JsonResponse
 from django.views.decorators.http import require_GET
 
@@ -20,6 +20,20 @@ def payment_method(payment):
     return "Cash (Management)"
 
 
+def remaining_fee_records():
+    """
+    Current and future fee records for every student.
+    """
+    return (
+        FeeRecord.objects
+        .filter(academic_year__gte=F("student__year"))
+        .select_related("student", "student__user")
+        .prefetch_related("payments")
+        .order_by("student__student_id", "academic_year")
+    )
+
+
+
 @student_required
 @require_GET
 def student_fee_status(request):
@@ -33,32 +47,52 @@ def student_fee_status(request):
             status=404,
         )
 
-    fee_records = (
+    all_fee_records = list(
         FeeRecord.objects
         .filter(student=profile)
         .prefetch_related("payments")
         .order_by("academic_year")
     )
 
-    if not fee_records.exists():
+    if not all_fee_records:
         return JsonResponse({
             "has_fee_record": False,
             "message": "Fee details have not been assigned.",
         })
 
-    total_fee = Decimal("0.00")
-    total_paid = Decimal("0.00")
-    total_pending = Decimal("0.00")
+    # Overall course summary: all four years.
+    total_fee = sum(
+        (record.total_fee for record in all_fee_records),
+        Decimal("0.00")
+    )
+
+    total_paid = sum(
+        (record.paid_amount for record in all_fee_records),
+        Decimal("0.00")
+    )
+
+    total_pending = max(
+        total_fee - total_paid,
+        Decimal("0.00")
+    )
+
+    # Payable balance: current and future years only.
+    payable_records = [
+        record for record in all_fee_records
+        if record.academic_year >= profile.year
+    ]
+
+    payable_pending = sum(
+        (record.pending_amount for record in payable_records),
+        Decimal("0.00")
+    )
+
     year_wise_fees = []
     payment_history = []
 
-    for record in fee_records:
+    for record in all_fee_records:
         paid = record.paid_amount
         pending = record.pending_amount
-
-        total_fee += record.total_fee
-        total_paid += paid
-        total_pending += pending
 
         year_wise_fees.append({
             "academic_year": record.academic_year,
@@ -76,21 +110,34 @@ def student_fee_status(request):
         for payment in record.payments.all():
             payment_history.append({
                 "date": payment.payment_date.strftime("%d %b %Y"),
+                "_sort_date": payment.payment_date.isoformat(),
+                "_sort_created": payment.created_at.isoformat(),
+                "_sort_id": payment.id,
                 "academic_year": record.academic_year,
                 "academic_year_name": record.academic_year_name,
                 "amount": str(payment.amount),
                 "method": payment_method(payment),
-                "status": payment.status,
+                "status": payment.get_status_display(),
                 "reference": payment.reference or "—",
             })
 
+    # Sort every student's payment history from oldest to newest.
     payment_history.sort(
-        key=lambda item: item["date"],
-        reverse=True
+        key=lambda item: (
+            item["_sort_date"],
+            item["_sort_created"],
+            item["_sort_id"],
+        )
     )
 
+    # Remove internal sorting fields before sending JSON.
+    for payment in payment_history:
+        payment.pop("_sort_date")
+        payment.pop("_sort_created")
+        payment.pop("_sort_id")
+
     if total_pending <= 0:
-        overall_status = "Paid"
+        overall_status = "Fee Cleared"
     elif total_paid > 0:
         overall_status = "Partially Paid"
     else:
@@ -101,10 +148,12 @@ def student_fee_status(request):
         "total_fee": str(total_fee),
         "paid_amount": str(total_paid),
         "pending_amount": str(total_pending),
+        "payable_pending": str(payable_pending),
         "payment_status": overall_status,
         "year_wise_fees": year_wise_fees,
         "payment_history": payment_history,
     })
+
 
 
 @login_required
@@ -116,27 +165,31 @@ def admin_fee_status(request):
             status=403,
         )
 
-    fee_records = (
-        FeeRecord.objects
-        .prefetch_related("payments")
-    )
+    fee_records = remaining_fee_records()
 
     total_fee = (
-        FeeRecord.objects.aggregate(
-            total=Sum("total_fee")
-        )["total"]
+        fee_records.aggregate(total=Sum("total_fee"))["total"]
         or Decimal("0.00")
     )
 
+    # Exclude only system-generated previous-year history.
+    # Genuine payments from previous years remain included.
+    genuine_confirmed_payments = FeePayment.objects.filter(
+        status="CONFIRMED"
+    ).exclude(
+        reference__startswith="SYSTEM_PREVIOUS_YEAR_CREDIT_"
+    )
+
     total_collection = (
-        FeePayment.objects
-        .filter(status="CONFIRMED")
-        .aggregate(total=Sum("amount"))["total"]
+        genuine_confirmed_payments.aggregate(
+            total=Sum("amount")
+        )["total"]
         or Decimal("0.00")
     )
 
     pending_fee = Decimal("0.00")
     paid_fee_records = 0
+    student_fee_status = {}
 
     for record in fee_records:
         pending_fee += record.pending_amount
@@ -144,28 +197,30 @@ def admin_fee_status(request):
         if record.payment_status == "Paid":
             paid_fee_records += 1
 
-    student_ids = (
-        FeeRecord.objects
-        .values_list("student_id", flat=True)
-        .distinct()
+        student_id = record.student_id
+
+        if student_id not in student_fee_status:
+            student_fee_status[student_id] = {
+                "all_paid": True,
+                "record_count": 0,
+            }
+
+        student_fee_status[student_id]["record_count"] += 1
+
+        if record.payment_status != "Paid":
+            student_fee_status[student_id]["all_paid"] = False
+
+    paid_students = sum(
+        1
+        for student_data in student_fee_status.values()
+        if (
+            student_data["record_count"] > 0
+            and student_data["all_paid"]
+        )
     )
 
-    paid_students = 0
-
-    for student_id in student_ids:
-        student_records = list(
-            fee_records.filter(student_id=student_id)
-        )
-
-        if student_records and all(
-            record.payment_status == "Paid"
-            for record in student_records
-        ):
-            paid_students += 1
-
     recent_payments = (
-        FeePayment.objects
-        .filter(status="CONFIRMED")
+        genuine_confirmed_payments
         .select_related("fee_record__student__user")
         .order_by("-created_at")[:5]
     )
@@ -180,7 +235,7 @@ def admin_fee_status(request):
             "date": payment.payment_date.strftime("%d %b %Y"),
             "amount": str(payment.amount),
             "method": payment_method(payment),
-            "status": payment.status,
+            "status": payment.get_status_display(),
         }
         for payment in recent_payments
     ]

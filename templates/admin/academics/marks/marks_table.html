@@ -1,0 +1,81 @@
+{% extends "admin/base_site.html" %}
+
+{% block title %}Student Marks Table{% endblock %}
+
+{% block content %}
+<div id="content-main">
+    <h1>Student Marks</h1>
+
+    <p>
+        Student:
+        <strong>{{ student.user.get_full_name|default:student.user.username }}</strong>
+        ({{ student.student_id }})
+    </p>
+
+    <p>
+        Department: <strong>{{ department_name }}</strong> |
+        Year: <strong>{{ year_name }}</strong> |
+        Semester: <strong>{{ semester }}</strong>
+    </p>
+
+    <div class="module">
+        <table>
+            <thead>
+                <tr>
+                    <th>Subject Code</th>
+                    <th>Subject Name</th>
+                    <th>Internal Test 1</th>
+                    <th>Internal Test 2</th>
+                    <th>Assignments</th>
+                    <th>Semester Exam</th>
+                    <th>Total</th>
+                    <th>Source</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in subject_rows %}
+                <tr>
+                    <td>{{ item.subject.subject_code }}</td>
+                    <td>{{ item.subject.subject_name }}</td>
+
+                    {% if item.mark %}
+                        <td>{{ item.mark.internal_test_1|default:"-" }}</td>
+                        <td>{{ item.mark.internal_test_2|default:"-" }}</td>
+                        <td>{{ item.mark.assignments|default:"-" }}</td>
+                        <td>{{ item.mark.semester_exam_marks|default:"-" }}</td>
+                        <td>{{ item.mark.grand_total|default:"-" }}</td>
+                        <td>{{ item.mark.get_mark_source_display }}</td>
+                        <td>
+                            <a class="button" href="{{ item.edit_url }}">
+                                Edit
+                            </a>
+                        </td>
+                    {% else %}
+                        <td colspan="6">No marks entered</td>
+                        <td>
+                            {% if item.can_add %}
+                                <a class="button" href="{{ item.add_url }}">
+                                    Add Marks
+                                </a>
+                            {% else %}
+                                Not available
+                            {% endif %}
+                        </td>
+                    {% endif %}
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="9">No subjects found for this semester.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <p>
+        <a href="{{ back_url }}">Back to Semesters</a>
+    </p>
+</div>
+{% endblock %}

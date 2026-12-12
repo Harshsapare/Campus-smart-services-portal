@@ -1,0 +1,186 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid mt-4 mb-5">
+
+    <h2 class="mb-3">My Timetable</h2>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <p class="mb-1">
+                <strong>Department:</strong> {{ department }}
+            </p>
+            <p class="mb-0">
+                <strong>Current Semester:</strong> {{ current_semester }}
+            </p>
+        </div>
+    </div>
+
+    {% if show_normal_timetable %}
+
+        <h4 class="mb-3">Weekly Class Timetable</h4>
+
+        {% if has_timetable %}
+
+        <div class="table-responsive mb-5">
+            <table class="table table-bordered table-hover text-center align-middle shadow-sm"
+                   style="min-width: 950px;">
+
+                <thead class="table-dark">
+                    <tr>
+                        <th style="min-width: 120px;">DAY</th>
+                        <th>9–10 AM</th>
+                        <th>10–11 AM</th>
+                        <th>11 AM–12 PM</th>
+                        <th>12–1 PM</th>
+                        <th class="table-warning text-dark" style="min-width: 100px;">
+                            1–2 PM
+                            <br>
+                            LUNCH
+                        </th>
+                        <th>2–3 PM</th>
+                        <th>3–4 PM</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for day in days %}
+                    <tr>
+                        <th class="table-secondary">
+                            {{ day.name }}
+                        </th>
+
+                        {% for subject in day.periods %}
+
+                        <td style="min-width: 115px; height: 85px;">
+
+                            {% if subject %}
+                                <strong>{{ subject.subject_code }}</strong>
+                                <br>
+                                <small>{{ subject.subject_name }}</small>
+                            {% else %}
+                                <span class="text-muted">Free</span>
+                            {% endif %}
+
+                        </td>
+
+                        {% if forloop.counter == 4 %}
+                        <td class="table-warning fw-bold text-dark"
+                            style="min-width: 100px; height: 85px;">
+                            <span>🍽️</span>
+                            <br>
+                            LUNCH
+                            <br>
+                            <small>Break Time</small>
+                        </td>
+                        {% endif %}
+
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+
+        {% else %}
+
+        <div class="alert alert-info">
+            No normal timetable is available for your current semester yet.
+            Please contact the college administration.
+        </div>
+
+        {% endif %}
+
+    {% endif %}
+
+    {% if current_semester >= 7 %}
+
+        <h4 class="mb-3">
+            {% if is_activity_only %}
+                Project / Internship Schedule
+            {% else %}
+                Project / Internship Activities
+            {% endif %}
+        </h4>
+
+        {% if has_activities %}
+
+            {% for day in activity_days %}
+
+                {% if day.activities %}
+
+                <div class="card shadow-sm mb-3">
+
+                    <div class="card-header bg-primary text-white fw-bold">
+                        {{ day.name }}
+                    </div>
+
+                    <div class="card-body">
+
+                        {% for activity in day.activities %}
+
+                        <div class="border rounded p-3 mb-3">
+
+                            <h6 class="mb-2">
+                                {{ activity.title }}
+                            </h6>
+
+                            <p class="mb-1">
+                                <strong>Subject:</strong>
+                                {{ activity.subject.subject_code }}
+                                -
+                                {{ activity.subject.subject_name }}
+                            </p>
+
+                            <p class="mb-1">
+                                <strong>Activity:</strong>
+                                {{ activity.get_timetable_type_display }}
+                            </p>
+
+                            {% if activity.start_time and activity.end_time %}
+                            <p class="mb-1">
+                                <strong>Time:</strong>
+                                {{ activity.start_time|time:"h:i A" }}
+                                -
+                                {{ activity.end_time|time:"h:i A" }}
+                            </p>
+                            {% else %}
+                            <p class="mb-1 text-muted">
+                                <strong>Time:</strong>
+                                Not announced yet
+                            </p>
+                            {% endif %}
+
+                            {% if activity.description %}
+                            <p class="mb-0">
+                                <strong>Description:</strong>
+                                {{ activity.description }}
+                            </p>
+                            {% endif %}
+
+                        </div>
+
+                        {% endfor %}
+
+                    </div>
+                </div>
+
+                {% endif %}
+
+            {% endfor %}
+
+        {% else %}
+
+        <div class="alert alert-info">
+            No project or internship activities are available yet.
+            Please contact the college administration.
+        </div>
+
+        {% endif %}
+
+    {% endif %}
+
+</div>
+{% endblock %}

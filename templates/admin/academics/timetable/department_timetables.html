@@ -1,0 +1,174 @@
+
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+<div style="padding:20px;">
+
+    <h1>{{ department_name }} - Timetables</h1>
+
+    <p>
+        <a href="{{ back_url }}">← Back to Departments</a>
+    </p>
+
+    {% for section in semester_sections %}
+
+    <div style="margin:30px 0;padding:20px;border:1px solid var(--border-color);border-radius:8px;">
+
+        <h2>Semester {{ section.semester }}</h2>
+
+        {% if has_add_permission %}
+        <p>
+            <a href="{{ add_url }}?department={{ department }}&semester={{ section.semester }}"
+               class="button">
+                + Add Timetable Entry
+            </a>
+        </p>
+        {% endif %}
+
+        {% if section.has_classes %}
+
+        <h3>Weekly Class Timetable</h3>
+
+        <div style="overflow-x:auto;margin-bottom:25px;">
+            <table style="width:100%;min-width:950px;border-collapse:collapse;text-align:center;">
+
+                <thead>
+                    <tr style="background:var(--darkened-bg);">
+                        <th style="padding:12px;border:1px solid var(--border-color);">DAY</th>
+                        <th style="padding:12px;border:1px solid var(--border-color);">9–10 AM</th>
+                        <th style="padding:12px;border:1px solid var(--border-color);">10–11 AM</th>
+                        <th style="padding:12px;border:1px solid var(--border-color);">11 AM–12 PM</th>
+                        <th style="padding:12px;border:1px solid var(--border-color);">12–1 PM</th>
+                        <th style="padding:12px;border:1px solid var(--border-color);background:#ffe08a;color:#222;">
+                            1–2 PM<br>LUNCH
+                        </th>
+                        <th style="padding:12px;border:1px solid var(--border-color);">2–3 PM</th>
+                        <th style="padding:12px;border:1px solid var(--border-color);">3–4 PM</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for day in section.days %}
+                    <tr>
+                        <th style="padding:12px;border:1px solid var(--border-color);background:var(--darkened-bg);">
+                            {{ day.name }}
+                        </th>
+
+                        {% for entry in day.periods %}
+                        <td style="padding:10px;border:1px solid var(--border-color);min-width:110px;height:85px;">
+
+                            {% if entry %}
+                                <strong>{{ entry.subject.subject_code }}</strong>
+                                <br>
+                                <small>{{ entry.subject.subject_name }}</small>
+
+                                {% if has_change_permission %}
+                                <br>
+                                <small>
+                                    <a href="{% url 'admin:academics_timetable_change' entry.pk %}">Edit</a>
+                                    {% if has_delete_permission %}
+                                    |
+                                    <a href="{% url 'admin:academics_timetable_delete' entry.pk %}">Delete</a>
+                                    {% endif %}
+                                </small>
+                                {% endif %}
+                            {% else %}
+                                <span style="color:var(--body-quiet-color);">Free</span>
+                            {% endif %}
+
+                        </td>
+
+                        {% if forloop.counter == 4 %}
+                        <td style="padding:10px;border:1px solid var(--border-color);background:#fff0bd;color:#222;font-weight:bold;min-width:100px;">
+                            🍽️<br>
+                            LUNCH<br>
+                            <small>Break Time</small>
+                        </td>
+                        {% endif %}
+
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+
+        {% else %}
+        <p>No normal class timetable available for this semester.</p>
+        {% endif %}
+
+
+        {% if section.has_activities %}
+
+        <h3>Project / Internship Activities</h3>
+
+        {% for day in section.activity_days %}
+
+        <div style="margin:15px 0;padding:15px;border:1px solid var(--border-color);border-radius:6px;">
+
+            <h4>{{ day.name }}</h4>
+
+            {% for activity in day.activities %}
+
+            <div style="padding:12px;margin:10px 0;border:1px solid var(--border-color);border-radius:5px;">
+
+                <strong>
+                    {{ activity.title|default:activity.get_timetable_type_display }}
+                </strong>
+
+                <p style="margin:6px 0;">
+                    <strong>Type:</strong>
+                    {{ activity.get_timetable_type_display }}
+                </p>
+
+                {% if activity.subject %}
+                <p style="margin:6px 0;">
+                    <strong>Subject:</strong>
+                    {{ activity.subject.subject_code }} - {{ activity.subject.subject_name }}
+                </p>
+                {% endif %}
+
+                <p style="margin:6px 0;">
+                    <strong>Time:</strong>
+                    {% if activity.start_time and activity.end_time %}
+                        {{ activity.start_time|time:"h:i A" }} - {{ activity.end_time|time:"h:i A" }}
+                    {% else %}
+                        Not announced
+                    {% endif %}
+                </p>
+
+                {% if activity.description %}
+                <p style="margin:6px 0;">
+                    <strong>Description:</strong>
+                    {{ activity.description }}
+                </p>
+                {% endif %}
+
+                {% if has_change_permission %}
+                <a href="{% url 'admin:academics_timetable_change' activity.pk %}">Edit</a>
+                {% if has_delete_permission %}
+                |
+                <a href="{% url 'admin:academics_timetable_delete' activity.pk %}">Delete</a>
+                {% endif %}
+                {% endif %}
+
+            </div>
+
+            {% endfor %}
+        </div>
+
+        {% endfor %}
+
+        {% endif %}
+
+        {% if not section.has_classes and not section.has_activities %}
+        <p>No timetable entries available for this semester.</p>
+        {% endif %}
+
+    </div>
+
+    {% endfor %}
+
+</div>
+{% endblock %}

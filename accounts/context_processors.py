@@ -1,3 +1,4 @@
+
 from django.contrib.auth import get_user_model
 from django.db.models import Count
 
@@ -27,8 +28,7 @@ def account_counts(request):
         ).count(),
 
         "total_student_accounts": StudentProfile.objects.filter(
-            graduated=False,
-            discontinued=False
+            graduated=False
         ).count(),
 
         "department_counts": department_counts,

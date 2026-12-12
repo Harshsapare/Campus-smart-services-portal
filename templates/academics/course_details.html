@@ -1,0 +1,406 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    .course-page {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 24px 18px;
+    }
+
+    /* PAGE HEADER */
+    .course-header {
+        margin-bottom: 28px;
+    }
+
+    .course-header h2 {
+        font-weight: 700;
+        margin-bottom: 8px;
+        color: #212529;
+    }
+
+    .course-header p {
+        color: #6c757d;
+        margin-bottom: 0;
+    }
+
+    .course-section-title {
+        font-weight: 700;
+        color: #343a40;
+        margin-bottom: 18px;
+    }
+
+    /* DEPARTMENT SUBJECT COUNTS */
+    .department-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 16px;
+        margin-bottom: 30px;
+    }
+
+    .department-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        background: #fff;
+        border: 1px solid #dee2e6;
+        border-radius: 10px;
+        padding: 17px 20px;
+        min-height: 85px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+
+    .department-card h5 {
+        font-size: 16px;
+        font-weight: 700;
+        margin: 0;
+        color: #343a40;
+    }
+
+    .subject-count {
+        font-size: 25px;
+        font-weight: 700;
+        color: #0d6efd;
+        line-height: 1;
+        text-align: right;
+    }
+
+    .subject-count-label {
+        color: #6c757d;
+        font-size: 11px;
+        margin-top: 5px;
+        text-align: right;
+    }
+
+    /* FILTER SECTION */
+    .course-filter {
+        max-width: 900px;
+        margin: 0 auto 30px;
+        border: 1px solid #dee2e6;
+        border-radius: 12px;
+        background: #fff;
+    }
+
+    .filter-heading {
+        font-size: 19px;
+        font-weight: 700;
+        color: #343a40;
+        padding-bottom: 14px;
+        margin-bottom: 22px;
+        border-bottom: 1px solid #e9ecef;
+    }
+
+    .course-filter .form-label {
+        font-weight: 600;
+        font-size: 14px;
+        color: #495057;
+        margin-bottom: 8px;
+    }
+
+    .course-filter .form-control,
+    .course-filter .form-select {
+        height: 44px;
+        border-radius: 7px;
+    }
+
+    .filter-button {
+        min-width: 150px;
+        height: 43px;
+        font-weight: 600;
+        border-radius: 7px;
+    }
+
+    /* SUBJECT DETAILS TABLE */
+    .subject-heading {
+        font-weight: 700;
+        color: #343a40;
+        margin-bottom: 16px;
+    }
+
+    .course-table {
+        margin-bottom: 0;
+    }
+
+    .course-table th,
+    .course-table td {
+        vertical-align: middle;
+        white-space: nowrap;
+    }
+
+    .course-table th {
+        text-align: center;
+        padding: 13px 12px;
+    }
+
+    .course-table td {
+        padding: 11px 12px;
+    }
+
+    .course-table td:first-child,
+    .course-table td:nth-child(4) {
+        text-align: center;
+    }
+
+    /* RESPONSIVE DESIGN */
+    @media (max-width: 768px) {
+        .course-page {
+            padding: 18px 12px;
+        }
+
+        .course-filter {
+            max-width: 100%;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .course-page {
+            padding: 14px 10px;
+        }
+
+        .department-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .department-card {
+            padding: 14px 11px;
+            min-height: 75px;
+        }
+
+        .department-card h5 {
+            font-size: 14px;
+        }
+
+        .subject-count {
+            font-size: 21px;
+        }
+
+        .subject-count-label {
+            font-size: 10px;
+        }
+
+        .course-filter .card-body {
+            padding: 18px !important;
+        }
+
+        .filter-button {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="container-fluid course-page">
+
+    <!-- PAGE HEADER -->
+    <div class="course-header">
+        <h2>Course Details</h2>
+        <p>View department-wise R23 course subjects and subject counts.</p>
+    </div>
+
+    {% if error %}
+
+        <div class="alert alert-warning">
+            {{ error }}
+        </div>
+
+    {% else %}
+
+        <!-- DEPARTMENT SUBJECT COUNTS -->
+        <h4 class="course-section-title">
+            Department Subject Counts
+        </h4>
+
+        <div class="department-grid">
+
+            {% if is_staff_user %}
+
+                {% for item in department_subject_counts %}
+                    <div class="department-card">
+                        <h5>{{ item.department }}</h5>
+
+                        <div>
+                            <div class="subject-count">
+                                {{ item.total_subjects }}
+                            </div>
+                            <div class="subject-count-label">
+                                Subjects
+                            </div>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="alert alert-info">
+                        No department subjects available.
+                    </div>
+                {% endfor %}
+
+            {% else %}
+
+                <div class="department-card">
+                    <h5>{{ selected_department }}</h5>
+
+                    <div>
+                        <div class="subject-count">
+                            {{ department_subject_count }}
+                        </div>
+                        <div class="subject-count-label">
+                            Subjects
+                        </div>
+                    </div>
+                </div>
+
+            {% endif %}
+
+        </div>
+
+        <!-- FILTER SECTION -->
+        <div class="card course-filter shadow-sm">
+            <div class="card-body p-4">
+
+                <h5 class="filter-heading">
+                    View Course Subjects
+                </h5>
+
+                <form method="GET">
+                    <div class="row g-3 align-items-end">
+
+                        {% if is_staff_user %}
+
+                            <div class="col-md-6">
+                                <label for="department" class="form-label">
+                                    Department
+                                </label>
+
+                                <select
+                                    name="department"
+                                    id="department"
+                                    class="form-select"
+                                    required
+                                >
+                                    <option value="">Select Department</option>
+
+                                    {% for department in departments %}
+                                        <option
+                                            value="{{ department }}"
+                                            {% if selected_department == department %}selected{% endif %}
+                                        >
+                                            {{ department }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                        {% else %}
+
+                            <div class="col-md-6">
+                                <label for="student_department" class="form-label">
+                                    Your Department
+                                </label>
+
+                                <input
+                                    type="text"
+                                    id="student_department"
+                                    class="form-control"
+                                    value="{{ selected_department }}"
+                                    readonly
+                                >
+                            </div>
+
+                        {% endif %}
+
+                        <div class="col-md-6">
+                            <label for="semester" class="form-label">
+                                Semester
+                            </label>
+
+                            <select
+                                name="semester"
+                                id="semester"
+                                class="form-select"
+                            >
+                                <option value="">
+                                    All Available Semesters
+                                </option>
+
+                                {% for semester in semesters %}
+                                    <option
+                                        value="{{ semester }}"
+                                        {% if selected_semester == semester|stringformat:"s" %}selected{% endif %}
+                                    >
+                                        Semester {{ semester }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                    </div>
+
+                    <div class="d-flex justify-content-end mt-4">
+                        <button type="submit" class="btn btn-primary filter-button">
+                            View Subjects
+                        </button>
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+
+        <!-- SUBJECT DETAILS -->
+        {% if selected_department %}
+
+            <h4 class="subject-heading">
+                {{ selected_department }} - Course Subjects
+            </h4>
+
+            {% if subjects %}
+
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped table-hover course-table">
+
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Semester</th>
+                                <th>Subject Code</th>
+                                <th>Subject Name</th>
+                                <th>Credits</th>
+                                <th>Type</th>
+                                <th>Category</th>
+                                <th>Elective Group</th>
+                                <th>Source</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for subject in subjects %}
+                                <tr>
+                                    <td>{{ subject.semester }}</td>
+                                    <td>{{ subject.subject_code }}</td>
+                                    <td>{{ subject.subject_name }}</td>
+                                    <td>{{ subject.credits }}</td>
+                                    <td>{{ subject.get_subject_type_display }}</td>
+                                    <td>{{ subject.get_course_category_display }}</td>
+                                    <td>{{ subject.elective_group|default:"-" }}</td>
+                                    <td>{{ subject.get_source_status_display }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+
+                    </table>
+                </div>
+
+            {% else %}
+
+                <div class="alert alert-info">
+                    No subjects found for this selection.
+                </div>
+
+            {% endif %}
+
+        {% endif %}
+
+    {% endif %}
+
+</div>
+{% endblock %}

@@ -1,0 +1,17 @@
+
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+<p><a href="{% url 'admin:academics_subject_changelist' %}">← All Departments</a></p>
+
+<h1>{{ department }} - {{ department_name }}</h1>
+<h2>Select Semester</h2>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:15px;">
+    {% for semester in semesters %}
+    <a href="{{ semester.url }}" style="display:block;padding:25px;border:1px solid var(--border-color);border-radius:8px;text-decoration:none;font-size:18px;font-weight:bold;">
+        Semester {{ semester.number }}
+    </a>
+    {% endfor %}
+</div>
+{% endblock %}

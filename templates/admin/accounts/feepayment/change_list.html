@@ -1,0 +1,126 @@
+
+{% extends "admin/change_list.html" %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+/* Remove the top-right Add Fee Payment button */
+.object-tools {
+    display: none !important;
+}
+
+/* Hide payment filters and the ordinary payment result list */
+#changelist-filter,
+#changelist .results,
+#changelist .paginator,
+#changelist .actions {
+    display: none !important;
+}
+
+/* Department section */
+.department-section {
+    width: 100%;
+    margin: 10px 0 25px;
+}
+
+.department-intro {
+    margin: 12px 0 18px;
+    color: var(--body-fg);
+    font-size: 14px;
+}
+
+/* Exactly three evenly aligned cards per row */
+.department-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    width: 100%;
+}
+
+.department-card {
+    min-height: 108px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 16px;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    background: var(--body-bg);
+    text-align: center;
+    text-decoration: none !important;
+    color: var(--body-fg) !important;
+    transition: background 0.2s, border-color 0.2s;
+}
+
+.department-card:hover {
+    border-color: var(--primary);
+    background: var(--darkened-bg);
+}
+
+.department-code {
+    color: var(--link-fg);
+    font-size: 16px;
+    font-weight: bold;
+    text-decoration: underline;
+}
+
+.department-name {
+    font-size: 13px;
+    text-decoration: underline;
+}
+
+.department-count {
+    font-size: 12px;
+    color: var(--body-quiet-color);
+    text-decoration: underline;
+}
+
+@media (max-width: 850px) {
+    .department-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 520px) {
+    .department-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+{% endblock %}
+
+{% block result_list %}
+<div class="department-section">
+
+    <p class="department-intro">
+        Select a department to view its student details and fee information.
+    </p>
+
+    <div class="department-grid">
+        {% for department in departments %}
+        <a
+            href="{{ department.url }}"
+            class="department-card"
+        >
+            <span class="department-code">
+                {{ department.code }}
+            </span>
+
+            <span class="department-name">
+                {{ department.label }}
+            </span>
+
+            <span class="department-count">
+                {{ department.count }} Students
+            </span>
+        </a>
+        {% endfor %}
+    </div>
+
+</div>
+{% endblock %}
+
+{% block pagination %}{% endblock %}

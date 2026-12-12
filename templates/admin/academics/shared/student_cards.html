@@ -1,0 +1,160 @@
+
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+<style>
+    .student-search {
+        display: flex;
+        gap: 10px;
+        margin: 20px 0;
+        max-width: 550px;
+    }
+
+    .student-search input {
+        flex: 1;
+        min-width: 0;
+        padding: 10px;
+        border: 1px solid var(--border-color);
+        border-radius: 6px;
+    }
+
+    .student-search button {
+        padding: 10px 18px;
+        border: 0;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 600;
+    }
+
+    .search-button {
+        background: var(--primary);
+        color: white;
+    }
+
+    .clear-button {
+        background: var(--darkened-bg);
+        color: var(--body-fg);
+        border: 1px solid var(--border-color) !important;
+    }
+
+    .student-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+        margin-top: 20px;
+    }
+
+    .student-card {
+        min-height: 100px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 20px;
+        box-sizing: border-box;
+        text-decoration: none !important;
+        color: var(--body-fg) !important;
+        background: var(--darkened-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+    }
+
+    .student-card:hover {
+        background: var(--selected-bg);
+    }
+
+    .student-card h3 {
+        margin: 0 0 8px;
+        font-size: 16px;
+    }
+
+    @media (max-width: 900px) {
+        .student-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 550px) {
+        .student-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .student-search {
+            flex-wrap: wrap;
+        }
+
+        .student-search input {
+            flex-basis: 100%;
+        }
+    }
+</style>
+
+<h1>{{ title }}</h1>
+
+<p><a href="{{ back_url }}">← Back to Departments</a></p>
+
+<div class="student-search">
+    <input
+        type="text"
+        id="studentSearch"
+        placeholder="Search by student name or ID..."
+    >
+    <button type="button" class="search-button" id="searchButton">Search</button>
+    <button type="button" class="clear-button" id="clearButton">Clear</button>
+</div>
+
+<div class="student-grid" id="studentGrid">
+    {% for student in students %}
+        <a href="{{ student.url }}" class="student-card">
+            <h3>{{ student.name }}</h3>
+            <span>{{ student.student_id }}</span>
+        </a>
+    {% empty %}
+        <p>No students found.</p>
+    {% endfor %}
+</div>
+
+<p id="noSearchResults" style="display:none;">No matching students found.</p>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const searchInput = document.getElementById("studentSearch");
+    const searchButton = document.getElementById("searchButton");
+    const clearButton = document.getElementById("clearButton");
+    const studentCards = document.querySelectorAll(".student-card");
+    const noResults = document.getElementById("noSearchResults");
+
+    function searchStudents() {
+        const query = searchInput.value.trim().toLowerCase();
+        let visibleCount = 0;
+
+        studentCards.forEach(function (card) {
+            const text = card.innerText.toLowerCase();
+            const matches = text.includes(query);
+
+            card.style.display = matches ? "flex" : "none";
+
+            if (matches) {
+                visibleCount++;
+            }
+        });
+
+        noResults.style.display =
+            visibleCount === 0 && studentCards.length > 0 ? "block" : "none";
+    }
+
+    searchButton.addEventListener("click", searchStudents);
+
+    searchInput.addEventListener("keydown", function (event) {
+        if (event.key === "Enter") {
+            searchStudents();
+        }
+    });
+
+    clearButton.addEventListener("click", function () {
+        searchInput.value = "";
+        searchStudents();
+        searchInput.focus();
+    });
+});
+</script>
+{% endblock %}

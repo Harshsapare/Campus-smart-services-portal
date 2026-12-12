@@ -1,0 +1,132 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Marks | Campus Portal{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1>My Academic Marks</h1>
+
+    <p><strong>Current Semester:</strong> {{ current_semester }}</p>
+    <p>View your subjects, marks, grades, SGPA, CGPA and credits semester-wise.</p>
+
+    {% if messages %}
+        {% for message in messages %}
+            <p>{{ message }}</p>
+        {% endfor %}
+    {% endif %}
+
+    {% for semester_data in semester_summaries %}
+        <div class="semester-marks-section">
+            <h2>Semester {{ semester_data.semester }}</h2>
+
+            {% if semester_data.marks %}
+                <div style="overflow-x: auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Subject Code</th>
+                                <th>Subject Name</th>
+                                <th>Credits</th>
+                                <th>Internal Test 1 / 10</th>
+                                <th>Internal Test 2 / 10</th>
+                                <th>Assignments / 10</th>
+                                <th>Internal Total / 30</th>
+                                <th>Semester Exam / 70</th>
+                                <th>Grand Total / 100</th>
+                                <th>Grade</th>
+                                <th>Grade Points</th>
+                                <th>Result</th>
+                                <th>Marks Source</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for mark in semester_data.marks %}
+                                <tr>
+                                    <td>{{ mark.subject.subject_code }}</td>
+                                    <td>{{ mark.subject.subject_name }}</td>
+                                    <td>{{ mark.subject.credits|default_if_none:"-" }}</td>
+
+                                    <td>{{ mark.internal_test_1|default_if_none:"-"|default:"-" }}</td>
+                                    <td>{{ mark.internal_test_2|default_if_none:"-"|default:"-" }}</td>
+                                    <td>{{ mark.assignments|default_if_none:"-"|default:"-" }}</td>
+                                    <td>{{ mark.internal_total|default_if_none:"-"|default:"-" }}</td>
+                                    <td>{{ mark.semester_exam_marks|default_if_none:"-"|default:"-" }}</td>
+                                    <td>{{ mark.grand_total|default_if_none:"-"|default:"-" }}</td>
+                                    <td>{{ mark.grade|default_if_none:"-"|default:"-" }}</td>
+                                    <td>{{ mark.grade_point|default_if_none:"-"|default:"-" }}</td>
+                                    <td>{{ mark.result_status|default_if_none:"-"|default:"-" }}</td>
+
+                                    <td>
+                                        {% if mark.mark_source == "AUTO" %}
+                                            AUTO-GENERATED DEMO
+                                        {% elif mark.mark_source == "STAFF" %}
+                                            STAFF
+                                        {% else %}
+                                            -
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p>No subjects have been added for this semester yet.</p>
+            {% endif %}
+
+            <h3>Semester {{ semester_data.semester }} Summary</h3>
+
+            <table>
+                <tbody>
+                    <tr>
+                        <th>Total Credits</th>
+                        <td>{{ semester_data.summary.total_credits|default_if_none:"-" }}</td>
+                    </tr>
+
+                    <tr>
+                        <th>Completed Credits</th>
+                        <td>{{ semester_data.summary.completed_credits|default_if_none:"-" }}</td>
+                    </tr>
+
+                    <tr>
+                        <th>SGPA</th>
+                        <td>
+                            {% if semester_data.summary.sgpa != None %}
+                                {{ semester_data.summary.sgpa }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <th>Cumulative Credits</th>
+                        <td>{{ semester_data.cumulative.total_credits|default_if_none:"-" }}</td>
+                    </tr>
+
+                    <tr>
+                        <th>CGPA (Semester 1 to {{ semester_data.semester }})</th>
+                        <td>
+                            {% if semester_data.cumulative.cgpa != None %}
+                                {{ semester_data.cumulative.cgpa }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            {% if not semester_data.summary.is_completed %}
+                <p>SGPA will be available after all required subject marks are entered and every subject is passed.</p>
+            {% endif %}
+
+            <hr>
+        </div>
+    {% empty %}
+        <p>No semester information is available.</p>
+    {% endfor %}
+</div>
+{% endblock %}

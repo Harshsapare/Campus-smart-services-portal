@@ -1678,3 +1678,37 @@ th {
     color: #6b7280;
     font-size: 12px;
 }
+.course-filter {
+    max-width: 850px;
+    margin: 0 auto 30px;
+    border: 1px solid #dee2e6;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.filter-heading {
+    font-size: 19px;
+    font-weight: 700;
+    color: #343a40;
+    padding-bottom: 14px;
+    margin-bottom: 22px;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.course-filter .form-label {
+    font-weight: 600;
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+.course-filter .form-control,
+.course-filter .form-select {
+    height: 44px;
+    border-radius: 7px;
+}
+
+
+
+
+
+

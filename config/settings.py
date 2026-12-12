@@ -57,6 +57,7 @@ INSTALLED_APPS = [
     "cloudinary_storage",
 
     "accounts",
+    "academics",
     "complaints",
     "food",
     "events",

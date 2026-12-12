@@ -21,7 +21,7 @@
             <h2>Overall Fee Summary</h2>
 
             <p>
-                <strong>Total Course Fee:</strong>
+                <strong>Total Payable Course Fee:</strong>
                 ₹<span id="total-fee">{{ total_fee|floatformat:2 }}</span>
             </p>
 
@@ -61,7 +61,9 @@
                             <td>₹{{ record.paid_amount|floatformat:2 }}</td>
                             <td>₹{{ record.pending_amount|floatformat:2 }}</td>
                             <td>
-                                {% if record.due_date %}
+                                {% if record.pending_amount <= 0 %}
+                                    —
+                                {% elif record.due_date %}
                                     {{ record.due_date|date:"d M Y" }}
                                 {% else %}
                                     Not assigned
@@ -77,13 +79,13 @@
         <hr>
 
         <div id="online-payment-section">
-            {% if total_pending > 0 %}
+            {% if payable_pending > 0 %}
                 <h2>Pay Your Fee Online</h2>
                 <p>You can make partial payments or pay multiple academic years in advance.</p>
 
                 <p>
                     <strong>Maximum payable amount:</strong>
-                    ₹<span id="maximum-payable">{{ total_pending|floatformat:2 }}</span>
+                    ₹<span id="maximum-payable">{{ payable_pending|floatformat:2 }}</span>
                 </p>
 
                 <form method="POST" action="{% url 'demo_fee_payment' %}">
@@ -96,7 +98,7 @@
                         id="amount"
                         name="amount"
                         min="0.01"
-                        max="{{ total_pending }}"
+                        max="{{ payable_pending }}"
                         step="0.01"
                         placeholder="Enter amount"
                         required
@@ -128,11 +130,12 @@
                         <th>Amount</th>
                         <th>Payment Method</th>
                         <th>Reference</th>
+                        <th>Status</th>
                     </tr>
                 </thead>
 
                 <tbody id="payment-history">
-                    {% for payment in payments %}
+                    {% for payment in payments|dictsort:"payment_date" %}
                         <tr>
                             <td>{{ payment.payment_date|date:"d M Y" }}</td>
                             <td>{{ payment.fee_record.academic_year_name }}</td>
@@ -145,10 +148,11 @@
                                 {% endif %}
                             </td>
                             <td>{{ payment.reference|default:"—" }}</td>
+                            <td>{{ payment.get_status_display }}</td>
                         </tr>
                     {% empty %}
                         <tr>
-                            <td colspan="5">No payments recorded yet.</td>
+                            <td colspan="6">No payments recorded yet.</td>
                         </tr>
                     {% endfor %}
                 </tbody>
@@ -180,12 +184,38 @@
 
                 function addCell(row, value) {
                     const cell = document.createElement("td");
-                    cell.textContent = value;
+                    cell.textContent = value ?? "—";
                     row.appendChild(cell);
+                }
+
+                function parsePaymentDate(value) {
+                    if (!value) {
+                        return 0;
+                    }
+
+                    // ISO date format: YYYY-MM-DD
+                    const isoMatch = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
+
+                    if (isoMatch) {
+                        return Date.UTC(
+                            Number(isoMatch[1]),
+                            Number(isoMatch[2]) - 1,
+                            Number(isoMatch[3])
+                        );
+                    }
+
+                    // Also supports dates such as 30 Jun 2026.
+                    const parsed = Date.parse(value);
+
+                    return Number.isNaN(parsed) ? 0 : parsed;
                 }
 
                 function refreshYearWiseFees(records) {
                     yearWiseBody.replaceChildren();
+
+                    records.sort(function (a, b) {
+                        return Number(a.academic_year) - Number(b.academic_year);
+                    });
 
                     records.forEach(function (record) {
                         const row = document.createElement("tr");
@@ -194,7 +224,14 @@
                         addCell(row, "₹" + formatAmount(record.total_fee));
                         addCell(row, "₹" + formatAmount(record.paid_amount));
                         addCell(row, "₹" + formatAmount(record.pending_amount));
-                        addCell(row, record.due_date || "Not assigned");
+
+                        // Hide the due date when the fee is fully paid.
+                        if (Number(record.pending_amount) <= 0) {
+                            addCell(row, "—");
+                        } else {
+                            addCell(row, record.due_date || "Not assigned");
+                        }
+
                         addCell(row, record.payment_status);
 
                         yearWiseBody.appendChild(row);
@@ -208,7 +245,7 @@
                         const row = document.createElement("tr");
                         const cell = document.createElement("td");
 
-                        cell.colSpan = 5;
+                        cell.colSpan = 6;
                         cell.textContent = "No payments recorded yet.";
 
                         row.appendChild(cell);
@@ -216,7 +253,13 @@
                         return;
                     }
 
-                    payments.forEach(function (payment) {
+                    // Oldest payment first, newest payment last.
+                    const sortedPayments = [...payments].sort(function (a, b) {
+                        return parsePaymentDate(a.date) -
+                               parsePaymentDate(b.date);
+                    });
+
+                    sortedPayments.forEach(function (payment) {
                         const row = document.createElement("tr");
 
                         addCell(row, payment.date);
@@ -224,6 +267,7 @@
                         addCell(row, "₹" + formatAmount(payment.amount));
                         addCell(row, payment.method);
                         addCell(row, payment.reference);
+                        addCell(row, payment.status);
 
                         historyBody.appendChild(row);
                     });
@@ -247,7 +291,7 @@
 
                         if (!data.has_fee_record) {
                             updateMessage.textContent =
-                                "Fee details have not been assigned.";
+                                "Fee details have not been assigned yet.";
                             return;
                         }
 
@@ -257,16 +301,16 @@
 
                         if (maximumPayable) {
                             maximumPayable.textContent =
-                                formatAmount(data.pending_amount);
+                                formatAmount(data.payable_pending);
                         }
 
                         const amountInput = document.getElementById("amount");
 
                         if (amountInput) {
-                            amountInput.max = data.pending_amount;
+                            amountInput.max = data.payable_pending;
                         }
 
-                        if (Number(data.pending_amount) <= 0) {
+                        if (Number(data.payable_pending) <= 0) {
                             paymentSection.innerHTML =
                                 "<p><strong>Your assigned fees are fully paid.</strong></p>";
                         }
@@ -294,7 +338,10 @@
 
     <hr>
 
-    <p><strong>Cash payments:</strong> Pay the management directly. The administrator will record and confirm the payment in your fee account.</p>
+    <p>
+        <strong>Cash payments:</strong>
+        Pay the management directly. The administrator will record and confirm the payment in your fee account.
+    </p>
 
     <a href="{% url 'dashboard' %}">Back to Dashboard</a>
 </div>

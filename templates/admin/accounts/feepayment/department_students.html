@@ -1,0 +1,477 @@
+
+{% extends "admin/base_site.html" %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+#content {
+    width: 100%;
+    max-width: 1500px;
+    box-sizing: border-box;
+}
+#content-main {
+    width: 100%;
+}
+.page-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+.page-heading h1 {
+    margin: 0;
+    font-size: 20px;
+}
+.page-subtitle {
+    color: var(--body-quiet-color);
+    margin-top: 4px;
+    font-size: 12px;
+}
+.top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.back-button,
+.search-button,
+.action-button {
+    display: inline-block;
+    padding: 8px 13px;
+    border-radius: 5px;
+    background: var(--button-bg);
+    color: var(--button-fg) !important;
+    text-decoration: none !important;
+    border: 0;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 12px;
+}
+.back-button:hover,
+.search-button:hover,
+.action-button:hover {
+    opacity: 0.85;
+}
+.search-area {
+    display: flex;
+    gap: 8px;
+    margin: 15px 0;
+    max-width: 600px;
+}
+.search-area input {
+    flex: 1;
+    min-width: 0;
+    padding: 9px 11px;
+    border: 1px solid var(--border-color);
+    border-radius: 5px;
+    background: var(--body-bg);
+    color: var(--body-fg);
+    font-size: 12px;
+}
+.student-count {
+    color: var(--body-quiet-color);
+    margin: 12px 0;
+    font-size: 12px;
+}
+.student-card {
+    width: 100%;
+    box-sizing: border-box;
+    background: var(--body-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    margin: 15px 0;
+    overflow: hidden;
+}
+.student-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 13px 17px;
+    background: var(--darkened-bg);
+    border-bottom: 1px solid var(--border-color);
+}
+.student-card-header h2 {
+    margin: 0;
+    font-size: 16px;
+}
+.student-id {
+    color: var(--body-quiet-color);
+    font-size: 11px;
+    margin-top: 4px;
+}
+.student-body {
+    padding: 17px;
+}
+.section-title {
+    font-size: 13px;
+    font-weight: 700;
+    margin: 0 0 12px;
+}
+.details-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px 18px;
+}
+.detail-item {
+    min-width: 0;
+}
+.detail-label {
+    display: block;
+    color: var(--body-quiet-color);
+    font-size: 11px;
+    margin-bottom: 4px;
+}
+.detail-value {
+    display: block;
+    font-weight: 600;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+.fee-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin: 15px 0;
+}
+.fee-box {
+    border: 1px solid var(--border-color);
+    border-radius: 7px;
+    padding: 13px;
+    background: var(--body-bg);
+}
+.fee-box .label {
+    display: block;
+    color: var(--body-quiet-color);
+    font-size: 11px;
+    margin-bottom: 6px;
+}
+.fee-box .amount {
+    font-size: 17px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+.fee-box.paid .amount {
+    color: #16803c;
+}
+.fee-box.pending .amount {
+    color: #ba2121;
+}
+.fee-status {
+    display: inline-block;
+    padding: 4px 9px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    background: var(--darkened-bg);
+}
+.fee-status.cleared {
+    color: #16803c;
+}
+.fee-status.partial {
+    color: #b7791f;
+}
+.fee-status.pending {
+    color: #ba2121;
+}
+.year-section {
+    margin-top: 21px;
+}
+.year-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+.year-card {
+    border: 1px solid var(--border-color);
+    border-radius: 7px;
+    padding: 14px;
+    min-width: 0;
+    background: var(--body-bg);
+}
+.year-card h3 {
+    margin: 0 0 10px;
+    font-size: 13px;
+}
+.year-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--hairline-color);
+    font-size: 12px;
+}
+.year-row:last-of-type {
+    border-bottom: 0;
+}
+.year-row strong {
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+.year-action {
+    margin-top: 12px;
+}
+.no-records {
+    padding: 14px;
+    border: 1px dashed var(--border-color);
+    border-radius: 7px;
+    color: var(--body-quiet-color);
+    font-size: 12px;
+}
+.no-students {
+    padding: 25px;
+    text-align: center;
+    border: 1px solid var(--border-color);
+    border-radius: 7px;
+    color: var(--body-quiet-color);
+    font-size: 13px;
+}
+@media (min-width: 1400px) {
+    .details-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+@media (max-width: 1000px) {
+    .details-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@media (max-width: 650px) {
+    .fee-summary,
+    .year-grid {
+        grid-template-columns: 1fr;
+    }
+    .search-area {
+        flex-direction: column;
+    }
+    .details-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+    .student-body {
+        padding: 13px;
+    }
+    .student-card-header {
+        padding: 12px;
+    }
+    .fee-box {
+        padding: 12px;
+    }
+    .fee-box .amount {
+        font-size: 16px;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div id="content-main">
+
+    <div class="page-heading">
+        <div>
+            <h1>{{ department_name }} Students</h1>
+            <div class="page-subtitle">
+                Student information and fee management
+            </div>
+        </div>
+
+        <div class="top-actions">
+            <a href="{{ back_url }}" class="back-button">
+                ← Back to Departments
+            </a>
+        </div>
+    </div>
+
+    <form method="get" class="search-area">
+        <input
+            type="text"
+            name="q"
+            value="{{ search }}"
+            placeholder="Search student ID, name, email or phone..."
+        >
+
+        <button type="submit" class="search-button">
+            Search
+        </button>
+
+        {% if search %}
+        <a href="?" class="back-button">Clear</a>
+        {% endif %}
+    </form>
+
+    <p class="student-count">
+        Showing <strong>{{ count }}</strong> students
+    </p>
+
+    {% for row in students %}
+    <div class="student-card">
+
+        <div class="student-card-header">
+            <div>
+                <h2>{{ row.name }}</h2>
+                <div class="student-id">
+                    Student ID: {{ row.student_id }}
+                </div>
+            </div>
+
+            <span class="fee-status
+                {% if row.fee_status == 'Fee Cleared' %}
+                    cleared
+                {% elif row.fee_status == 'Partially Paid' %}
+                    partial
+                {% else %}
+                    pending
+                {% endif %}">
+                {{ row.fee_status }}
+            </span>
+        </div>
+
+        <div class="student-body">
+
+            <h3 class="section-title">Student Information</h3>
+
+            <div class="details-grid">
+                <div class="detail-item">
+                    <span class="detail-label">Full Name</span>
+                    <span class="detail-value">{{ row.name }}</span>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Username</span>
+                    <span class="detail-value">{{ row.username }}</span>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Email</span>
+                    <span class="detail-value">{{ row.email|default:"-" }}</span>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Student ID</span>
+                    <span class="detail-value">{{ row.student_id }}</span>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Department</span>
+                    <span class="detail-value">{{ row.department_name }}</span>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Phone</span>
+                    <span class="detail-value">{{ row.phone|default:"-" }}</span>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Admission Year</span>
+                    <span class="detail-value">{{ row.admission_year|default:"-" }}</span>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Current Year</span>
+                    <span class="detail-value">{{ row.current_year_name|default:"-" }}</span>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Current Semester</span>
+                    <span class="detail-value">{{ row.current_semester|default:"-" }}</span>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Graduated</span>
+                    <span class="detail-value">
+                        {% if row.graduated %}Yes{% else %}No{% endif %}
+                    </span>
+                </div>
+            </div>
+
+            <div class="year-section">
+                <h3 class="section-title">Overall Fee Summary</h3>
+
+                <div class="fee-summary">
+                    <div class="fee-box">
+                        <span class="label">Total Fee</span>
+                        <span class="amount">
+                            ₹{{ row.total_fee|floatformat:2 }}
+                        </span>
+                    </div>
+
+                    <div class="fee-box paid">
+                        <span class="label">Paid Fee</span>
+                        <span class="amount">
+                            ₹{{ row.paid_fee|floatformat:2 }}
+                        </span>
+                    </div>
+
+                    <div class="fee-box pending">
+                        <span class="label">Pending Fee</span>
+                        <span class="amount">
+                            ₹{{ row.pending_fee|floatformat:2 }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="year-section">
+                <h3 class="section-title">Year-wise Fee Details</h3>
+
+                <div class="year-grid">
+                    {% for fee in row.fee_details %}
+                    <div class="year-card">
+                        <h3>{{ fee.year_name }} Fee</h3>
+
+                        <div class="year-row">
+                            <span>Total Fee</span>
+                            <strong>₹{{ fee.total_fee|floatformat:2 }}</strong>
+                        </div>
+
+                        <div class="year-row">
+                            <span>Paid Fee</span>
+                            <strong>₹{{ fee.paid_fee|floatformat:2 }}</strong>
+                        </div>
+
+                        <div class="year-row">
+                            <span>Pending Fee</span>
+                            <strong>₹{{ fee.pending_fee|floatformat:2 }}</strong>
+                        </div>
+
+                        <div class="year-row">
+                            <span>Status</span>
+                            <strong>{{ fee.status }}</strong>
+                        </div>
+
+                        <div class="year-action">
+                            {% if fee.pending_fee > 0 %}
+                            <a
+                                href="{{ fee.add_payment_url }}"
+                                class="action-button"
+                            >
+                                + Add Payment
+                            </a>
+                            {% else %}
+                            <span class="fee-status cleared">
+                                Fee Cleared
+                            </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="no-records">
+                        No fee records assigned to this student yet.
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+        </div>
+    </div>
+    {% empty %}
+    <div class="no-students">
+        No students found in this department.
+    </div>
+    {% endfor %}
+
+</div>
+{% endblock %}

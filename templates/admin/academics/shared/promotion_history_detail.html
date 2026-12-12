@@ -1,0 +1,35 @@
+
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+<h1>Student Promotion History</h1>
+
+<p><a href="{{ back_url }}">← Back to Students</a></p>
+
+<h2>{{ student.user.get_full_name|default:student.user.username }}</h2>
+<p>Student ID: {{ student.student_id }}</p>
+<p>Department: {{ student.get_department_display }}</p>
+
+<table style="width:100%;border-collapse:collapse;margin-top:20px;">
+    <thead>
+        <tr>
+            <th style="text-align:left;padding:12px;">Previous Semester</th>
+            <th style="text-align:left;padding:12px;">New Semester</th>
+            <th style="text-align:left;padding:12px;">Promotion Date</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in history %}
+        <tr>
+            <td style="padding:12px;">Semester {{ item.from_semester }}</td>
+            <td style="padding:12px;">Semester {{ item.to_semester }}</td>
+            <td style="padding:12px;">{{ item.promoted_on }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="3" style="padding:12px;">No promotion history found.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,51 @@
+
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+<p>
+    <a href="{% url 'admin:academics_subject_department_list' department %}">
+        ← Back to Semesters
+    </a>
+</p>
+
+<h1>{{ department }} - Semester {{ semester }} Subjects</h1>
+
+{% if has_add_permission %}
+<p>
+    <a href="{{ add_url }}" class="button">Add Subject</a>
+</p>
+{% endif %}
+
+<table style="width:100%;border-collapse:collapse;">
+    <thead>
+        <tr>
+            <th style="padding:12px;text-align:left;">Subject Code</th>
+            <th style="padding:12px;text-align:left;">Subject Name</th>
+            <th style="padding:12px;text-align:left;">Regulation</th>
+            <th style="padding:12px;text-align:left;">Credits</th>
+            <th style="padding:12px;text-align:left;">Type</th>
+            <th style="padding:12px;text-align:left;">Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for subject in subjects %}
+        <tr>
+            <td style="padding:12px;">{{ subject.subject_code }}</td>
+            <td style="padding:12px;">{{ subject.subject_name }}</td>
+            <td style="padding:12px;">{{ subject.regulation }}</td>
+            <td style="padding:12px;">{{ subject.credits }}</td>
+            <td style="padding:12px;">{{ subject.get_subject_type_display }}</td>
+            <td style="padding:12px;">
+                <a href="{% url 'admin:academics_subject_change' subject.pk %}">Edit</a>
+                |
+                <a href="{% url 'admin:academics_subject_delete' subject.pk %}">Delete</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="6" style="padding:15px;">No subjects added for this semester.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

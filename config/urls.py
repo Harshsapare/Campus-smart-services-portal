@@ -39,6 +39,7 @@ urlpatterns = [
     path("hostel/", include("hostel.urls")),
     path("notices/", include("notices.urls")),
     path("hotel-manager/", include("food.manager_urls")),
+    path("academics/", include("academics.urls")),
 ]
 
 if settings.DEBUG:

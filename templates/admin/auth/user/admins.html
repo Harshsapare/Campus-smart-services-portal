@@ -1,0 +1,42 @@
+
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+<h1>Administrators</h1>
+<p>Total administrators: <strong>{{ count }}</strong></p>
+
+<div style="overflow-x:auto;">
+<table style="width:100%;border-collapse:collapse;">
+    <thead>
+        <tr>
+            <th style="padding:10px;text-align:left;">Username</th>
+            <th style="padding:10px;text-align:left;">Name</th>
+            <th style="padding:10px;text-align:left;">Email</th>
+            <th style="padding:10px;text-align:left;">Superuser</th>
+            <th style="padding:10px;text-align:left;">Active</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for admin_user in admins %}
+        <tr>
+            <td style="padding:10px;">{{ admin_user.username }}</td>
+            <td style="padding:10px;">
+                {{ admin_user.get_full_name|default:admin_user.username }}
+            </td>
+            <td style="padding:10px;">{{ admin_user.email }}</td>
+            <td style="padding:10px;">{{ admin_user.is_superuser|yesno:"Yes,No" }}</td>
+            <td style="padding:10px;">{{ admin_user.is_active|yesno:"Yes,No" }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="5" style="padding:15px;">No administrators found.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+
+<p style="margin-top:20px;">
+    <a href="{% url 'admin:auth_user_dashboard' %}" class="button">Back to Dashboard</a>
+</p>
+{% endblock %}
