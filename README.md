@@ -1,15 +1,27 @@
 # Campus Smart Services Portal
 
-A Django-based campus management web application that brings essential student services, campus administration and hotel food management together in one platform.
+A full-stack campus management platform built with Django and an Android application. It brings student services, campus administration, and hotel food management together in one platform.
 
 **Live Demo:** https://campus-smart-services-portal.onrender.com
+
+## Android Application
+
+Download and install the Campus Smart Services Portal Android app.
+
+< **[Download Android App (APK) – v1.0.0](https://github.com/Harshsapare/Campus-smart-services-portal/releases/download/v1.0.0/app-debug.apk)**
+
+- **Version:** 1.0.0
+- **Platform:** Android
+- **Release:** Initial Release
+
+**GitHub Repository:** https://github.com/Harshsapare/Campus-smart-services-portal
 
 ## Features
 
 ### Student Services
 - Student registration and login
 - Student dashboard and profile management
-- Profile image upload
+- Student profile image upload
 - Campus complaint submission and status tracking
 - Food menu browsing and multi-item food ordering
 - Food order tracking and cancellation
@@ -18,6 +30,7 @@ A Django-based campus management web application that brings essential student s
 - Hostel service requests and status tracking
 - Campus notices and announcements
 - Password reset with OTP verification
+- Fee details access
 
 ### Administration
 - Django Admin panel
@@ -29,21 +42,41 @@ A Django-based campus management web application that brings essential student s
 - Separate Hotel Manager login
 - Hotel Manager dashboard
 - Food item management
-- Food order management and status updates
+- Food category management
+- Food order management
+- Order status updates
+
+### Android Application
+- Android application integrated with the live Django website
+- Student and Hotel Manager login
+- Native Android bottom navigation
+- Student navigation: Dashboard, Fee Details, More and Profile
+- Hotel Manager navigation: Dashboard, Orders and More
+- Access to existing campus services through WebView
+- Image and file upload support
+- Login session and cookie management
+- Android back-button navigation support
 
 ## Technologies Used
 
+### Web Application
 - Python 3.13
 - Django
 - HTML5
 - CSS3
 - SQLite (local development)
-- PostgreSQL (production database)
-- Neon PostgreSQL
+- Neon PostgreSQL (production database)
 - Pillow
 - Gunicorn
 - WhiteNoise
 - dj-database-url
+
+### Android Application
+- Kotlin
+- Android Studio
+- Jetpack Compose
+- Material 3
+- Android WebView
 
 ## Project Modules
 
@@ -54,7 +87,7 @@ Handles student registration, authentication, profiles and password management.
 Allows students to submit complaints and track their status.
 
 ### Food Services
-Supports food menu management, multi-item ordering, order history and order status tracking.
+Supports food menu management, food categories, multi-item ordering, order history and order status tracking.
 
 ### Events
 Allows students to view events, register and check available seats.
@@ -69,7 +102,10 @@ Displays important campus announcements.
 Provides Django Admin and Campus Admin interfaces for managing campus services.
 
 ### Hotel Manager
-Provides a separate management portal for food items and food orders.
+Provides a separate management portal for food items, categories and food orders.
+
+### Android Application
+Provides mobile access to the campus portal through an Android application with native navigation and WebView integration.
 
 ## Project Structure
 
@@ -89,6 +125,8 @@ Campus-smart-services-portal/
 ├── requirements.txt
 └── README.md
 ```
+
+The Android application is maintained separately in its Android Studio project.
 
 ## Installation and Setup
 
@@ -143,9 +181,25 @@ Open: http://127.0.0.1:8000/
 |---|---|
 | Main Website | https://campus-smart-services-portal.onrender.com/ |
 | Student Dashboard | /dashboard/ |
+| Student Profile | /profile/ |
+| Student Fee Details | /my-fees/ |
 | Django Admin | /admin/ |
 | Campus Admin | /campus-admin/ |
 | Hotel Manager | /hotel-manager/ |
+
+## Android Application
+
+The Android application provides mobile access to the existing campus management website.
+
+**Main capabilities:**
+- Student and Hotel Manager portal access
+- Role-based bottom navigation
+- WebView-based website integration
+- Image and file upload support
+- Session cookie handling
+- Native Android navigation controls
+
+The Android application is developed separately using Android Studio and Kotlin.
 
 ## Database
 
@@ -155,7 +209,7 @@ Django migrations manage the database schema. The deployed website uses the Neon
 
 ## Deployment
 
-The application is deployed using Render and connected to the GitHub repository.
+The web application is deployed using Render and connected to the GitHub repository.
 
 - **Source Code:** GitHub
 - **Hosting:** Render
@@ -173,12 +227,12 @@ The application is deployed using Render and connected to the GitHub repository.
 
 ## Future Improvements
 
-- Android application using WebView
 - Email notifications
 - Online payment integration
 - Advanced administrator reports
 - Search and filtering
 - Student feedback and ratings
+- Further Android application enhancements
 
 ## Author
 
