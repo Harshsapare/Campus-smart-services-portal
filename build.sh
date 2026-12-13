@@ -4,10 +4,19 @@ set -o errexit
 
 pip install -r requirements.txt
 
+# Collect static files
 python manage.py collectstatic --no-input
 
-python manage.py migrate
+# Apply database migrations
+python manage.py migrate --noinput
 
+# Generate missing timetables
+python manage.py generate_timetables
+
+# Generate missing previous-semester marks
+python manage.py generate_previous_marks
+
+# Create admin account if it does not exist
 python manage.py shell -c "
 import os
 from django.contrib.auth import get_user_model

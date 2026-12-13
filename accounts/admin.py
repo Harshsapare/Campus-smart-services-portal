@@ -965,6 +965,7 @@ class HotelManagerProfileAdmin(admin.ModelAdmin):
 # HIDE SEPARATE STAFF PROFILE ADMIN PAGE
 # =========================================================
 
+
 @admin.register(StaffProfile)
 class StaffProfileAdmin(admin.ModelAdmin):
 
@@ -982,6 +983,47 @@ class StaffProfileAdmin(admin.ModelAdmin):
 
     def has_delete_permission(self, request, obj=None):
         return is_master_admin(request.user)
+
+    def delete_model(self, request, obj):
+        if not is_master_admin(request.user):
+            raise PermissionDenied(
+                "Only the master admin can delete staff."
+            )
+
+        with transaction.atomic():
+            linked_user = User.objects.get(pk=obj.user_id)
+
+            if linked_user.is_superuser:
+                raise PermissionDenied(
+                    "A superuser account cannot be deleted."
+                )
+
+            linked_user.delete()
+
+    def delete_queryset(self, request, queryset):
+        if not is_master_admin(request.user):
+            raise PermissionDenied(
+                "Only the master admin can delete staff."
+            )
+
+        with transaction.atomic():
+            user_ids = list(
+                queryset.values_list("user_id", flat=True)
+            )
+
+            if User.objects.filter(
+                pk__in=user_ids,
+                is_superuser=True,
+            ).exists():
+                raise PermissionDenied(
+                    "A superuser account cannot be deleted."
+                )
+
+            User.objects.filter(
+                pk__in=user_ids,
+                is_superuser=False,
+            ).delete()
+
 
 
 # =========================================================

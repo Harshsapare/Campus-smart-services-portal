@@ -5,7 +5,7 @@ import time
 from django.db.models import Prefetch
 from datetime import timedelta, date
 from decimal import Decimal, InvalidOperation
-
+from academics.services import generate_previous_semester_marks_for_student
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import (
@@ -296,6 +296,8 @@ def register_view(request):
                             student=profile,
                             current_semester=semester_mapping[selected_year],
                         )
+
+                        generate_previous_semester_marks_for_student(profile)
 
                         create_student_fee_records(
                             profile,

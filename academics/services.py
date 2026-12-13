@@ -799,17 +799,15 @@ def run_semester_promotion(
 # MANUAL: GENERATE MISSING MARKS FOR ALL CURRENT STUDENTS
 # --------------------------------------------------
 
+
 @transaction.atomic
 def generate_missing_marks_for_all_students():
     """
-    Manual helper to fill missing marks for all current students.
-
-    Generates semesters 1 through the current semester.
-    Only blank AUTO components are generated.
-    STAFF records are completely protected.
-    Does not promote students.
-
-    This function is separate from scheduled generation.
+    Generate missing AUTO marks for all existing students.
+    Only previous semesters are generated.
+    Current-semester marks are not generated.
+    STAFF records are protected.
+    Existing AUTO values are preserved.
     """
 
     records = list(
@@ -820,34 +818,42 @@ def generate_missing_marks_for_all_students():
 
     update_subject_credits()
 
-    students_by_semester = {}
+    total_generated = 0
+    total_staff_protected = 0
+    total_subjects_processed = 0
+    total_errors = []
 
     for record in records:
         student = record.student
 
-        for semester in range(1, record.current_semester + 1):
-            students_by_semester.setdefault(
-                semester,
-                []
-            ).append(student)
+        for semester in range(1, record.current_semester):
+            try:
+                result = generate_demo_marks_for_student(
+                    student,
+                    semester
+                )
 
-    total_generated = 0
-    total_staff_protected = 0
-    total_subjects_processed = 0
+                total_generated += (
+                    result["created"] + result["updated"]
+                )
+                total_staff_protected += result["skipped_staff"]
+                total_subjects_processed += result["subjects"]
 
-    for semester, semester_students in students_by_semester.items():
-        result = generate_semester_demo_marks(
-            semester_students,
-            semester
-        )
+            except Exception as error:
+                total_errors.append(
+                    f"Student {student.student_id}, "
+                    f"Semester {semester}: "
+                    f"{type(error).__name__}: {error}"
+                )
 
-        total_generated += result["generated"]
-        total_staff_protected += result["staff_protected"]
-        total_subjects_processed += result["subjects_processed"]
-
-    return (
+    message = (
         f"Completed. {len(records)} students checked. "
-        f"{total_generated} AUTO records completed or updated. "
+        f"{total_generated} AUTO records generated or updated. "
         f"{total_staff_protected} STAFF records protected. "
-        f"{total_subjects_processed} subject cohorts processed."
+        f"{total_subjects_processed} subject entries processed."
     )
+
+    if total_errors:
+        message += "\nErrors:\n" + "\n".join(total_errors)
+
+    return message

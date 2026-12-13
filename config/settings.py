@@ -56,7 +56,7 @@ INSTALLED_APPS = [
     "cloudinary",
     "cloudinary_storage",
 
-    "accounts",
+    "accounts.apps.AccountsConfig",
     "academics",
     "complaints",
     "food",
