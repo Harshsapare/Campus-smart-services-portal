@@ -67,6 +67,7 @@ def create_username(first_name, last_name):
 
 
 
+
 def create_student_fee_records(
     profile,
     registration_date=None,
@@ -76,9 +77,9 @@ def create_student_fee_records(
     Create previous, current and future fee records.
 
     Historical payments are generated only for direct-entry students.
-    Current-year due date = original registration date + 5 days.
-    Future-year due date = 6 July of that academic year.
-    Existing payment records are preserved.
+    June 25-30 registration has a June 30 due date.
+    June 30 registration gets a confirmed system-generated demo payment.
+    Existing fee and payment records are protected.
     """
 
     registration_date = (
@@ -89,7 +90,6 @@ def create_student_fee_records(
     # PREVIOUS ACADEMIC YEARS
     if direct_entry:
         for course_year in range(1, profile.year):
-
             academic_start_year = (
                 profile.admission_year + course_year - 1
             )
@@ -118,12 +118,8 @@ def create_student_fee_records(
                 reference=reference,
             ).first()
 
+            # Protect existing historical payment records.
             if existing_history:
-                if existing_history.payment_date != historical_payment_date:
-                    existing_history.payment_date = historical_payment_date
-                    existing_history.save(
-                        update_fields=["payment_date"]
-                    )
                 continue
 
             confirmed_amount = (
@@ -157,13 +153,19 @@ def create_student_fee_records(
 
     # CURRENT AND FUTURE ACADEMIC YEARS
     for course_year in range(profile.year, 5):
-
         academic_start_year = (
             profile.admission_year + course_year - 1
         )
 
         if course_year == profile.year:
-            due_date = registration_date + timedelta(days=5)
+            if registration_date.month == 6 and 25 <= registration_date.day <= 30:
+                due_date = date(
+                    registration_date.year,
+                    6,
+                    30,
+                )
+            else:
+                due_date = registration_date + timedelta(days=5)
         else:
             due_date = date(
                 academic_start_year,
@@ -171,7 +173,7 @@ def create_student_fee_records(
                 6,
             )
 
-        FeeRecord.objects.update_or_create(
+        fee_record, _ = FeeRecord.objects.get_or_create(
             student=profile,
             academic_year=course_year,
             defaults={
@@ -179,6 +181,58 @@ def create_student_fee_records(
                 "due_date": due_date,
             },
         )
+
+        # Fill a missing due date without overwriting an existing one.
+        if fee_record.due_date is None:
+            fee_record.due_date = due_date
+            fee_record.save(update_fields=["due_date"])
+
+        # June 30 registration: create a confirmed demo payment.
+        if (
+            course_year == profile.year
+            and registration_date.month == 6
+            and registration_date.day == 30
+        ):
+            june30_reference = (
+                f"SYSTEM_JUNE30_REGISTRATION_"
+                f"{profile.student_id}_YEAR_{course_year}"
+            )
+
+            existing_payment = FeePayment.objects.filter(
+                fee_record=fee_record,
+                reference=june30_reference,
+            ).exists()
+
+            if not existing_payment:
+                confirmed_amount = (
+                    FeePayment.objects.filter(
+                        fee_record=fee_record,
+                        status="CONFIRMED",
+                    ).aggregate(
+                        total=Sum("amount")
+                    )["total"]
+                    or Decimal("0.00")
+                )
+
+                remaining = max(
+                    fee_record.total_fee - confirmed_amount,
+                    Decimal("0.00"),
+                )
+
+                if remaining > 0:
+                    FeePayment.objects.create(
+                        fee_record=fee_record,
+                        amount=remaining,
+                        payment_method="ONLINE_DEMO",
+                        status="CONFIRMED",
+                        payment_date=registration_date,
+                        reference=june30_reference,
+                        notes=(
+                            "System-generated June 30 registration "
+                            "demo payment. Not an actual money collection."
+                        ),
+                    )
+
 
 
 

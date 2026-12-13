@@ -200,7 +200,7 @@ class SemesterPromotionSettings(models.Model):
         null=True,
         blank=True
     )
-    promotion_enabled = models.BooleanField(default=False)
+    promotion_enabled = models.BooleanField(default=True, editable=False)
     last_run_for = models.DateField(
         null=True,
         blank=True

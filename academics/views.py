@@ -465,7 +465,7 @@ def student_marks(request):
         return redirect("dashboard")
 
     current_semester = academic_record.current_semester
-
+    # Always show marks up to the student's current semester.
     visible_semester_limit = max(
         0,
         min(current_semester, 8)
@@ -551,6 +551,7 @@ def student_marks(request):
         "academics/student_marks.html",
         context
     )
+
 
 
 # --------------------------------------------------

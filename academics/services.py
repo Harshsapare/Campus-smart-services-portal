@@ -706,9 +706,6 @@ def run_semester_promotion(
     if not settings:
         return "Promotion settings have not been created."
 
-    if not settings.promotion_enabled and not dry_run:
-        return "Automatic semester promotion is disabled."
-
     if not dry_run and settings.last_run_for == today:
         return "Promotion has already run for this date."
 
@@ -792,6 +789,7 @@ def run_semester_promotion(
         f"Promotion completed. {promoted} students advanced "
         f"on {today}."
     )
+
 
 
 

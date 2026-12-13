@@ -541,6 +541,7 @@ class StudentAcademicRecordAdmin(admin.ModelAdmin):
             ).update(year=year)
 
 
+
 @admin.register(SemesterPromotionSettings)
 class SemesterPromotionSettingsAdmin(admin.ModelAdmin):
     list_display = (
@@ -555,6 +556,7 @@ class SemesterPromotionSettingsAdmin(admin.ModelAdmin):
         "semester_transition_schedule",
         "marks_generation_schedule",
         "next_transition_date",
+        "promotion_enabled",
         "last_run_for",
         "updated_at",
     )
@@ -595,6 +597,7 @@ class SemesterPromotionSettingsAdmin(admin.ModelAdmin):
 
     def has_delete_permission(self, request, obj=None):
         return False
+
 
 
 @admin.register(SemesterPromotionHistory)

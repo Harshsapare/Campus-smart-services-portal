@@ -5,7 +5,19 @@ on:
   schedule:
     # 12:05 AM IST = 6:35 PM UTC
     - cron: "35 18 * * *"
+
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Run safely without saving database changes"
+        required: true
+        type: boolean
+        default: true
+      run_date:
+        description: "Date to test (YYYY-MM-DD)"
+        required: true
+        type: string
+        default: "2026-12-15"
 
 permissions:
   contents: read
@@ -39,5 +51,14 @@ jobs:
           SECRET_KEY: ${{ secrets.DJANGO_SECRET_KEY }}
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           DEBUG: "False"
+          EVENT_NAME: ${{ github.event_name }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          RUN_DATE: ${{ inputs.run_date }}
         run: |
-          python manage.py run_production_automation
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ "$DRY_RUN" = "true" ]; then
+            echo "MANUAL DRY RUN"
+            python manage.py run_production_automation --dry-run --date "$RUN_DATE"
+          else
+            echo "LIVE AUTOMATION"
+            python manage.py run_production_automation
+          fi
