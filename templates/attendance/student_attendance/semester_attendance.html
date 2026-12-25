@@ -1,0 +1,277 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<style>
+    .attendance-container {
+        max-width: 1200px;
+        margin: 30px auto;
+        padding: 25px;
+    }
+
+    .attendance-header {
+        background: linear-gradient(135deg, #172554, #2563eb);
+        color: white;
+        padding: 28px;
+        border-radius: 16px;
+        margin-bottom: 25px;
+    }
+
+    .attendance-header h2 {
+        margin: 0 0 10px;
+    }
+
+    .attendance-section {
+        background: white;
+        padding: 24px;
+        border-radius: 14px;
+        margin-bottom: 22px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    }
+
+    .attendance-section h3 {
+        color: #1e3a8a;
+        margin-top: 0;
+    }
+
+    .semester-form {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: end;
+        gap: 15px;
+    }
+
+    .semester-form label {
+        display: block;
+        margin-bottom: 7px;
+        font-weight: 600;
+    }
+
+    .semester-form select {
+        min-width: 200px;
+        padding: 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+    }
+
+    .attendance-btn {
+        display: inline-block;
+        padding: 12px 20px;
+        background: #2563eb;
+        color: white;
+        border: none;
+        border-radius: 9px;
+        text-decoration: none;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .attendance-btn:hover {
+        background: #1d4ed8;
+        color: white;
+    }
+
+    .attendance-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 18px;
+        margin-bottom: 25px;
+    }
+
+    .attendance-card {
+        background: white;
+        padding: 22px;
+        border-radius: 14px;
+        border: 1px solid #e5e7eb;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    }
+
+    .attendance-card h4 {
+        color: #64748b;
+        margin: 0 0 12px;
+        font-size: 14px;
+    }
+
+    .attendance-card .number {
+        color: #1e3a8a;
+        font-size: 26px;
+        font-weight: 700;
+    }
+
+    .attendance-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .attendance-table th,
+    .attendance-table td {
+        padding: 13px;
+        text-align: left;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .attendance-table th {
+        background: #eff6ff;
+        color: #1e3a8a;
+    }
+
+    .attendance-empty {
+        text-align: center;
+        padding: 25px;
+        color: #64748b;
+    }
+
+    .back-link {
+        display: inline-block;
+        margin-top: 18px;
+        color: #2563eb;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    @media (max-width: 800px) {
+        .attendance-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (max-width: 500px) {
+        .attendance-container {
+            padding: 14px;
+        }
+
+        .attendance-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .attendance-table {
+            font-size: 13px;
+        }
+
+        .attendance-table th,
+        .attendance-table td {
+            padding: 9px;
+        }
+    }
+</style>
+
+<div class="attendance-container">
+
+    <div class="attendance-header">
+        <h2>Semester-wise Attendance</h2>
+        <p>Student: {{ student }}</p>
+        <p>Current Semester: {{ current_semester }}</p>
+    </div>
+
+    {% if attendance_available %}
+
+        <div class="attendance-section">
+            <h3>Select Semester</h3>
+
+            <form method="get" class="semester-form">
+
+                <div>
+                    <label for="semester">Choose Semester</label>
+
+                    <select name="semester" id="semester">
+                        {% for option in semester_options %}
+                            <option value="{{ option.number }}"
+                                {% if option.number == semester %}
+                                    selected
+                                {% endif %}>
+                                {{ option.label }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <button type="submit" class="attendance-btn">
+                    View Attendance
+                </button>
+
+            </form>
+        </div>
+
+        <div class="attendance-grid">
+
+            <div class="attendance-card">
+                <h4>Total Classes</h4>
+                <div class="number">{{ total_classes }}</div>
+            </div>
+
+            <div class="attendance-card">
+                <h4>Present Classes</h4>
+                <div class="number">{{ present_classes }}</div>
+            </div>
+
+            <div class="attendance-card">
+                <h4>Absent Classes</h4>
+                <div class="number">{{ absent_classes }}</div>
+            </div>
+
+            <div class="attendance-card">
+                <h4>Attendance Percentage</h4>
+                <div class="number">{{ percentage|floatformat:2 }}%</div>
+            </div>
+
+        </div>
+
+        <div class="attendance-section">
+            <h3>Subject-wise Attendance</h3>
+
+            {% if subject_summary %}
+                <div style="overflow-x: auto;">
+                    <table class="attendance-table">
+                        <thead>
+                            <tr>
+                                <th>Subject / Activity</th>
+                                <th>Total Classes</th>
+                                <th>Present</th>
+                                <th>Absent</th>
+                                <th>Percentage</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for item in subject_summary %}
+                                <tr>
+                                    <td>{{ item.subject }}</td>
+                                    <td>{{ item.total_classes }}</td>
+                                    <td>{{ item.present_classes }}</td>
+                                    <td>{{ item.absent_classes }}</td>
+                                    <td>{{ item.percentage|floatformat:2 }}%</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="attendance-empty">
+                    No attendance records are available for this semester.
+                </div>
+            {% endif %}
+        </div>
+
+        <a href="{% url 'attendance:attendance_history' %}?semester={{ semester }}"
+           class="attendance-btn">
+            View This Semester's History
+        </a>
+
+    {% else %}
+
+        <div class="attendance-section">
+            <div class="attendance-empty">
+                Semester attendance is not available yet.
+            </div>
+        </div>
+
+    {% endif %}
+
+    <a href="{% url 'attendance:my_attendance' %}"
+       class="back-link">
+        ← Back to My Attendance
+    </a>
+
+</div>
+{% endblock %}

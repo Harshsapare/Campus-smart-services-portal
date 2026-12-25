@@ -1,0 +1,17 @@
+
+{% extends "admin/change_form.html" %}
+
+{% block content %}
+<div style="
+    background: var(--body-bg, #fff);
+    border: 1px solid var(--border-color, #ddd);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+">
+    <h2 style="margin-top: 0;">Hostel Request Information</h2>
+    <p>Enter the hostel request details below and save the form.</p>
+</div>
+
+{{ block.super }}
+{% endblock %}

@@ -1,0 +1,306 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+.registered-students-page {
+    background: #f3f8f5;
+    min-height: 80vh;
+    padding: 28px;
+    color: #293b32;
+}
+
+.students-back-button {
+    display: inline-block;
+    margin-bottom: 20px;
+    padding: 10px 18px;
+    background: #e0f3e8;
+    color: #24734a;
+    text-decoration: none;
+    border-radius: 10px;
+    font-weight: 600;
+    transition: 0.2s ease;
+}
+
+.students-back-button:hover {
+    background: #ccebd9;
+    color: #185b38;
+}
+
+.students-header {
+    background: linear-gradient(120deg, #e5f7ec, #d3efdf);
+    border: 1px solid #c9e8d5;
+    border-radius: 20px;
+    padding: 27px;
+    margin-bottom: 24px;
+}
+
+.students-header h1 {
+    margin: 0 0 8px;
+    color: #245b3d;
+    font-size: 27px;
+}
+
+.students-header p {
+    margin: 0;
+    color: #648471;
+    font-size: 14px;
+}
+
+.event-details-card {
+    background: white;
+    border: 1px solid #dceee2;
+    border-radius: 16px;
+    padding: 21px;
+    margin-bottom: 24px;
+    box-shadow: 0 3px 12px rgba(45, 100, 65, 0.05);
+}
+
+.event-details-card h2 {
+    color: #285e40;
+    margin: 0 0 17px;
+    font-size: 20px;
+}
+
+.event-details-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 15px;
+}
+
+.event-detail-item {
+    background: #f3faf5;
+    border-radius: 10px;
+    padding: 13px;
+}
+
+.event-detail-item span {
+    display: block;
+    color: #829187;
+    font-size: 13px;
+    margin-bottom: 6px;
+}
+
+.event-detail-item strong {
+    color: #356449;
+    font-size: 15px;
+}
+
+.students-summary {
+    background: #eaf7ee;
+    border: 1px solid #d5ecdd;
+    border-radius: 14px;
+    padding: 17px 21px;
+    margin-bottom: 22px;
+}
+
+.students-summary span {
+    display: block;
+    color: #648471;
+    font-size: 13px;
+    margin-bottom: 5px;
+}
+
+.students-summary strong {
+    color: #267348;
+    font-size: 25px;
+}
+
+.students-table-card {
+    background: white;
+    border: 1px solid #dceee2;
+    border-radius: 17px;
+    padding: 22px;
+    box-shadow: 0 4px 14px rgba(45, 100, 65, 0.06);
+    overflow-x: auto;
+}
+
+.students-table-card h2 {
+    color: #285e40;
+    margin: 0 0 18px;
+    font-size: 20px;
+}
+
+.students-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 600px;
+}
+
+.students-table th {
+    background: #e5f5eb;
+    color: #286747;
+    padding: 14px 13px;
+    text-align: left;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.students-table td {
+    padding: 14px 13px;
+    border-bottom: 1px solid #edf4ef;
+    color: #52665a;
+    font-size: 14px;
+}
+
+.students-table tbody tr:hover {
+    background: #f6fbf7;
+}
+
+.student-name {
+    color: #285e40;
+    font-weight: 600;
+}
+
+.no-students {
+    background: white;
+    border: 1px dashed #b9dbc5;
+    border-radius: 17px;
+    padding: 40px 20px;
+    text-align: center;
+}
+
+.no-students h2 {
+    color: #285e40;
+    margin-bottom: 8px;
+}
+
+.no-students p {
+    color: #829187;
+    margin: 0;
+}
+
+@media (max-width: 600px) {
+    .registered-students-page {
+        padding: 14px;
+    }
+
+    .students-header {
+        padding: 21px;
+    }
+
+    .students-header h1 {
+        font-size: 23px;
+    }
+
+    .students-table-card {
+        padding: 15px;
+    }
+}
+</style>
+
+<div class="registered-students-page">
+
+    <!-- Back to Event Selection -->
+    <a href="{% url 'staff_event_registrations' %}"
+       class="students-back-button">
+        ← Back to Events
+    </a>
+
+    <!-- Page Header -->
+    <div class="students-header">
+        <h1>Registered Students</h1>
+        <p>View the students who registered for this campus event.</p>
+    </div>
+
+    <!-- Selected Event Details -->
+    <div class="event-details-card">
+
+        <h2>{{ event.title }}</h2>
+
+        <div class="event-details-grid">
+
+            <div class="event-detail-item">
+                <span>Event Date</span>
+                <strong>{{ event.event_date|date:"d M Y, h:i A" }}</strong>
+            </div>
+
+            <div class="event-detail-item">
+                <span>Location</span>
+                <strong>{{ event.get_location_display }}</strong>
+            </div>
+
+            <div class="event-detail-item">
+                <span>Audience</span>
+                <strong>{{ event.get_audience_display }}</strong>
+            </div>
+
+            <div class="event-detail-item">
+                <span>Maximum Capacity</span>
+                <strong>{{ event.capacity }}</strong>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Registration Count -->
+    <div class="students-summary">
+        <span>Total Registered Students</span>
+        <strong>{{ registrations|length }}</strong>
+    </div>
+
+    <!-- Registered Students Table -->
+    {% if registrations %}
+
+        <div class="students-table-card">
+
+            <h2>Student Registration List</h2>
+
+            <table class="students-table">
+
+                <thead>
+                    <tr>
+                        <th>S.No.</th>
+                        <th>Student Name</th>
+                        <th>Username</th>
+                        <th>Email</th>
+                        <th>Registration Date</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for registration in registrations %}
+
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+
+                            <td class="student-name">
+                                {{ registration.student.get_full_name|default:registration.student.username }}
+                            </td>
+
+                            <td>
+                                {{ registration.student.username }}
+                            </td>
+
+                            <td>
+                                {{ registration.student.email|default:"Not provided" }}
+                            </td>
+
+                            <td>
+                                {{ registration.registered_at|date:"d M Y, h:i A" }}
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    {% else %}
+
+        <div class="no-students">
+            <h2>No Registrations Yet</h2>
+            <p>No students have registered for this event yet.</p>
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

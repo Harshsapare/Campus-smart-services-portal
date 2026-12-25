@@ -5,12 +5,37 @@
 
 {% block content %}
 <style>
+    #content-main {
+        width: 100%;
+    }
+
+    .marks-back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin: 5px 0 22px;
+        padding: 10px 17px;
+        color: var(--body-fg) !important;
+        background: var(--darkened-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        text-decoration: none !important;
+        font-size: 14px;
+        font-weight: 600;
+        transition: background 0.2s, transform 0.2s;
+    }
+
+    .marks-back-link:hover {
+        background: var(--selected-bg);
+        transform: translateX(-3px);
+    }
+
     .student-page-info {
         margin: 15px 0 20px;
         padding: 15px 18px;
         background: var(--darkened-bg);
         border: 1px solid var(--border-color);
-        border-radius: 8px;
+        border-radius: 10px;
     }
 
     .student-search {
@@ -18,22 +43,23 @@
         align-items: center;
         gap: 10px;
         margin: 20px 0;
-        max-width: 600px;
+        max-width: 650px;
+        flex-wrap: wrap;
     }
 
     .student-search input {
         flex: 1;
-        min-width: 0;
+        min-width: 180px;
         padding: 10px 12px;
         border: 1px solid var(--border-color);
-        border-radius: 6px;
+        border-radius: 7px;
         font-size: 14px;
     }
 
     .student-search button {
         padding: 10px 20px;
         border: 0;
-        border-radius: 6px;
+        border-radius: 7px;
         cursor: pointer;
         font-weight: 600;
     }
@@ -41,6 +67,8 @@
     .student-table-wrapper {
         overflow-x: auto;
         margin-top: 15px;
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
     }
 
     .student-table {
@@ -60,6 +88,11 @@
     .student-table th {
         white-space: nowrap;
         font-weight: 700;
+        background: var(--darkened-bg);
+    }
+
+    .student-table tbody tr:hover {
+        background: var(--darkened-bg);
     }
 
     .student-table td:last-child,
@@ -80,10 +113,19 @@
         .student-search {
             max-width: 100%;
         }
+
+        .student-search button {
+            flex: 1;
+        }
     }
 </style>
 
 <div id="content-main">
+
+    <a class="marks-back-link"
+       href="{% url 'admin:academics_studentmark_years' department %}">
+        &#8592; Back to Years
+    </a>
 
     <h1>Student Marks</h1>
 
@@ -102,9 +144,11 @@
             placeholder="Search Student ID, Name or Username..."
             aria-label="Search students"
         >
+
         <button type="button" class="button" id="searchButton">
             Search
         </button>
+
         <button type="button" id="clearSearch">
             Clear
         </button>

@@ -1,0 +1,261 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<style>
+    .attendance-container {
+        max-width: 1200px;
+        margin: 30px auto;
+        padding: 25px;
+    }
+
+    .attendance-header {
+        background: linear-gradient(135deg, #172554, #2563eb);
+        color: white;
+        padding: 28px;
+        border-radius: 16px;
+        margin-bottom: 25px;
+    }
+
+    .attendance-header h2 {
+        margin: 0 0 10px;
+        font-size: 26px;
+    }
+
+    .attendance-header p {
+        margin: 5px 0;
+        opacity: 0.9;
+    }
+
+    .attendance-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 18px;
+        margin-bottom: 25px;
+    }
+
+    .attendance-card {
+        background: white;
+        padding: 22px;
+        border-radius: 14px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+        border: 1px solid #e5e7eb;
+    }
+
+    .attendance-card h3 {
+        color: #64748b;
+        font-size: 14px;
+        margin: 0 0 12px;
+    }
+
+    .attendance-card .number {
+        color: #1e3a8a;
+        font-size: 27px;
+        font-weight: 700;
+    }
+
+    .attendance-section {
+        background: white;
+        padding: 24px;
+        border-radius: 14px;
+        margin-bottom: 22px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    }
+
+    .attendance-section h3 {
+        color: #1e3a8a;
+        margin-top: 0;
+        margin-bottom: 18px;
+    }
+
+    .attendance-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .attendance-table th,
+    .attendance-table td {
+        padding: 13px;
+        text-align: left;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .attendance-table th {
+        background: #eff6ff;
+        color: #1e3a8a;
+    }
+
+    .attendance-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 20px;
+    }
+
+    .attendance-btn {
+        display: inline-block;
+        padding: 12px 20px;
+        background: #2563eb;
+        color: white;
+        text-decoration: none;
+        border-radius: 9px;
+        font-weight: 600;
+    }
+
+    .attendance-btn:hover {
+        background: #1d4ed8;
+        color: white;
+    }
+
+    .attendance-message {
+        padding: 16px;
+        border-radius: 10px;
+        background: #eff6ff;
+        color: #1e40af;
+        margin-bottom: 20px;
+    }
+
+    .attendance-empty {
+        text-align: center;
+        padding: 25px;
+        color: #64748b;
+    }
+
+    @media (max-width: 800px) {
+        .attendance-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (max-width: 500px) {
+        .attendance-container {
+            padding: 14px;
+        }
+
+        .attendance-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .attendance-table {
+            font-size: 13px;
+        }
+
+        .attendance-table th,
+        .attendance-table td {
+            padding: 9px;
+        }
+    }
+</style>
+
+<div class="attendance-container">
+
+    <div class="attendance-header">
+        <h2>My Attendance</h2>
+        <p>Student: {{ student }}</p>
+        <p>Current Semester: {{ current_semester }}</p>
+    </div>
+
+    {% if attendance_available %}
+
+        <div class="attendance-grid">
+
+            <div class="attendance-card">
+                <h3>Total Classes</h3>
+                <div class="number">{{ total_classes }}</div>
+            </div>
+
+            <div class="attendance-card">
+                <h3>Present Classes</h3>
+                <div class="number">{{ present_classes }}</div>
+            </div>
+
+            <div class="attendance-card">
+                <h3>Absent Classes</h3>
+                <div class="number">{{ absent_classes }}</div>
+            </div>
+
+            <div class="attendance-card">
+                <h3>Attendance Percentage</h3>
+                <div class="number">{{ percentage|floatformat:2 }}%</div>
+            </div>
+
+        </div>
+
+        <div class="attendance-section">
+            <h3>Attendance Requirement</h3>
+
+            {% if percentage >= 75 %}
+                <div class="attendance-message">
+                    Your attendance is currently meeting the 75% requirement.
+                </div>
+            {% else %}
+                <div class="attendance-message">
+                    Your attendance is below 75%.
+                    You need {{ required_classes }} consecutive present
+                    classes to reach 75%, assuming no further absences.
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="attendance-section">
+            <h3>Subject-wise Attendance</h3>
+
+            {% if subject_summary %}
+                <div style="overflow-x: auto;">
+                    <table class="attendance-table">
+                        <thead>
+                            <tr>
+                                <th>Subject</th>
+                                <th>Total</th>
+                                <th>Present</th>
+                                <th>Absent</th>
+                                <th>Percentage</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for item in subject_summary %}
+                                <tr>
+                                    <td>{{ item.subject }}</td>
+                                    <td>{{ item.total_classes }}</td>
+                                    <td>{{ item.present_classes }}</td>
+                                    <td>{{ item.absent_classes }}</td>
+                                    <td>{{ item.percentage|floatformat:2 }}%</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="attendance-empty">
+                    No subject attendance records are available yet.
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="attendance-actions">
+            <a href="{% url 'attendance:attendance_history' %}"
+               class="attendance-btn">
+                View Attendance History
+            </a>
+
+            <a href="{% url 'attendance:semester_attendance' %}"
+               class="attendance-btn">
+                View Previous Semesters
+            </a>
+        </div>
+
+    {% else %}
+
+        <div class="attendance-section">
+            <div class="attendance-empty">
+                Attendance is not available yet.
+                Please check again later.
+            </div>
+        </div>
+
+    {% endif %}
+
+</div>
+{% endblock %}

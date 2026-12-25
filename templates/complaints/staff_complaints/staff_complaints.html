@@ -1,0 +1,538 @@
+
+{% extends "base.html" %}
+
+{% block title %}Department Complaints | Campus Smart Services Portal{% endblock %}
+
+{% block content %}
+
+<style>
+    .complaints-dashboard {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 20px;
+        background: #f5f7fc;
+    }
+
+    /* Back Button */
+    .back-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 11px 20px;
+        margin-bottom: 20px;
+        border: 1px solid #f5d8c5;
+        border-radius: 10px;
+        background: #ffffff;
+        color: #d95b08;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 750;
+        letter-spacing: .2px;
+        box-shadow: 0 4px 12px rgba(100, 55, 20, .06);
+        transition: all .25s ease;
+    }
+
+    .back-arrow {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 25px;
+        height: 25px;
+        border-radius: 7px;
+        background: #fff0e5;
+        color: #ed6b0a;
+        font-size: 18px;
+        line-height: 1;
+    }
+
+    .back-button:hover {
+        background: #ed6b0a;
+        border-color: #ed6b0a;
+        color: #ffffff;
+        transform: translateX(-3px);
+        box-shadow: 0 6px 15px rgba(237, 107, 10, .18);
+    }
+
+    .back-button:hover .back-arrow {
+        background: rgba(255, 255, 255, .18);
+        color: #ffffff;
+    }
+
+    /* Welcome Banner */
+    .complaints-welcome {
+        position: relative;
+        overflow: hidden;
+        box-sizing: border-box;
+        padding: 32px 38px;
+        margin-bottom: 24px;
+        border: 1px solid #f5d8c5;
+        border-radius: 16px;
+        background: linear-gradient(120deg, #fff0e5, #ffeadb 65%, #ffe2cc);
+        color: #26344d;
+        box-shadow: 0 8px 24px rgba(100, 55, 20, .07);
+    }
+
+    .complaints-welcome::before {
+        content: "";
+        position: absolute;
+        width: 280px;
+        height: 280px;
+        right: -85px;
+        top: -165px;
+        border: 40px solid rgba(237, 107, 10, .07);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+
+    .welcome-content {
+        position: relative;
+        z-index: 1;
+    }
+
+    .welcome-label {
+        display: inline-block;
+        padding: 7px 15px;
+        margin-bottom: 13px;
+        border: 1px solid #f2c9aa;
+        border-radius: 30px;
+        background: rgba(255, 255, 255, .55);
+        color: #b94d08;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1.2px;
+    }
+
+    .complaints-welcome h1 {
+        margin: 0 0 12px;
+        color: #29354a;
+        font-size: 32px;
+        font-weight: 800;
+    }
+
+    .complaints-welcome p {
+        margin: 0;
+        color: #6d5b50;
+        font-size: 14px;
+        line-height: 1.7;
+    }
+
+    /* Main Section */
+    .complaints-section {
+        box-sizing: border-box;
+        width: 100%;
+        padding: 22px;
+        border: 1px solid #f0e2d8;
+        border-radius: 15px;
+        background: #ffffff;
+        box-shadow: 0 4px 13px rgba(100, 55, 20, .05);
+    }
+
+    .section-heading {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 0 0 5px;
+        color: #29354a;
+        font-size: 23px;
+        font-weight: 750;
+    }
+
+    .section-heading::before {
+        content: "";
+        width: 6px;
+        height: 32px;
+        border-radius: 5px;
+        background: #ed6b0a;
+    }
+
+    .section-description {
+        margin: 0 0 20px 18px;
+        color: #777b85;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    /* Messages */
+    .message-list {
+        margin-bottom: 18px;
+    }
+
+    .message-item {
+        padding: 12px 15px;
+        margin-bottom: 9px;
+        border: 1px solid #f5d0b5;
+        border-radius: 9px;
+        background: #fff3e9;
+        color: #b94d08;
+        font-size: 13px;
+    }
+
+    /* Summary */
+    .complaint-count {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 14px;
+        margin-bottom: 18px;
+        border: 1px solid #f5d0b5;
+        border-radius: 9px;
+        background: #fff1e6;
+        color: #c65308;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    /* Table */
+    .table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+        border: 1px solid #f0e2d8;
+        border-radius: 11px;
+    }
+
+    .complaints-table {
+        width: 100%;
+        min-width: 850px;
+        border-collapse: collapse;
+        background: #ffffff;
+    }
+
+    .complaints-table th {
+        padding: 15px 13px;
+        background: #fff0e5;
+        color: #70432b;
+        text-align: left;
+        white-space: nowrap;
+        font-size: 12px;
+        font-weight: 750;
+        border-bottom: 1px solid #f1d8c5;
+    }
+
+    .complaints-table td {
+        padding: 15px 13px;
+        border-bottom: 1px solid #f3eee9;
+        color: #5d6470;
+        font-size: 13px;
+        vertical-align: middle;
+    }
+
+    .complaints-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .complaints-table tbody tr:hover {
+        background: #fffaf6;
+    }
+
+    .complaint-title {
+        color: #29354a;
+        font-weight: 700;
+    }
+
+    .student-name {
+        color: #29354a;
+        font-weight: 650;
+    }
+
+    .student-username {
+        margin-top: 4px;
+        color: #92949b;
+        font-size: 11px;
+    }
+
+    .category-label {
+        display: inline-block;
+        padding: 5px 9px;
+        border: 1px solid #f5d8c5;
+        border-radius: 6px;
+        background: #fff0e5;
+        color: #c65308;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    /* Status */
+    .status-badge {
+        display: inline-block;
+        padding: 6px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 750;
+        white-space: nowrap;
+    }
+
+    .status-submitted {
+        background: #fff0e5;
+        color: #c65308;
+    }
+
+    .status-progress {
+        background: #fff5dc;
+        color: #a66a00;
+    }
+
+    .status-resolved {
+        background: #eaf9f2;
+        color: #078451;
+    }
+
+    .status-rejected {
+        background: #fff0f0;
+        color: #c73535;
+    }
+
+    /* View Button */
+    .view-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 105px;
+        padding: 9px 13px;
+        border: 1px solid #ed6b0a;
+        border-radius: 8px;
+        background: #ed6b0a;
+        color: #ffffff;
+        text-decoration: none;
+        text-align: center;
+        font-size: 12px;
+        font-weight: 700;
+        transition: all .2s ease;
+    }
+
+    .view-button:hover {
+        border-color: #cf5700;
+        background: #cf5700;
+        color: #ffffff;
+        transform: translateY(-2px);
+    }
+
+    /* Empty State */
+    .empty-state {
+        padding: 45px 20px;
+        border: 1px dashed #edc9ad;
+        border-radius: 11px;
+        background: #fffaf6;
+        text-align: center;
+    }
+
+    .empty-icon {
+        margin-bottom: 13px;
+        font-size: 42px;
+    }
+
+    .empty-state h3 {
+        margin: 0 0 8px;
+        color: #29354a;
+        font-size: 19px;
+        font-weight: 750;
+    }
+
+    .empty-state p {
+        margin: 0;
+        color: #85838a;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    /* Mobile */
+    @media (max-width: 700px) {
+        .complaints-dashboard {
+            padding: 14px;
+        }
+
+        .complaints-welcome {
+            padding: 25px 20px;
+        }
+
+        .complaints-welcome h1 {
+            font-size: 26px;
+        }
+
+        .complaints-section {
+            padding: 17px 13px;
+        }
+
+        .section-heading {
+            font-size: 19px;
+        }
+
+        .section-description {
+            font-size: 12px;
+        }
+
+        .back-button {
+            margin-bottom: 15px;
+        }
+    }
+</style>
+
+<div class="complaints-dashboard">
+
+    <!-- Back Button -->
+    <a href="/staff-dashboard/" class="back-button">
+        <span class="back-arrow">←</span>
+        <span>Back to Dashboard</span>
+    </a>
+
+    <!-- Welcome Banner -->
+    <div class="complaints-welcome">
+        <div class="welcome-content">
+
+            <div class="welcome-label">
+                CAMPUS SMART SERVICES PORTAL
+            </div>
+
+            <h1>Department Complaints</h1>
+
+            <p>
+                Review student concerns, track complaint progress
+                and provide responses to students in your department.
+            </p>
+
+        </div>
+    </div>
+
+    <!-- Complaints Section -->
+    <section class="complaints-section">
+
+        <h2 class="section-heading">
+            Student Complaints
+        </h2>
+
+        <p class="section-description">
+            Complaints assigned to your department are displayed below.
+        </p>
+
+        <!-- Messages -->
+        {% if messages %}
+            <div class="message-list">
+                {% for message in messages %}
+                    <div class="message-item">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <div class="complaint-count">
+            📩 Total Complaints: {{ complaints|length }}
+        </div>
+
+        {% if complaints %}
+
+            <div class="table-wrapper">
+
+                <table class="complaints-table">
+
+                    <thead>
+                        <tr>
+                            <th>Complaint</th>
+                            <th>Student</th>
+                            <th>Category</th>
+                            <th>Location</th>
+                            <th>Date Submitted</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for complaint in complaints %}
+
+                            <tr>
+
+                                <td>
+                                    <div class="complaint-title">
+                                        {{ complaint.title }}
+                                    </div>
+                                    <div class="student-username">
+                                        Complaint #{{ complaint.id }}
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <div class="student-name">
+                                        {{ complaint.student.get_full_name|default:complaint.student.username }}
+                                    </div>
+                                    <div class="student-username">
+                                        {{ complaint.student.username }}
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <span class="category-label">
+                                        {{ complaint.get_category_display }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    {{ complaint.location|default:"-" }}
+                                </td>
+
+                                <td>
+                                    {{ complaint.created_at|date:"d M Y" }}
+                                    <div class="student-username">
+                                        {{ complaint.created_at|date:"h:i A" }}
+                                    </div>
+                                </td>
+
+                                <td>
+                                    {% if complaint.status == "Submitted" %}
+                                        <span class="status-badge status-submitted">
+                                            Submitted
+                                        </span>
+                                    {% elif complaint.status == "In Progress" %}
+                                        <span class="status-badge status-progress">
+                                            In Progress
+                                        </span>
+                                    {% elif complaint.status == "Resolved" %}
+                                        <span class="status-badge status-resolved">
+                                            Resolved
+                                        </span>
+                                    {% elif complaint.status == "Rejected" %}
+                                        <span class="status-badge status-rejected">
+                                            Rejected
+                                        </span>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    <a
+                                        href="{% url 'staff_complaint_detail' complaint.id %}"
+                                        class="view-button"
+                                    >
+                                        View / Respond →
+                                    </a>
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-state">
+                <div class="empty-icon">📭</div>
+
+                <h3>No Complaints Found</h3>
+
+                <p>
+                    There are currently no department complaints
+                    assigned to your department.
+                </p>
+            </div>
+
+        {% endif %}
+
+    </section>
+
+</div>
+
+{% endblock %}

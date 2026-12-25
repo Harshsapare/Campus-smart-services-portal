@@ -1,0 +1,130 @@
+
+{% extends "admin/base_site.html" %}
+
+{% block title %}Select Semester | Attendance Records{% endblock %}
+{% block content_title %}{% endblock %}
+
+{% block content %}
+<style>
+    #content-main {
+        width: 100%;
+    }
+
+    .marks-back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin: 5px 0 22px;
+        padding: 10px 17px;
+        color: var(--body-fg) !important;
+        background: var(--darkened-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        text-decoration: none !important;
+        font-size: 14px;
+        font-weight: 600;
+        transition: background 0.2s, transform 0.2s;
+    }
+
+    .marks-back-link:hover {
+        background: var(--selected-bg);
+        transform: translateX(-3px);
+    }
+
+    .semester-info {
+        margin: 15px 0 20px;
+        padding: 16px 20px;
+        background: var(--darkened-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+        line-height: 2;
+    }
+
+    .semester-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 22px;
+        margin-top: 25px;
+        width: 100%;
+        align-items: stretch;
+    }
+
+    .semester-card {
+        min-height: 145px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 22px;
+        box-sizing: border-box;
+        text-align: center;
+        text-decoration: none !important;
+        color: var(--body-fg) !important;
+        background: var(--darkened-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        font-size: 19px;
+        font-weight: 600;
+        transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+    }
+
+    .semester-card:hover {
+        background: var(--selected-bg);
+        transform: translateY(-4px);
+        box-shadow: 0 5px 14px rgba(0, 0, 0, 0.10);
+    }
+
+    @media (max-width: 900px) {
+        .semester-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 550px) {
+        .semester-grid {
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        .semester-card {
+            min-height: 110px;
+        }
+    }
+</style>
+
+<div id="content-main">
+
+    <a class="marks-back-link" href="{{ back_url }}">
+        &#8592; Back to Students
+    </a>
+
+    <h1>Attendance Records</h1>
+
+    <div class="semester-info">
+        <div>
+            <strong>Department:</strong> {{ department_name }}
+            &nbsp;&nbsp; | &nbsp;&nbsp;
+            <strong>Year:</strong> {{ year_name }}
+        </div>
+
+        <div>
+            <strong>Student:</strong>
+            {{ student.user.get_full_name|default:student.user.username }}
+            ({{ student.student_id }})
+        </div>
+    </div>
+
+    <p>Select a semester to view attendance records.</p>
+
+    <div class="semester-grid">
+        {% for semester in semesters %}
+            <a class="semester-card"
+               href="{{ semester.url }}">
+                Semester {{ semester.number }}
+            </a>
+        {% empty %}
+            <p>No semesters available.</p>
+        {% endfor %}
+    </div>
+
+</div>
+{% endblock %}

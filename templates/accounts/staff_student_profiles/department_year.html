@@ -1,0 +1,390 @@
+
+{% extends "base.html" %}
+
+{% block title %}Student Profiles{% endblock %}
+
+{% block content %}
+
+<style>
+/* MAIN CONTAINER */
+.profiles-container {
+    max-width: 1200px;
+    margin: 35px auto 55px;
+    padding: 0 25px;
+    color: #1e293b;
+}
+
+/* BACK BUTTON */
+.back-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 11px 21px;
+    margin-bottom: 35px;
+    background: linear-gradient(135deg, #edf2ff, #e8efff);
+    color: #1e3a5f;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 700;
+    transition: all 0.25s ease;
+}
+
+.back-button span {
+    font-size: 19px;
+    line-height: 1;
+    transition: transform 0.25s ease;
+}
+
+.back-button:hover {
+    background: linear-gradient(135deg, #dbeafe, #e0e7ff);
+    color: #102b50;
+    border-color: #93c5fd;
+    transform: translateX(-3px);
+    box-shadow: 0 5px 14px rgba(30, 64, 120, 0.12);
+    text-decoration: none;
+}
+
+.back-button:hover span {
+    transform: translateX(-3px);
+}
+
+/* PAGE HEADING */
+.profiles-header {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.profiles-header h2 {
+    color: #102b50;
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    margin: 0 0 10px;
+}
+
+.profiles-header h5 {
+    color: #64748b;
+    font-size: 15px;
+    font-weight: 500;
+    margin: 0 0 20px;
+}
+
+.total-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 11px 20px;
+    background: #edf4ff;
+    color: #1e4f85;
+    border: 1px solid #cbdcf3;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+/* DEPARTMENT SELECTION */
+.department-select {
+    max-width: 500px;
+    margin: 0 auto 40px;
+    padding: 25px;
+    background: #ffffff;
+    border: 1px solid #dbe4ef;
+    border-radius: 16px;
+    box-shadow: 0 6px 22px rgba(16, 43, 80, 0.06);
+}
+
+.department-select label {
+    display: block;
+    margin-bottom: 12px;
+    color: #1e3a5f;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.department-select select {
+    width: 100%;
+    height: 48px;
+    padding: 0 15px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    background: #f8fafc;
+    color: #1e293b;
+    font-size: 14px;
+    outline: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.department-select select:focus {
+    border-color: #2878b9;
+    box-shadow: 0 0 0 3px rgba(40, 120, 185, 0.13);
+}
+
+/* YEAR GRID */
+.year-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    align-items: stretch;
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+/* YEAR CARD */
+.year-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 215px;
+    padding: 26px;
+    box-sizing: border-box;
+    overflow: hidden;
+    background: #ffffff;
+    border: 1px solid #dbe4ef;
+    border-radius: 16px;
+    text-decoration: none;
+    color: inherit;
+    box-shadow: 0 5px 20px rgba(16, 43, 80, 0.05);
+    transition: all 0.3s ease;
+}
+
+.year-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 5px;
+    background: linear-gradient(90deg, #102b50, #2878b9);
+}
+
+.year-card:hover {
+    transform: translateY(-6px);
+    border-color: #93b9dc;
+    box-shadow: 0 14px 30px rgba(30, 79, 133, 0.12);
+    color: inherit;
+    text-decoration: none;
+}
+
+/* YEAR CARD CONTENT */
+.year-card h4 {
+    margin: 0 0 15px;
+    color: #17365d;
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.year-count {
+    color: #1e5b91;
+    font-size: 38px;
+    font-weight: 800;
+    line-height: 1.2;
+    margin-bottom: 7px;
+}
+
+.year-card p {
+    margin: 0 0 22px;
+    color: #64748b;
+    font-size: 13px;
+}
+
+/* CARD FOOTER */
+.year-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 43px;
+    margin-top: auto;
+    padding: 10px 0 0;
+    box-sizing: border-box;
+    border-top: 1px solid #e8edf3;
+    color: #345675;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.year-card-footer .footer-arrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    border: 1px solid #cbdcf3;
+    border-radius: 50%;
+    background: #edf4ff;
+    color: #1e5b91;
+    font-size: 18px;
+    transition: all 0.25s ease;
+}
+
+.year-card:hover .footer-arrow {
+    background: #102b50;
+    border-color: #102b50;
+    color: #ffffff;
+    transform: translateX(3px);
+}
+
+/* EMPTY DEPARTMENT MESSAGE */
+.department-message {
+    max-width: 650px;
+    margin: 30px auto;
+    padding: 25px;
+    background: #ffffff;
+    border: 1px solid #dbe4ef;
+    border-radius: 14px;
+    box-shadow: 0 5px 18px rgba(16, 43, 80, 0.05);
+    color: #526176;
+    text-align: center;
+    font-size: 14px;
+}
+
+/* RESPONSIVE */
+@media (max-width: 700px) {
+    .profiles-container {
+        padding: 0 15px;
+        margin-top: 20px;
+    }
+
+    .profiles-header {
+        margin-bottom: 30px;
+    }
+
+    .profiles-header h2 {
+        font-size: 25px;
+    }
+
+    .year-grid {
+        grid-template-columns: 1fr;
+        gap: 17px;
+    }
+
+    .year-card {
+        min-height: 195px;
+        padding: 22px;
+    }
+
+    .department-select {
+        padding: 18px;
+    }
+
+    .back-button {
+        margin-bottom: 25px;
+    }
+}
+</style>
+
+<div class="profiles-container">
+
+    <!-- BACK BUTTON -->
+    <div class="profile-navigation">
+
+        <a href="{% url 'staff_dashboard' %}" class="back-button">
+            <span>←</span>
+            Back to Dashboard
+        </a>
+
+    </div>
+
+    <!-- PAGE HEADER -->
+    <div class="profiles-header">
+
+        <h2>
+            {% if selected_department %}
+                {{ selected_department }} Department
+            {% else %}
+                Student Profiles
+            {% endif %}
+        </h2>
+
+        <h5>Student Profiles</h5>
+
+        <span class="total-count">
+            Total Students: {{ total_students }}
+        </span>
+
+    </div>
+
+    <!-- ADMIN DEPARTMENT SELECTION -->
+    {% if is_admin %}
+
+    <form method="get" class="department-select">
+
+        <label for="department">
+            Select Department
+        </label>
+
+        <select
+            name="department"
+            id="department"
+            onchange="this.form.submit()"
+        >
+
+            <option value="">Select Department</option>
+
+            {% for department in departments %}
+
+            <option
+                value="{{ department }}"
+                {% if selected_department == department %}selected{% endif %}
+            >
+                {{ department }}
+            </option>
+
+            {% endfor %}
+
+        </select>
+
+    </form>
+
+    {% endif %}
+
+    <!-- YEAR CARDS -->
+    {% if selected_department %}
+
+    <div class="year-grid">
+
+        {% for year in year_cards %}
+
+        <a
+            href="?department={{ selected_department }}&year={{ year.number }}"
+            class="year-card"
+        >
+
+            <h4>{{ year.name }}</h4>
+
+            <div class="year-count">
+                {{ year.count }}
+            </div>
+
+            <p>Registered Students</p>
+
+            <div class="year-card-footer">
+
+                <span>View Student Profiles</span>
+
+                <span class="footer-arrow">→</span>
+
+            </div>
+
+        </a>
+
+        {% endfor %}
+
+    </div>
+
+    {% elif is_admin %}
+
+    <div class="department-message">
+        Please select a department to view student profiles.
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

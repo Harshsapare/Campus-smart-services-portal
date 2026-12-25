@@ -1,0 +1,158 @@
+
+{% extends "admin/base_site.html" %}
+
+{% block title %}{{ department_name }} - {{ year_name }} Students{% endblock %}
+{% block content_title %}{% endblock %}
+
+{% block content %}
+<style>
+.page-heading {
+    margin-bottom: 18px;
+}
+
+.back-link {
+    display: inline-block;
+    margin-bottom: 18px;
+    color: #417690;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.search-form {
+    display: flex;
+    gap: 10px;
+    margin: 18px 0;
+}
+
+.search-form input {
+    flex: 1;
+    min-width: 0;
+    padding: 10px;
+    border: 1px solid var(--border-color);
+    border-radius: 5px;
+}
+
+.search-form button {
+    padding: 10px 22px;
+    background: #417690;
+    color: white;
+    border: 0;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+.student-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--body-bg);
+    font-size: 13px;
+}
+
+.student-table th,
+.student-table td {
+    padding: 12px;
+    border: 1px solid var(--border-color);
+    text-align: left;
+    white-space: nowrap;
+}
+
+.student-table th {
+    background: #417690;
+    color: white;
+}
+
+.student-table tr:nth-child(even) {
+    background: var(--darkened-bg);
+}
+
+.student-count {
+    margin-bottom: 12px;
+}
+
+.student-link {
+    color: #417690;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.student-link:hover {
+    text-decoration: underline;
+}
+
+@media(max-width:600px) {
+    .search-form {
+        flex-direction: column;
+    }
+}
+</style>
+
+<a class="back-link" href="{{ back_url }}">
+    ← Back to Years
+</a>
+
+<div class="page-heading">
+    <h1>{{ department }} - {{ department_name }}</h1>
+    <h2>{{ year_name }}</h2>
+    <p>Student details</p>
+</div>
+
+<div class="student-count">
+    Total Students: <strong>{{ count }}</strong>
+</div>
+
+<form method="get" class="search-form">
+    <input
+        type="text"
+        name="q"
+        value="{{ search }}"
+        placeholder="Search by Student ID, name, username, email or phone..."
+    >
+    <button type="submit">Search</button>
+</form>
+
+<div class="table-wrapper">
+    <table class="student-table">
+        <thead>
+            <tr>
+                <th>Student ID</th>
+                <th>Student Name</th>
+                <th>Username</th>
+                <th>Email</th>
+                <th>Department</th>
+                <th>Phone</th>
+                <th>Admission Year</th>
+                <th>Current Year</th>
+                <th>Current Semester</th>
+                <th>Graduated</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for row in students %}
+            <tr>
+                <td>{{ row.student.student_id }}</td>
+                <td>{{ row.name }}</td>
+                <td>{{ row.username }}</td>
+                <td>{{ row.email|default:"-" }}</td>
+                <td>{{ row.student.get_department_display }}</td>
+                <td>{{ row.student.phone|default:"-" }}</td>
+                <td>{{ row.student.admission_year }}</td>
+                <td>{{ row.student.year }}</td>
+                <td>{{ row.current_semester }}</td>
+                <td>{{ row.student.graduated|yesno:"Yes,No" }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="10" style="text-align:center;padding:25px;">
+                    No students found for this department and year.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

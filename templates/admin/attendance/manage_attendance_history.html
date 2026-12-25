@@ -1,0 +1,515 @@
+
+{% extends "admin/base_site.html" %}
+
+{% block title %}Manage Attendance History{% endblock %}
+{% block content_title %}{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+    #content-main {
+        width: 100%;
+    }
+
+    .attendance-back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin: 5px 0 22px;
+        padding: 10px 17px;
+        color: var(--body-fg) !important;
+        background: var(--darkened-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        text-decoration: none !important;
+        font-size: 14px;
+        font-weight: 600;
+        transition: background 0.2s, transform 0.2s;
+    }
+
+    .attendance-back-link:hover {
+        background: var(--selected-bg);
+        transform: translateX(-3px);
+    }
+
+    .attendance-page-heading {
+        margin-bottom: 8px;
+    }
+
+    .attendance-description {
+        color: var(--body-quiet-color);
+        margin-bottom: 22px;
+        line-height: 1.6;
+    }
+
+    .attendance-card {
+        margin-bottom: 22px;
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+        overflow: hidden;
+        background: var(--body-bg);
+    }
+
+    .attendance-card-heading {
+        margin: 0;
+        padding: 15px 18px;
+        background: var(--darkened-bg);
+        border-bottom: 1px solid var(--border-color);
+        font-size: 15px;
+        font-weight: 700;
+    }
+
+    .attendance-student-info {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 18px;
+    }
+
+    .attendance-info-item {
+        padding: 10px 15px;
+        background: var(--darkened-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        font-size: 14px;
+    }
+
+    .attendance-info-item strong {
+        margin-left: 4px;
+    }
+
+    .attendance-filter-form {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: 16px;
+        padding: 18px;
+    }
+
+    .attendance-filter-field {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+    }
+
+    .attendance-filter-field label {
+        font-weight: 600;
+        font-size: 13px;
+    }
+
+    .attendance-filter-field input {
+        min-width: 180px;
+        padding: 9px 11px;
+        border: 1px solid var(--border-color);
+        border-radius: 6px;
+        background: var(--body-bg);
+        color: var(--body-fg);
+        font-size: 14px;
+    }
+
+    .attendance-filter-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .attendance-filter-button,
+    .attendance-save-button {
+        display: inline-block;
+        padding: 10px 18px;
+        border: none;
+        border-radius: 6px;
+        background: var(--button-bg);
+        color: var(--button-fg) !important;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none !important;
+        cursor: pointer;
+        transition: opacity 0.2s;
+    }
+
+    .attendance-filter-button:hover,
+    .attendance-save-button:hover {
+        opacity: 0.85;
+    }
+
+    .attendance-clear-link {
+        color: var(--link-fg);
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .attendance-clear-link:hover {
+        text-decoration: underline;
+    }
+
+    .attendance-table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .attendance-history-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .attendance-history-table th {
+        padding: 15px 18px;
+        text-align: left;
+        background: var(--darkened-bg);
+        color: var(--body-fg);
+        font-weight: 700;
+        white-space: nowrap;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .attendance-history-table td {
+        padding: 14px 18px;
+        border-bottom: 1px solid var(--hairline-color);
+        vertical-align: middle;
+    }
+
+    .attendance-history-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .attendance-history-table tbody tr:hover {
+        background: var(--darkened-bg);
+    }
+
+    .attendance-subject-name {
+        font-weight: 600;
+        min-width: 180px;
+    }
+
+    .attendance-date {
+        white-space: nowrap;
+        font-weight: 600;
+    }
+
+    .attendance-status {
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .attendance-status-select {
+        min-width: 125px;
+        padding: 8px 10px;
+        border: 1px solid var(--border-color);
+        border-radius: 6px;
+        background: var(--body-bg);
+        color: var(--body-fg);
+        font-size: 14px;
+        cursor: pointer;
+    }
+
+    .attendance-empty {
+        padding: 30px !important;
+        text-align: center;
+        color: var(--body-quiet-color);
+    }
+
+    .attendance-pagination {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+        padding: 18px;
+        border-top: 1px solid var(--border-color);
+        font-size: 14px;
+    }
+
+    .attendance-pagination a {
+        color: var(--link-fg);
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .attendance-pagination a:hover {
+        text-decoration: underline;
+    }
+
+    .attendance-page-number {
+        color: var(--body-fg);
+        font-weight: 600;
+    }
+
+    .attendance-save-section {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 20px;
+    }
+
+    @media (max-width: 600px) {
+        .attendance-filter-form {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .attendance-filter-field input {
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .attendance-filter-actions {
+            margin-top: 5px;
+        }
+
+        .attendance-history-table th,
+        .attendance-history-table td {
+            padding: 11px 10px;
+        }
+
+        .attendance-save-section {
+            justify-content: stretch;
+        }
+
+        .attendance-save-button {
+            width: 100%;
+            text-align: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div id="content-main">
+
+    <a href="{{ back_url }}" class="attendance-back-link">
+        ← Back to Semester Summary
+    </a>
+
+    <h1 class="attendance-page-heading">
+        Manage Attendance History
+    </h1>
+
+    <p class="attendance-description">
+        View and update attendance records for the selected student and semester.
+    </p>
+
+    <!-- Student Details -->
+    <div class="attendance-card">
+
+        <h2 class="attendance-card-heading">
+            Student Details
+        </h2>
+
+        <div class="attendance-student-info">
+
+            <div class="attendance-info-item">
+                Student ID:
+                <strong>{{ student.student_id }}</strong>
+            </div>
+
+            <div class="attendance-info-item">
+                Student Name:
+                <strong>
+                    {{ student.user.get_full_name|default:student.user.username }}
+                </strong>
+            </div>
+
+            <div class="attendance-info-item">
+                Department:
+                <strong>{{ department_name }}</strong>
+            </div>
+
+            <div class="attendance-info-item">
+                Academic Year:
+                <strong>{{ year_name }}</strong>
+            </div>
+
+            <div class="attendance-info-item">
+                Semester:
+                <strong>{{ semester }}</strong>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Attendance Filters -->
+    <div class="attendance-card">
+
+        <h2 class="attendance-card-heading">
+            Filter Attendance
+        </h2>
+
+        <form method="get" class="attendance-filter-form">
+
+            <div class="attendance-filter-field">
+                <label for="date_from">From Date</label>
+                <input
+                    type="date"
+                    id="date_from"
+                    name="date_from"
+                    value="{{ date_from }}"
+                >
+            </div>
+
+            <div class="attendance-filter-field">
+                <label for="date_to">To Date</label>
+                <input
+                    type="date"
+                    id="date_to"
+                    name="date_to"
+                    value="{{ date_to }}"
+                >
+            </div>
+
+            <div class="attendance-filter-actions">
+
+                <button type="submit" class="attendance-filter-button">
+                    Filter
+                </button>
+
+                <a href="{{ request.path }}" class="attendance-clear-link">
+                    Clear Filters
+                </a>
+
+            </div>
+
+        </form>
+    </div>
+
+    <!-- Attendance Records -->
+    <form method="post">
+
+        {% csrf_token %}
+
+        <input type="hidden" name="date_from" value="{{ date_from }}">
+        <input type="hidden" name="date_to" value="{{ date_to }}">
+        <input type="hidden" name="page" value="{{ page_obj.number }}">
+
+        <div class="attendance-card">
+
+            <h2 class="attendance-card-heading">
+                Attendance Records
+            </h2>
+
+            <div class="attendance-table-wrapper">
+
+                <table class="attendance-history-table">
+
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Subject / Activity</th>
+                            <th>Current Status</th>
+                            <th>Update Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for record in records %}
+
+                        <tr>
+
+                            <td class="attendance-date">
+                                {{ record.session.session_date|date:"d M Y" }}
+                            </td>
+
+                            <td class="attendance-subject-name">
+
+                                {% if record.session.timetable.timetable_type == "CLASS" %}
+                                    {{ record.session.timetable.subject.subject_name }}
+                                {% else %}
+                                    {{ record.session.timetable.title|default:record.session.timetable.subject.subject_name }}
+                                {% endif %}
+
+                            </td>
+
+                            <td class="attendance-status">
+                                {{ record.get_status_display }}
+                            </td>
+
+                            <td>
+                                <select
+                                    name="status_{{ record.id }}"
+                                    class="attendance-status-select"
+                                >
+
+                                    <option
+                                        value="PENDING"
+                                        {% if record.status == "PENDING" %}selected{% endif %}
+                                    >
+                                        Pending
+                                    </option>
+
+                                    <option
+                                        value="PRESENT"
+                                        {% if record.status == "PRESENT" %}selected{% endif %}
+                                    >
+                                        Present
+                                    </option>
+
+                                    <option
+                                        value="ABSENT"
+                                        {% if record.status == "ABSENT" %}selected{% endif %}
+                                    >
+                                        Absent
+                                    </option>
+
+                                </select>
+                            </td>
+
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="4" class="attendance-empty">
+                                No attendance records found for this semester.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <!-- Pagination -->
+            {% if page_obj.has_other_pages %}
+
+            <div class="attendance-pagination">
+
+                {% if page_obj.has_previous %}
+                    <a href="?page={{ page_obj.previous_page_number }}&date_from={{ date_from }}&date_to={{ date_to }}">
+                        ← Previous
+                    </a>
+                {% endif %}
+
+                <span class="attendance-page-number">
+                    Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                </span>
+
+                {% if page_obj.has_next %}
+                    <a href="?page={{ page_obj.next_page_number }}&date_from={{ date_from }}&date_to={{ date_to }}">
+                        Next →
+                    </a>
+                {% endif %}
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+        <!-- Save Changes -->
+        <div class="attendance-save-section">
+
+            <button type="submit" class="attendance-save-button">
+                Save Changes
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+{% endblock %}

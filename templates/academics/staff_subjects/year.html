@@ -1,0 +1,336 @@
+
+{% extends "base.html" %}
+
+{% block title %}Select Academic Year{% endblock %}
+
+{% block content %}
+
+<style>
+.staff-subjects-page {
+    max-width: 1150px;
+    margin: 35px auto;
+    padding: 25px;
+    color: #1e293b;
+}
+
+/* Back Button */
+.subjects-back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 11px 21px;
+    margin-bottom: 35px;
+    border: 1px solid #c7d2fe;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #eef2ff, #f3e8ff);
+    color: #4f46e5;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 700;
+    transition: all 0.25s ease;
+}
+
+.subjects-back span {
+    font-size: 19px;
+    line-height: 1;
+    transition: transform 0.25s ease;
+}
+
+.subjects-back:hover {
+    background: linear-gradient(135deg, #e0e7ff, #ede9fe);
+    border-color: #a5b4fc;
+    color: #6d28d9;
+    transform: translateX(-3px);
+    box-shadow: 0 5px 14px rgba(79, 70, 229, 0.12);
+}
+
+.subjects-back:hover span {
+    transform: translateX(-3px);
+}
+
+/* Header */
+.subjects-header {
+    text-align: center;
+    margin-bottom: 45px;
+}
+
+.subjects-header .header-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 75px;
+    height: 75px;
+    margin-bottom: 18px;
+    border-radius: 22px;
+    background: linear-gradient(135deg, #e0e7ff, #ede9fe);
+    font-size: 36px;
+}
+
+.subjects-header h1 {
+    margin: 0 0 12px;
+    color: #172554;
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+}
+
+.subjects-header p {
+    margin: 0;
+    color: #64748b;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+/* Department Selection */
+.department-section {
+    max-width: 500px;
+    margin: 0 auto 35px;
+    padding: 25px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    box-shadow: 0 5px 20px rgba(15, 23, 42, 0.05);
+}
+
+.department-section label {
+    display: block;
+    margin-bottom: 12px;
+    color: #334155;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.department-select {
+    width: 100%;
+    padding: 14px 16px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    background: #f8fafc;
+    color: #1e293b;
+    font-size: 15px;
+    outline: none;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.department-select:focus {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+}
+
+/* Year Cards */
+.subjects-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.subjects-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 210px;
+    padding: 28px 20px;
+    overflow: hidden;
+    border: 1px solid #e2e8f0;
+    border-radius: 20px;
+    background: #ffffff;
+    box-shadow: 0 5px 20px rgba(15, 23, 42, 0.05);
+    text-align: center;
+    text-decoration: none;
+    color: #1e293b;
+    transition: all 0.3s ease;
+}
+
+.subjects-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 5px;
+    background: linear-gradient(90deg, #4f46e5, #8b5cf6);
+}
+
+.subjects-card:hover {
+    transform: translateY(-8px);
+    border-color: #a5b4fc;
+    box-shadow: 0 15px 30px rgba(79, 70, 229, 0.12);
+}
+
+.card-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 68px;
+    height: 68px;
+    margin-bottom: 20px;
+    border-radius: 18px;
+    background: #eef2ff;
+    font-size: 32px;
+    transition: 0.3s ease;
+}
+
+.subjects-card:hover .card-icon {
+    background: #e0e7ff;
+    transform: scale(1.08);
+}
+
+.subjects-card h3 {
+    margin: 0 0 9px;
+    color: #1e293b;
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.subjects-card p {
+    margin: 0;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.card-arrow {
+    margin-top: 17px;
+    color: #6366f1;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.department-note {
+    margin-bottom: 25px;
+    text-align: center;
+    color: #64748b;
+    font-size: 14px;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+    .subjects-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .staff-subjects-page {
+        margin: 15px auto;
+        padding: 15px;
+    }
+
+    .subjects-header {
+        margin-bottom: 30px;
+    }
+
+    .subjects-header h1 {
+        font-size: 25px;
+    }
+
+    .subjects-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .subjects-card {
+        min-height: 175px;
+    }
+
+    .department-section {
+        padding: 18px;
+    }
+}
+</style>
+
+<div class="staff-subjects-page">
+
+    <!-- Back Button -->
+    <a href="/staff-dashboard/" class="subjects-back">
+        <span>←</span>
+        Back to Dashboard
+    </a>
+
+    <!-- Page Header -->
+    <div class="subjects-header">
+
+        <div class="header-icon">🎓</div>
+
+        {% if is_admin %}
+            <h1>Select Department</h1>
+            <p>Choose a department to explore its academic subjects.</p>
+        {% else %}
+            <h1>Academic Subjects</h1>
+            <p>
+                {{ selected_department }} Department
+                <br>
+                Select your academic year to view subjects.
+            </p>
+        {% endif %}
+
+    </div>
+
+    <!-- Admin Department Selection -->
+    {% if is_admin %}
+        <div class="department-section">
+
+            <label for="department">Choose Department</label>
+
+            <form method="get">
+                <select
+                    class="department-select"
+                    name="department"
+                    id="department"
+                    onchange="this.form.submit()"
+                >
+                    <option value="">Select Department</option>
+
+                    {% for department in departments %}
+                        <option
+                            value="{{ department }}"
+                            {% if department == selected_department %}selected{% endif %}
+                        >
+                            {{ department }}
+                        </option>
+                    {% endfor %}
+
+                </select>
+            </form>
+
+        </div>
+    {% endif %}
+
+    <!-- Academic Year Cards -->
+    {% if selected_department %}
+
+        <p class="department-note">
+            Choose an academic year to continue.
+        </p>
+
+        <div class="subjects-grid">
+
+            {% for year in years %}
+
+                <a
+                    class="subjects-card"
+                    href="{% url 'academics:staff_subjects' %}?step=semester&year={{ year.number }}{% if is_admin %}&department={{ selected_department|urlencode }}{% endif %}"
+                >
+
+                    <div class="card-icon">📚</div>
+
+                    <h3>{{ year.label }}</h3>
+
+                    <p>Explore semester subjects</p>
+
+                    <span class="card-arrow">→</span>
+
+                </a>
+
+            {% endfor %}
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

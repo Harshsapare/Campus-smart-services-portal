@@ -1,0 +1,460 @@
+
+{% extends "admin/base_site.html" %}
+
+{% block title %}Admin Attendance Management{% endblock %}
+
+{% block content %}
+<style>
+.admin-attendance-container {
+    max-width: 1250px;
+    margin: 30px auto;
+    padding: 20px;
+}
+.admin-attendance-card {
+    background: var(--card-bg, #fff);
+    border: 1px solid var(--border-color, #ddd);
+    border-radius: 14px;
+    padding: 22px;
+    margin-bottom: 22px;
+}
+.admin-attendance-title {
+    font-size: 25px;
+    font-weight: 700;
+    margin-bottom: 20px;
+}
+.admin-attendance-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 15px;
+}
+.admin-attendance-field label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 7px;
+}
+.admin-attendance-field input,
+.admin-attendance-field select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+}
+.admin-attendance-button {
+    display: inline-block;
+    padding: 10px 17px;
+    margin-top: 15px;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+}
+.admin-attendance-button:hover {
+    background: #1d4ed8;
+}
+.admin-attendance-danger {
+    background: #dc2626;
+}
+.admin-attendance-danger:hover {
+    background: #b91c1c;
+}
+.admin-attendance-table-wrapper {
+    overflow-x: auto;
+}
+.admin-attendance-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+.admin-attendance-table th,
+.admin-attendance-table td {
+    padding: 12px;
+    border-bottom: 1px solid #ddd;
+    text-align: left;
+    white-space: nowrap;
+}
+.admin-attendance-table th {
+    background: #f1f5f9;
+    color: #334155;
+}
+.admin-attendance-table select {
+    padding: 7px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+}
+.admin-attendance-message {
+    padding: 12px;
+    background: #eff6ff;
+    border-radius: 8px;
+    margin-bottom: 12px;
+}
+.admin-attendance-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+.admin-attendance-actions form {
+    display: inline;
+}
+
+/* Pagination */
+.admin-attendance-pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 25px 0 5px;
+}
+.admin-attendance-pagination a {
+    display: inline-block;
+    padding: 9px 15px;
+    background: #e5e7eb;
+    color: #222;
+    text-decoration: none;
+    border-radius: 6px;
+    font-size: 14px;
+}
+.admin-attendance-pagination a:hover {
+    background: #2563eb;
+    color: white;
+}
+.admin-attendance-pagination span {
+    padding: 9px 12px;
+    font-size: 14px;
+    font-weight: 600;
+}
+.admin-attendance-count {
+    margin: 12px 0;
+    color: #555;
+    font-size: 14px;
+}
+
+@media(max-width: 600px) {
+    .admin-attendance-container {
+        padding: 10px;
+    }
+    .admin-attendance-card {
+        padding: 14px;
+    }
+    .admin-attendance-table th,
+    .admin-attendance-table td {
+        padding: 8px;
+        font-size: 13px;
+    }
+    .admin-attendance-pagination {
+        gap: 5px;
+    }
+    .admin-attendance-pagination a {
+        padding: 8px 10px;
+    }
+}
+</style>
+
+<div class="admin-attendance-container">
+
+    <div class="admin-attendance-title">
+        Admin Attendance Management
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="admin-attendance-message">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="admin-attendance-card">
+        <h3>Filter Attendance Records</h3>
+
+        <form method="GET">
+            <div class="admin-attendance-grid">
+
+                <div class="admin-attendance-field">
+                    <label>Department</label>
+                    <select name="department">
+                        <option value="">All Departments</option>
+                        {% for item in departments %}
+                            <option value="{{ item }}"
+                                {% if selected_department == item %}selected{% endif %}>
+                                {{ item }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="admin-attendance-field">
+                    <label>Academic Year</label>
+                    <select name="academic_year">
+                        <option value="">All Academic Years</option>
+                        {% for item in academic_years %}
+                            <option value="{{ item }}"
+                                {% if selected_academic_year == item %}selected{% endif %}>
+                                {{ item }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="admin-attendance-field">
+                    <label>Semester</label>
+                    <select name="semester">
+                        <option value="">All Semesters</option>
+                        {% for number in "12345678" %}
+                            <option value="{{ number }}"
+                                {% if selected_semester == number %}selected{% endif %}>
+                                Semester {{ number }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="admin-attendance-field">
+                    <label>Date</label>
+                    <input type="date" name="attendance_date"
+                           value="{{ selected_date }}">
+                </div>
+
+                <div class="admin-attendance-field">
+                    <label>Status</label>
+                    <select name="status">
+                        <option value="">All Statuses</option>
+                        {% for value, label in status_choices %}
+                            <option value="{{ value }}"
+                                {% if selected_status == value %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+            </div>
+
+            <button type="submit" class="admin-attendance-button">
+                Apply Filters
+            </button>
+
+            <a href="{% url 'admin_attendance_records' %}"
+               class="admin-attendance-button">
+                Clear Filters
+            </a>
+        </form>
+    </div>
+
+    <div class="admin-attendance-card">
+        <h3>Add Attendance Record</h3>
+
+        <form method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="add">
+
+            <div class="admin-attendance-grid">
+
+                <div class="admin-attendance-field">
+                    <label>Student</label>
+                    <select name="student_id" required>
+                        <option value="">Select Student</option>
+                        {% for student in students %}
+                            <option value="{{ student.id }}">
+                                {{ student.student_id }} -
+                                {{ student.user.get_full_name|default:student.user.username }}
+                                ({{ student.department }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="admin-attendance-field">
+                    <label>Semester Calendar</label>
+                    <select name="calendar_id" required>
+                        <option value="">Select Calendar</option>
+                        {% for calendar in calendars %}
+                            <option value="{{ calendar.id }}">
+                                Semester {{ calendar.semester }} -
+                                {{ calendar.academic_year }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="admin-attendance-field">
+                    <label>Subject / Activity</label>
+                    <select name="timetable_id" required>
+                        <option value="">Select Subject / Activity</option>
+                        {% for item in timetables %}
+                            <option value="{{ item.id }}">
+                                {{ item.department }} -
+                                Semester {{ item.semester }} -
+                                {{ item.subject.subject_name }}
+                                ({{ item.get_timetable_type_display }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="admin-attendance-field">
+                    <label>Attendance Date</label>
+                    <input type="date" name="session_date" required>
+                </div>
+
+                <div class="admin-attendance-field">
+                    <label>Status</label>
+                    <select name="status" required>
+                        {% for value, label in status_choices %}
+                            <option value="{{ value }}">{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+            </div>
+
+            <button type="submit" class="admin-attendance-button">
+                Add Attendance
+            </button>
+        </form>
+    </div>
+
+    <div class="admin-attendance-card">
+
+        <h3>
+            Attendance Records ({{ records.paginator.count }})
+        </h3>
+
+        <div class="admin-attendance-count">
+            Showing {{ records.start_index }}–{{ records.end_index }}
+            of {{ records.paginator.count }} attendance records.
+        </div>
+
+        <div class="admin-attendance-table-wrapper">
+            <table class="admin-attendance-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Student ID</th>
+                        <th>Student Name</th>
+                        <th>Department</th>
+                        <th>Semester</th>
+                        <th>Subject / Activity</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Marked By</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for record in records %}
+                        <tr>
+                            <td>
+                                {{ records.start_index|add:forloop.counter0 }}
+                            </td>
+
+                            <td>{{ record.student.student_id }}</td>
+
+                            <td>
+                                {{ record.student.user.get_full_name|default:record.student.user.username }}
+                            </td>
+
+                            <td>{{ record.session.timetable.department }}</td>
+
+                            <td>
+                                {{ record.session.calendar.semester }}
+                            </td>
+
+                            <td>
+                                {{ record.session.timetable.title|default:record.session.timetable.subject.subject_name }}
+                            </td>
+
+                            <td>
+                                {{ record.session.session_date|date:"d M Y" }}
+                            </td>
+
+                            <td>
+                                <form method="POST">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="edit">
+                                    <input type="hidden" name="record_id" value="{{ record.id }}">
+
+                                    <select name="status">
+                                        {% for value, label in status_choices %}
+                                            <option value="{{ value }}"
+                                                {% if record.status == value %}selected{% endif %}>
+                                                {{ label }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+
+                                    <button type="submit"
+                                            class="admin-attendance-button">
+                                        Save
+                                    </button>
+                                </form>
+                            </td>
+
+                            <td>
+                                {% if record.marked_by %}
+                                    {{ record.marked_by.username }}
+                                {% else %}
+                                    Automatic
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <form method="POST"
+                                      onsubmit="return confirm('Delete this attendance record?');">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="delete">
+                                    <input type="hidden" name="record_id" value="{{ record.id }}">
+
+                                    <button type="submit"
+                                            class="admin-attendance-button admin-attendance-danger">
+                                        Delete
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+
+                    {% empty %}
+                        <tr>
+                            <td colspan="10">
+                                No attendance records found.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if records.paginator.num_pages > 1 %}
+            <div class="admin-attendance-pagination">
+
+                {% if records.has_previous %}
+                    <a href="{% querystring page=1 %}">First</a>
+                    <a href="{% querystring page=records.previous_page_number %}">
+                        Previous
+                    </a>
+                {% endif %}
+
+                <span>
+                    Page {{ records.number }} of {{ records.paginator.num_pages }}
+                </span>
+
+                {% if records.has_next %}
+                    <a href="{% querystring page=records.next_page_number %}">
+                        Next
+                    </a>
+                    <a href="{% querystring page=records.paginator.num_pages %}">
+                        Last
+                    </a>
+                {% endif %}
+
+            </div>
+        {% endif %}
+
+    </div>
+
+</div>
+{% endblock %}

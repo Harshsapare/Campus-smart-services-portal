@@ -1,99 +1,87 @@
 
 {% extends "admin/base_site.html" %}
-{% load static %}
+
+{% block title %}Select Department | Timetable{% endblock %}
+{% block content_title %}{% endblock %}
 
 {% block content %}
 <style>
-    .timetable-departments {
-        padding: 20px;
-        max-width: 1200px;
-        margin: 0 auto;
+    #content-main {
+        width: 100%;
     }
 
-    .timetable-departments h1 {
-        margin: 0 0 10px;
-        font-size: 24px;
-    }
-
-    .timetable-description {
-        margin-bottom: 25px;
-        color: var(--body-quiet-color);
-    }
-
-    .department-grid {
+    .timetable-department-grid {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 20px;
+        gap: 22px;
         margin-top: 25px;
+        width: 100%;
+        align-items: stretch;
     }
 
-    .department-card {
+    .timetable-department-card {
+        min-height: 145px;
         display: flex;
         flex-direction: column;
+        align-items: center;
         justify-content: center;
-        min-height: 125px;
-        padding: 24px;
+        padding: 22px;
         box-sizing: border-box;
-        background: var(--body-bg);
-        border: 1px solid var(--border-color);
-        border-radius: 10px;
+        text-align: center;
         text-decoration: none !important;
         color: var(--body-fg) !important;
-        transition: border-color 0.2s, transform 0.2s;
+        background: var(--darkened-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
     }
 
-    .department-card:hover {
-        border-color: var(--link-fg);
-        transform: translateY(-3px);
+    .timetable-department-card:hover {
+        background: var(--selected-bg);
+        transform: translateY(-4px);
+        box-shadow: 0 5px 14px rgba(0, 0, 0, 0.10);
     }
 
-    .department-card h2 {
-        margin: 0 0 12px;
-        font-size: 20px;
+    .timetable-department-card strong {
+        font-size: 18px;
         font-weight: 600;
+        margin-bottom: 8px;
     }
 
-    .department-card p {
-        margin: 0;
-        font-size: 13px;
-        color: var(--body-quiet-color);
+    .timetable-department-card span {
+        font-size: 14px;
+        font-weight: 500;
     }
 
     @media (max-width: 900px) {
-        .department-grid {
+        .timetable-department-grid {
             grid-template-columns: repeat(2, minmax(0, 1fr));
         }
     }
 
     @media (max-width: 550px) {
-        .timetable-departments {
-            padding: 12px;
-        }
-
-        .department-grid {
+        .timetable-department-grid {
             grid-template-columns: 1fr;
-            gap: 12px;
+            gap: 15px;
         }
 
-        .department-card {
-            min-height: 100px;
+        .timetable-department-card {
+            min-height: 110px;
         }
     }
 </style>
 
-<div class="timetable-departments">
-    <h1>Timetables - Select Department</h1>
+<div id="content-main">
+    <h1>Timetable - Select Department</h1>
 
-    <p class="timetable-description">
-        Select a department to view its complete timetable.
-    </p>
-
-    <div class="department-grid">
+    <div class="timetable-department-grid">
         {% for department in departments %}
-        <a href="{{ department.url }}" class="department-card">
-            <h2>{{ department.name }}</h2>
-            <p>View all 8 semester timetables →</p>
-        </a>
+            <a href="{{ department.url }}" class="timetable-department-card">
+                <strong>{{ department.code }}</strong>
+                <span>{{ department.name }}</span>
+            </a>
+        {% empty %}
+            <p>No departments available.</p>
         {% endfor %}
     </div>
 </div>

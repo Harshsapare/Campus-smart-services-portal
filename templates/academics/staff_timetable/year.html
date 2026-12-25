@@ -1,0 +1,338 @@
+
+{% extends "base.html" %}
+
+{% block title %}Select Academic Year - Timetable{% endblock %}
+
+{% block content %}
+
+<style>
+    .tt-page {
+        max-width: 1150px;
+        margin: 50px auto 60px;
+        padding: 0 22px;
+    }
+
+    .tt-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        padding: 10px 17px;
+        margin-bottom: 30px;
+        color: #A84400;
+        background: #FFF0E5;
+        border: 1px solid #F5D7C3;
+        border-radius: 11px;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 650;
+        transition: all .25s ease;
+    }
+
+    .tt-back:hover {
+        color: white;
+        background: #F36C00;
+        border-color: #F36C00;
+        transform: translateX(-3px);
+    }
+
+    .tt-header {
+        text-align: center;
+        margin-bottom: 38px;
+    }
+
+    .tt-icon {
+        width: 66px;
+        height: 66px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 20px;
+        border-radius: 17px;
+        background: #FFF0E5;
+        font-size: 31px;
+    }
+
+    .tt-header h2 {
+        margin-bottom: 12px;
+        color: #17264D;
+        font-size: 29px;
+        font-weight: 800;
+        letter-spacing: -.5px;
+    }
+
+    .tt-header .tt-department-name {
+        margin: 0 0 5px;
+        color: #737D8D;
+        font-size: 13px;
+        font-weight: 500;
+    }
+
+    .tt-header .tt-description {
+        margin: 0;
+        color: #737D8D;
+        font-size: 13px;
+    }
+
+    .tt-department {
+        max-width: 510px;
+        margin: 0 auto 35px;
+        padding: 24px;
+        border: 1px solid #F5D7C3;
+        border-radius: 16px;
+        background: #FFFFFF;
+        box-shadow: 0 5px 18px rgba(0, 0, 0, .04);
+    }
+
+    .tt-department label {
+        display: block;
+        margin-bottom: 12px;
+        color: #A84400;
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .tt-department .form-select {
+        min-height: 46px;
+        padding: 10px 14px;
+        border: 1px solid #E5E7EB;
+        border-radius: 9px;
+        color: #333333;
+        background-color: white;
+        box-shadow: none;
+    }
+
+    .tt-department .form-select:focus {
+        border-color: #F36C00;
+        box-shadow: 0 0 0 3px rgba(243, 108, 0, .10);
+    }
+
+    .tt-department .btn {
+        min-height: 45px;
+        border: none;
+        border-radius: 9px;
+        background: #F36C00;
+        color: white;
+        font-weight: 700;
+        transition: all .25s ease;
+    }
+
+    .tt-department .btn:hover {
+        background: #D95E00;
+        transform: translateY(-2px);
+    }
+
+    .tt-section-title {
+        margin: 0 0 20px;
+        color: #737D8D;
+        text-align: center;
+        font-size: 13px;
+        font-weight: 500;
+    }
+
+    .tt-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .tt-card {
+        position: relative;
+        display: block;
+        overflow: hidden;
+        min-height: 205px;
+        padding: 24px 18px;
+        text-align: center;
+        text-decoration: none;
+        color: #17264D;
+        background: #FFFFFF;
+        border: 1px solid #E8E9ED;
+        border-radius: 17px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, .04);
+        transition: all .3s ease;
+    }
+
+    .tt-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 4px;
+        background: linear-gradient(90deg, #F36C00, #FF9238);
+    }
+
+    .tt-card:hover {
+        transform: translateY(-5px);
+        border-color: #F3B58D;
+        box-shadow: 0 12px 25px rgba(168, 68, 0, .10);
+    }
+
+    .tt-card .year-icon {
+        width: 59px;
+        height: 59px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 17px;
+        border-radius: 15px;
+        background: #FFF0E5;
+        font-size: 29px;
+        transition: transform .3s ease;
+    }
+
+    .tt-card:hover .year-icon {
+        transform: scale(1.08);
+    }
+
+    .tt-card h4 {
+        margin-bottom: 8px;
+        color: #17264D;
+        font-size: 18px;
+        font-weight: 750;
+    }
+
+    .tt-card p {
+        margin: 0;
+        color: #737D8D;
+        font-size: 12px;
+        font-weight: 500;
+    }
+
+    .tt-card .tt-arrow {
+        display: inline-block;
+        margin-top: 14px;
+        color: #F36C00;
+        font-size: 19px;
+        transition: transform .25s ease;
+    }
+
+    .tt-card:hover .tt-arrow {
+        transform: translateX(5px);
+    }
+
+    .tt-empty {
+        max-width: 650px;
+        margin: 20px auto;
+        padding: 18px;
+        border-radius: 12px;
+        text-align: center;
+    }
+
+    @media (max-width: 900px) {
+        .tt-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 520px) {
+        .tt-page {
+            margin-top: 25px;
+            padding: 0 14px;
+        }
+
+        .tt-header h2 {
+            font-size: 25px;
+        }
+
+        .tt-grid {
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        .tt-card {
+            min-height: 190px;
+        }
+
+        .tt-department {
+            padding: 20px;
+        }
+    }
+</style>
+
+<div class="tt-page">
+
+    <a href="/staff-dashboard/" class="tt-back">
+        <span>←</span> Back to Dashboard
+    </a>
+
+    {% if is_admin %}
+        <div class="tt-header">
+            <div class="tt-icon">📅</div>
+            <h2>Department Timetable</h2>
+            <p class="tt-description">
+                Select a department to view its academic timetable.
+            </p>
+        </div>
+
+        <div class="tt-department">
+            <form method="GET">
+                <label for="department">🏢 Select Department</label>
+
+                <select name="department"
+                        id="department"
+                        class="form-select mb-3"
+                        required>
+                    <option value="">Choose Department</option>
+
+                    {% for department in departments %}
+                        <option value="{{ department }}"
+                            {% if selected_department == department %}selected{% endif %}>
+                            {{ department }}
+                        </option>
+                    {% endfor %}
+                </select>
+
+                <button type="submit" class="btn w-100">
+                    View Academic Years →
+                </button>
+            </form>
+        </div>
+    {% else %}
+        <div class="tt-header">
+            <div class="tt-icon">📅</div>
+            <h2>Department Timetable</h2>
+            <p class="tt-department-name">
+                {{ selected_department }} Department
+            </p>
+            <p class="tt-description">
+                Select your academic year to view the timetable.
+            </p>
+        </div>
+    {% endif %}
+
+    {% if selected_department %}
+
+        <h5 class="tt-section-title">
+            Choose an academic year to continue.
+        </h5>
+
+        <div class="tt-grid">
+            {% for year in years %}
+                <a class="tt-card"
+                   href="{% url 'academics:staff_timetable' %}?step=semester&year={{ year.number }}&department={{ selected_department|urlencode }}">
+
+                    <div class="year-icon">📚</div>
+
+                    <h4>{{ year.label }}</h4>
+
+                    <p>Explore semester timetables</p>
+
+                    <span class="tt-arrow">→</span>
+                </a>
+            {% endfor %}
+        </div>
+
+    {% elif is_admin %}
+        <div class="alert alert-info tt-empty">
+            Please select a department to view its academic years.
+        </div>
+
+    {% else %}
+        <div class="alert alert-warning tt-empty">
+            Your department has not been assigned. Please contact the administrator.
+        </div>
+    {% endif %}
+
+</div>
+
+{% endblock %}

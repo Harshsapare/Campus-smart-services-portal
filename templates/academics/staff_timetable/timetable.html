@@ -1,0 +1,364 @@
+
+{% extends "base.html" %}
+
+{% block title %}Semester Timetable{% endblock %}
+
+{% block content %}
+
+<style>
+    .tt-page {
+        max-width: 1250px;
+        margin: 50px auto 60px;
+        padding: 0 22px;
+    }
+
+    .tt-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        padding: 10px 17px;
+        margin-bottom: 30px;
+        color: #A84400;
+        background: #FFF0E5;
+        border: 1px solid #F5D7C3;
+        border-radius: 11px;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 650;
+        transition: all .25s ease;
+    }
+
+    .tt-back:hover {
+        color: white;
+        background: #F36C00;
+        border-color: #F36C00;
+        transform: translateX(-3px);
+    }
+
+    .tt-header {
+        text-align: center;
+        margin-bottom: 38px;
+    }
+
+    .tt-icon {
+        width: 66px;
+        height: 66px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 20px;
+        border-radius: 17px;
+        background: #FFF0E5;
+        font-size: 31px;
+    }
+
+    .tt-header h2 {
+        margin-bottom: 12px;
+        color: #17264D;
+        font-size: 29px;
+        font-weight: 800;
+        letter-spacing: -.5px;
+    }
+
+    .tt-header p {
+        margin: 0;
+        color: #737D8D;
+        font-size: 13px;
+    }
+
+    .tt-section {
+        background: #FFFFFF;
+        border: 1px solid #E8E9ED;
+        border-radius: 17px;
+        padding: 24px;
+        margin-bottom: 28px;
+        box-shadow: 0 5px 18px rgba(0, 0, 0, .04);
+    }
+
+    .tt-section h5 {
+        color: #17264D;
+        font-size: 17px;
+        font-weight: 750;
+        margin-bottom: 20px;
+    }
+
+    .tt-table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+        border-radius: 10px;
+    }
+
+    .tt-table {
+        min-width: 950px;
+        width: 100%;
+        margin-bottom: 0;
+        border-color: #E8E9ED;
+    }
+
+    .tt-table thead th {
+        background: #F36C00 !important;
+        color: #FFFFFF !important;
+        vertical-align: middle;
+        white-space: nowrap;
+        padding: 15px 12px;
+        font-size: 12px;
+        font-weight: 750;
+        border-color: #F36C00;
+    }
+
+    .tt-table td {
+        min-width: 115px;
+        height: 85px;
+        padding: 12px;
+        vertical-align: middle;
+        color: #374151;
+        font-size: 13px;
+        background: #FFFFFF;
+    }
+
+    .tt-table tbody th {
+        background: #FFF0E5;
+        color: #A84400;
+        font-weight: 750;
+        vertical-align: middle;
+        white-space: nowrap;
+        padding: 14px;
+        border-color: #F5D7C3;
+    }
+
+    .tt-table tbody tr:hover td {
+        background: #FFFAF6;
+    }
+
+    .tt-table td strong {
+        color: #A84400;
+        font-size: 13px;
+    }
+
+    .tt-table td small {
+        display: inline-block;
+        margin-top: 5px;
+        color: #737D8D;
+        font-size: 11px;
+        line-height: 1.5;
+    }
+
+    .tt-lunch {
+        background: #FFF0D8 !important;
+        color: #8A4B08 !important;
+        font-weight: 700;
+        border-color: #F5D7A8 !important;
+    }
+
+    .tt-empty {
+        padding: 20px;
+        border-radius: 12px;
+        background: #FFF7F0;
+        border: 1px solid #F5D7C3;
+        color: #A84400;
+        font-size: 14px;
+        text-align: center;
+    }
+
+    @media (max-width: 600px) {
+        .tt-page {
+            margin-top: 25px;
+            padding: 0 14px;
+        }
+
+        .tt-header h2 {
+            font-size: 25px;
+        }
+
+        .tt-section {
+            padding: 14px;
+        }
+
+        .tt-section h5 {
+            font-size: 15px;
+        }
+
+        .tt-back {
+            margin-bottom: 24px;
+        }
+    }
+</style>
+
+<div class="tt-page">
+
+    <a href="{% url 'academics:staff_timetable' %}?step=semester&year={{ selected_year }}&department={{ selected_department|urlencode }}"
+       class="tt-back">
+        <span>←</span> Back to Semesters
+    </a>
+
+    <div class="tt-header">
+        <div class="tt-icon">📅</div>
+
+        <h2>Semester {{ schedule.semester }} Timetable</h2>
+
+        <p>
+            {{ selected_department }} Department · Academic Year {{ selected_year }}
+        </p>
+    </div>
+
+    {% if schedule.semester <= 7 %}
+
+        <div class="tt-section">
+
+            <h5>🗓️ Weekly Class Timetable</h5>
+
+            {% if schedule.has_timetable %}
+
+                <div class="tt-table-wrapper">
+                    <table class="table table-bordered table-hover text-center align-middle tt-table">
+
+                        <thead>
+                            <tr>
+                                <th>DAY</th>
+                                <th>9–10 AM</th>
+                                <th>10–11 AM</th>
+                                <th>11 AM–12 PM</th>
+                                <th>12–1 PM</th>
+                                <th class="tt-lunch">
+                                    1–2 PM<br>LUNCH
+                                </th>
+                                <th>2–3 PM</th>
+                                <th>3–4 PM</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for day in schedule.days %}
+                                <tr>
+
+                                    <th>{{ day.name }}</th>
+
+                                    {% for subject in day.periods %}
+
+                                        <td>
+                                            {% if subject %}
+                                                <strong>{{ subject.subject_code }}</strong>
+                                                <br>
+                                                <small>{{ subject.subject_name }}</small>
+                                            {% else %}
+                                                <span class="text-muted">Free</span>
+                                            {% endif %}
+                                        </td>
+
+                                        {% if forloop.counter == 4 %}
+                                            <td class="tt-lunch">
+                                                🍽️<br>
+                                                LUNCH
+                                                <br>
+                                                <small>Break Time</small>
+                                            </td>
+                                        {% endif %}
+
+                                    {% endfor %}
+
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+
+                    </table>
+                </div>
+
+            {% else %}
+
+                <div class="tt-empty">
+                    No regular class timetable is available for Semester {{ schedule.semester }}.
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    {% endif %}
+
+    {% if schedule.semester >= 7 %}
+
+        <div class="tt-section">
+
+            <h5>🎓 Project / Internship Activities</h5>
+
+            {% if schedule.has_activities %}
+
+                <div class="tt-table-wrapper">
+                    <table class="table table-bordered table-hover text-center align-middle tt-table">
+
+                        <thead>
+                            <tr>
+                                <th>DAY</th>
+                                <th>ACTIVITY</th>
+                                <th>TYPE</th>
+                                <th>SUBJECT</th>
+                                <th>TIME</th>
+                                <th>DESCRIPTION</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for day in schedule.activity_days %}
+
+                                {% for activity in day.activities %}
+
+                                    <tr>
+
+                                        <td>
+                                            <strong>{{ day.name }}</strong>
+                                        </td>
+
+                                        <td>
+                                            {{ activity.title|default:activity.subject.subject_name }}
+                                        </td>
+
+                                        <td>
+                                            {{ activity.get_timetable_type_display }}
+                                        </td>
+
+                                        <td>
+                                            {% if activity.subject %}
+                                                {{ activity.subject.subject_code }} -
+                                                {{ activity.subject.subject_name }}
+                                            {% else %}
+                                                —
+                                            {% endif %}
+                                        </td>
+
+                                        <td class="fw-bold">
+                                            All Day
+                                        </td>
+
+                                        <td>
+                                            {% if activity.description %}
+                                                {{ activity.description }}
+                                            {% else %}
+                                                —
+                                            {% endif %}
+                                        </td>
+
+                                    </tr>
+
+                                {% endfor %}
+
+                            {% endfor %}
+                        </tbody>
+
+                    </table>
+                </div>
+
+            {% else %}
+
+                <div class="tt-empty">
+                    No project or internship activities are available for Semester {{ schedule.semester }}.
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

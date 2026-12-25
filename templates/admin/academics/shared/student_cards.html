@@ -3,24 +3,56 @@
 
 {% block content %}
 <style>
+    /* Main student page */
+    .student-page {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 10px 5px 25px;
+    }
+
+    /* Back navigation */
+    .student-back {
+        display: inline-block;
+        margin: 5px 0 18px;
+        color: var(--link-fg);
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .student-back:hover {
+        text-decoration: underline;
+    }
+
+    /* Search panel */
+    .student-search-panel {
+        background: var(--body-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+        padding: 18px;
+        margin-bottom: 22px;
+        box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+    }
+
     .student-search {
         display: flex;
+        align-items: center;
         gap: 10px;
-        margin: 20px 0;
-        max-width: 550px;
+        max-width: 650px;
     }
 
     .student-search input {
         flex: 1;
         min-width: 0;
-        padding: 10px;
+        box-sizing: border-box;
+        padding: 11px 13px;
         border: 1px solid var(--border-color);
         border-radius: 6px;
+        background: var(--body-bg);
+        color: var(--body-fg);
     }
 
     .student-search button {
-        padding: 10px 18px;
-        border: 0;
+        padding: 11px 19px;
         border-radius: 6px;
         cursor: pointer;
         font-weight: 600;
@@ -29,51 +61,78 @@
     .search-button {
         background: var(--primary);
         color: white;
+        border: 1px solid var(--primary);
     }
 
     .clear-button {
         background: var(--darkened-bg);
         color: var(--body-fg);
-        border: 1px solid var(--border-color) !important;
+        border: 1px solid var(--border-color);
     }
 
+    /* Student grid */
     .student-grid {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 18px;
-        margin-top: 20px;
+        margin-top: 18px;
     }
 
+    /* Student card */
     .student-card {
-        min-height: 100px;
+        min-width: 0;
+        min-height: 105px;
         display: flex;
         flex-direction: column;
         justify-content: center;
+        gap: 9px;
         padding: 20px;
         box-sizing: border-box;
         text-decoration: none !important;
         color: var(--body-fg) !important;
-        background: var(--darkened-bg);
+        background: var(--body-bg);
         border: 1px solid var(--border-color);
         border-radius: 10px;
+        transition: background 0.2s ease, border-color 0.2s ease,
+                    transform 0.2s ease, box-shadow 0.2s ease;
     }
 
     .student-card:hover {
         background: var(--selected-bg);
+        border-color: var(--primary);
+        transform: translateY(-2px);
+        box-shadow: 0 5px 14px rgba(0, 0, 0, 0.07);
     }
 
     .student-card h3 {
-        margin: 0 0 8px;
-        font-size: 16px;
+        margin: 0;
+        font-weight: 600;
+        color: var(--body-fg);
     }
 
-    @media (max-width: 900px) {
+    .student-card span {
+        color: var(--body-quiet-color);
+    }
+
+    /* Empty state */
+    .student-empty {
+        grid-column: 1 / -1;
+        padding: 28px;
+        text-align: center;
+        border: 1px dashed var(--border-color);
+        border-radius: 10px;
+        color: var(--body-quiet-color);
+        background: var(--darkened-bg);
+    }
+
+    /* Responsive layout */
+    @media (max-width: 1100px) {
         .student-grid {
             grid-template-columns: repeat(2, minmax(0, 1fr));
         }
     }
 
-    @media (max-width: 550px) {
+    @media (max-width: 650px) {
         .student-grid {
             grid-template-columns: 1fr;
         }
@@ -88,32 +147,51 @@
     }
 </style>
 
-<h1>{{ title }}</h1>
+<div class="student-page">
 
-<p><a href="{{ back_url }}">← Back to Departments</a></p>
+    <a href="{{ back_url }}" class="student-back">
+        &larr; Back to Departments
+    </a>
 
-<div class="student-search">
-    <input
-        type="text"
-        id="studentSearch"
-        placeholder="Search by student name or ID..."
-    >
-    <button type="button" class="search-button" id="searchButton">Search</button>
-    <button type="button" class="clear-button" id="clearButton">Clear</button>
+    <div class="student-search-panel">
+        <form class="student-search" onsubmit="return false;">
+            <input
+                type="text"
+                id="studentSearch"
+                placeholder="Search by student name or ID..."
+                autocomplete="off"
+            >
+
+            <button type="button" class="search-button" id="searchButton">
+                Search
+            </button>
+
+            <button type="button" class="clear-button" id="clearButton">
+                Clear
+            </button>
+        </form>
+    </div>
+
+    <div class="student-grid" id="studentGrid">
+
+        {% for student in students %}
+            <a href="{{ student.url }}" class="student-card">
+                <h3>{{ student.name }}</h3>
+                <span>Student ID: {{ student.student_id }}</span>
+            </a>
+        {% empty %}
+            <div class="student-empty">
+                No students found in this department's promotion history.
+            </div>
+        {% endfor %}
+
+    </div>
+
+    <div id="noSearchResults" class="student-empty" style="display:none;">
+        No matching students found.
+    </div>
+
 </div>
-
-<div class="student-grid" id="studentGrid">
-    {% for student in students %}
-        <a href="{{ student.url }}" class="student-card">
-            <h3>{{ student.name }}</h3>
-            <span>{{ student.student_id }}</span>
-        </a>
-    {% empty %}
-        <p>No students found.</p>
-    {% endfor %}
-</div>
-
-<p id="noSearchResults" style="display:none;">No matching students found.</p>
 
 <script>
 document.addEventListener("DOMContentLoaded", function () {
@@ -128,8 +206,7 @@ document.addEventListener("DOMContentLoaded", function () {
         let visibleCount = 0;
 
         studentCards.forEach(function (card) {
-            const text = card.innerText.toLowerCase();
-            const matches = text.includes(query);
+            const matches = card.innerText.toLowerCase().includes(query);
 
             card.style.display = matches ? "flex" : "none";
 
@@ -139,13 +216,18 @@ document.addEventListener("DOMContentLoaded", function () {
         });
 
         noResults.style.display =
-            visibleCount === 0 && studentCards.length > 0 ? "block" : "none";
+            visibleCount === 0 && studentCards.length > 0
+                ? "block"
+                : "none";
     }
 
     searchButton.addEventListener("click", searchStudents);
 
+    searchInput.addEventListener("input", searchStudents);
+
     searchInput.addEventListener("keydown", function (event) {
         if (event.key === "Enter") {
+            event.preventDefault();
             searchStudents();
         }
     });

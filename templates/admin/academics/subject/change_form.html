@@ -1,0 +1,37 @@
+
+{% extends "admin/change_form.html" %}
+
+{% block content %}
+<style>
+    .subject-back-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 16px;
+        margin-bottom: 20px;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        color: var(--body-fg) !important;
+        background: var(--darkened-bg);
+        text-decoration: none !important;
+        font-weight: 600;
+        transition: background 0.2s, transform 0.2s;
+    }
+
+    .subject-back-button:hover {
+        background: var(--selected-bg);
+        transform: translateX(-3px);
+    }
+</style>
+
+<a href="{{ back_url }}" class="subject-back-button">
+    ← Back to Semester Subjects
+</a>
+
+{{ block.super }}
+{% endblock %}
+
+{% block after_field_sets %}
+{{ block.super }}
+<input type="hidden" name="return_url" value="{{ back_url }}">
+{% endblock %}

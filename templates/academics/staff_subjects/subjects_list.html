@@ -1,0 +1,299 @@
+
+{% extends "base.html" %}
+
+{% block title %}Semester Subjects{% endblock %}
+
+{% block content %}
+
+<style>
+.staff-subjects-page {
+    max-width: 1150px;
+    margin: 35px auto;
+    padding: 25px;
+    color: #1e293b;
+}
+
+/* Back Button */
+.subjects-back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 11px 21px;
+    margin-bottom: 35px;
+    border: 1px solid #c7d2fe;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #eef2ff, #f3e8ff);
+    color: #4f46e5;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 700;
+    transition: all 0.25s ease;
+}
+
+.subjects-back span {
+    font-size: 19px;
+    line-height: 1;
+    transition: transform 0.25s ease;
+}
+
+.subjects-back:hover {
+    background: linear-gradient(135deg, #e0e7ff, #ede9fe);
+    border-color: #a5b4fc;
+    color: #6d28d9;
+    transform: translateX(-3px);
+    box-shadow: 0 5px 14px rgba(79, 70, 229, 0.12);
+}
+
+.subjects-back:hover span {
+    transform: translateX(-3px);
+}
+
+/* Page Header */
+.subjects-header {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.subjects-header .header-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 75px;
+    height: 75px;
+    margin-bottom: 18px;
+    border-radius: 22px;
+    background: linear-gradient(135deg, #e0e7ff, #ede9fe);
+    font-size: 36px;
+}
+
+.subjects-header h1 {
+    margin: 0 0 12px;
+    color: #172554;
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+}
+
+.subjects-header p {
+    margin: 0;
+    color: #64748b;
+    font-size: 15px;
+    line-height: 1.8;
+}
+
+/* Subjects Table Container */
+.subjects-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    background: #ffffff;
+    border: 1px solid #e0e7ff;
+    border-radius: 16px;
+    box-shadow: 0 8px 25px rgba(79, 70, 229, 0.07);
+}
+
+/* Subjects Table */
+.subjects-table {
+    width: 100%;
+    min-width: 750px;
+    border-collapse: collapse;
+}
+
+/* Subjects Table Header */
+.subjects-table thead tr th {
+    padding: 17px 15px;
+    background: linear-gradient(135deg, #4f46e5, #6d28d9) !important;
+    color: #ffffff !important;
+    text-align: left;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+    border: none;
+}
+
+.subjects-table td {
+    padding: 16px 15px;
+    color: #334155;
+    font-size: 14px;
+    border-bottom: 1px solid #e8eaf5;
+    vertical-align: middle;
+}
+
+.subjects-table tbody tr {
+    transition: background 0.2s ease;
+}
+
+.subjects-table tbody tr:nth-child(even) {
+    background: #fafaff;
+}
+
+.subjects-table tbody tr:hover {
+    background: #eef2ff;
+}
+
+.subjects-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.subjects-table td strong {
+    color: #4f46e5;
+    font-weight: 800;
+}
+
+/* Empty State */
+.subjects-empty {
+    text-align: center;
+    padding: 45px 20px !important;
+    color: #64748b !important;
+    font-size: 15px !important;
+}
+
+/* Total Subjects */
+.subjects-count {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 22px;
+    padding: 12px 20px;
+    border: 1px solid #c7d2fe;
+    border-radius: 10px;
+    background: #eef2ff;
+    color: #4338ca;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.subjects-count strong {
+    color: #6d28d9;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+    .staff-subjects-page {
+        padding: 20px;
+    }
+
+    .subjects-table th,
+    .subjects-table td {
+        padding: 13px 12px;
+    }
+}
+
+@media (max-width: 600px) {
+    .staff-subjects-page {
+        margin: 15px auto;
+        padding: 15px;
+    }
+
+    .subjects-header {
+        margin-bottom: 30px;
+    }
+
+    .subjects-header h1 {
+        font-size: 25px;
+    }
+
+    .subjects-header .header-icon {
+        width: 65px;
+        height: 65px;
+        font-size: 30px;
+    }
+
+    .subjects-back {
+        margin-bottom: 25px;
+    }
+
+    .subjects-count {
+        margin-top: 18px;
+    }
+}
+</style>
+
+<div class="staff-subjects-page">
+
+    <!-- Back Button -->
+    <a class="subjects-back"
+       href="{% url 'academics:staff_subjects' %}?step=semester&year={{ selected_year }}{% if is_admin %}&department={{ selected_department|urlencode }}{% endif %}">
+        <span>←</span>
+        Back to Semesters
+    </a>
+
+    <!-- Page Header -->
+    <div class="subjects-header">
+
+        <div class="header-icon">📚</div>
+
+        <h1>{{ selected_department }} Department</h1>
+
+        <p>
+            Year {{ selected_year }} ·
+            Semester {{ selected_semester }} ·
+            R23 Subjects
+        </p>
+
+    </div>
+
+    <!-- Subjects Table -->
+    <div class="subjects-table-wrap">
+
+        <table class="subjects-table">
+
+            <thead>
+                <tr>
+                    <th>Subject Code</th>
+                    <th>Subject Name</th>
+                    <th>Type</th>
+                    <th>Category</th>
+                    <th>Credits</th>
+                    <th>Elective Group</th>
+                    <th>Source</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for subject in subjects %}
+
+                    <tr>
+                        <td>
+                            <strong>{{ subject.subject_code }}</strong>
+                        </td>
+
+                        <td>{{ subject.subject_name }}</td>
+
+                        <td>{{ subject.get_subject_type_display }}</td>
+
+                        <td>{{ subject.get_course_category_display }}</td>
+
+                        <td>{{ subject.credits }}</td>
+
+                        <td>{{ subject.elective_group|default:"—" }}</td>
+
+                        <td>{{ subject.get_source_status_display }}</td>
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+                        <td colspan="7" class="subjects-empty">
+                            No subjects found for this semester.
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <!-- Total Subjects -->
+    <p class="subjects-count">
+        Total subjects: <strong>{{ subjects|length }}</strong>
+    </p>
+
+</div>
+
+{% endblock %}

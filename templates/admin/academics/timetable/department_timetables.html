@@ -2,24 +2,229 @@
 {% extends "admin/base_site.html" %}
 
 {% block content %}
-<div style="padding:20px;">
+<style>
+    .timetable-page {
+        padding: 20px;
+        color: var(--body-fg);
+    }
 
-    <h1>{{ department_name }} - Timetables</h1>
+    .timetable-back {
+        display: inline-block;
+        margin-bottom: 22px;
+        color: var(--link-fg);
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .timetable-back:hover {
+        color: var(--link-hover-color);
+        text-decoration: underline;
+    }
+
+    .semester-card {
+        margin: 24px 0;
+        padding: 22px;
+        background: var(--body-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    .semester-heading {
+        margin: 0 0 18px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--border-color);
+        font-size: 21px;
+        font-weight: 700;
+    }
+
+    .timetable-section-heading {
+        margin: 24px 0 14px;
+        font-size: 17px;
+        font-weight: 650;
+    }
+
+    .add-timetable-button {
+        display: inline-block;
+        margin-bottom: 12px;
+        padding: 9px 15px;
+        background: var(--button-bg);
+        color: var(--button-fg) !important;
+        border-radius: 6px;
+        text-decoration: none !important;
+        font-weight: 600;
+    }
+
+    .add-timetable-button:hover {
+        opacity: 0.88;
+    }
+
+    .timetable-table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+        margin-bottom: 24px;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+    }
+
+    .timetable-table {
+        width: 100%;
+        min-width: 950px;
+        border-collapse: collapse;
+        text-align: center;
+    }
+
+    .timetable-table th,
+    .timetable-table td {
+        padding: 12px;
+        border: 1px solid var(--border-color);
+    }
+
+    .timetable-table thead th {
+        background: var(--darkened-bg);
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .timetable-table tbody th {
+        background: var(--darkened-bg);
+        font-weight: 650;
+    }
+
+    .timetable-table tbody td {
+        min-width: 110px;
+        height: 85px;
+        background: var(--body-bg);
+        vertical-align: middle;
+    }
+
+    .timetable-table tbody tr:hover td,
+    .timetable-table tbody tr:hover th {
+        background: var(--selected-row);
+    }
+
+    .subject-code {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: 700;
+    }
+
+    .subject-name {
+        display: block;
+        color: var(--body-quiet-color);
+        font-size: 12px;
+    }
+
+    .timetable-actions {
+        display: block;
+        margin-top: 7px;
+        font-size: 12px;
+    }
+
+    .timetable-actions a {
+        color: var(--link-fg);
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .timetable-actions a:hover {
+        text-decoration: underline;
+    }
+
+    .lunch-cell {
+        min-width: 100px;
+        background: #fff0bd !important;
+        color: #333 !important;
+        font-weight: 700;
+    }
+
+    .lunch-header {
+        background: #ffe08a !important;
+        color: #333 !important;
+    }
+
+    .free-period {
+        color: var(--body-quiet-color);
+        font-size: 13px;
+    }
+
+    .activity-table {
+        width: 100%;
+        min-width: 900px;
+        border-collapse: collapse;
+        text-align: left;
+    }
+
+    .activity-table th,
+    .activity-table td {
+        padding: 12px;
+        border: 1px solid var(--border-color);
+    }
+
+    .activity-table thead th {
+        background: var(--darkened-bg);
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .activity-table tbody tr:nth-child(even) {
+        background: var(--darkened-bg);
+    }
+
+    .activity-table tbody tr:hover {
+        background: var(--selected-row);
+    }
+
+    .activity-time {
+        white-space: nowrap;
+    }
+
+    .timetable-empty {
+        margin: 14px 0;
+        padding: 16px;
+        background: var(--darkened-bg);
+        border: 1px dashed var(--border-color);
+        border-radius: 7px;
+        color: var(--body-quiet-color);
+        text-align: center;
+    }
+
+    @media (max-width: 767px) {
+        .timetable-page {
+            padding: 10px;
+        }
+
+        .semester-card {
+            padding: 14px;
+            margin: 16px 0;
+        }
+
+        .semester-heading {
+            font-size: 19px;
+        }
+    }
+</style>
+
+<div class="timetable-page">
 
     <p>
-        <a href="{{ back_url }}">← Back to Departments</a>
+        <a href="{{ back_url }}" class="timetable-back">
+            ← Back to Departments
+        </a>
     </p>
 
     {% for section in semester_sections %}
 
-    <div style="margin:30px 0;padding:20px;border:1px solid var(--border-color);border-radius:8px;">
+    <div class="semester-card">
 
-        <h2>Semester {{ section.semester }}</h2>
+        <h2 class="semester-heading">
+            Semester {{ section.semester }}
+        </h2>
 
         {% if has_add_permission %}
         <p>
             <a href="{{ add_url }}?department={{ department }}&semester={{ section.semester }}"
-               class="button">
+               class="add-timetable-button">
                 + Add Timetable Entry
             </a>
         </p>
@@ -27,59 +232,61 @@
 
         {% if section.has_classes %}
 
-        <h3>Weekly Class Timetable</h3>
+        <h3 class="timetable-section-heading">
+            Weekly Class Timetable
+        </h3>
 
-        <div style="overflow-x:auto;margin-bottom:25px;">
-            <table style="width:100%;min-width:950px;border-collapse:collapse;text-align:center;">
+        <div class="timetable-table-wrapper">
+            <table class="timetable-table">
 
                 <thead>
-                    <tr style="background:var(--darkened-bg);">
-                        <th style="padding:12px;border:1px solid var(--border-color);">DAY</th>
-                        <th style="padding:12px;border:1px solid var(--border-color);">9–10 AM</th>
-                        <th style="padding:12px;border:1px solid var(--border-color);">10–11 AM</th>
-                        <th style="padding:12px;border:1px solid var(--border-color);">11 AM–12 PM</th>
-                        <th style="padding:12px;border:1px solid var(--border-color);">12–1 PM</th>
-                        <th style="padding:12px;border:1px solid var(--border-color);background:#ffe08a;color:#222;">
-                            1–2 PM<br>LUNCH
-                        </th>
-                        <th style="padding:12px;border:1px solid var(--border-color);">2–3 PM</th>
-                        <th style="padding:12px;border:1px solid var(--border-color);">3–4 PM</th>
+                    <tr>
+                        <th>DAY</th>
+                        <th>9–10 AM</th>
+                        <th>10–11 AM</th>
+                        <th>11 AM–12 PM</th>
+                        <th>12–1 PM</th>
+                        <th class="lunch-header">1–2 PM<br>LUNCH</th>
+                        <th>2–3 PM</th>
+                        <th>3–4 PM</th>
                     </tr>
                 </thead>
 
                 <tbody>
                     {% for day in section.days %}
                     <tr>
-                        <th style="padding:12px;border:1px solid var(--border-color);background:var(--darkened-bg);">
-                            {{ day.name }}
-                        </th>
+                        <th>{{ day.name }}</th>
 
                         {% for entry in day.periods %}
-                        <td style="padding:10px;border:1px solid var(--border-color);min-width:110px;height:85px;">
+                        <td>
 
                             {% if entry %}
-                                <strong>{{ entry.subject.subject_code }}</strong>
-                                <br>
-                                <small>{{ entry.subject.subject_name }}</small>
+                                <span class="subject-code">
+                                    {{ entry.subject.subject_code }}
+                                </span>
+
+                                <span class="subject-name">
+                                    {{ entry.subject.subject_name }}
+                                </span>
 
                                 {% if has_change_permission %}
-                                <br>
-                                <small>
+                                <span class="timetable-actions">
                                     <a href="{% url 'admin:academics_timetable_change' entry.pk %}">Edit</a>
                                     {% if has_delete_permission %}
                                     |
                                     <a href="{% url 'admin:academics_timetable_delete' entry.pk %}">Delete</a>
                                     {% endif %}
-                                </small>
+                                </span>
                                 {% endif %}
+
                             {% else %}
-                                <span style="color:var(--body-quiet-color);">Free</span>
+                                <span class="free-period">Free</span>
                             {% endif %}
 
                         </td>
 
                         {% if forloop.counter == 4 %}
-                        <td style="padding:10px;border:1px solid var(--border-color);background:#fff0bd;color:#222;font-weight:bold;min-width:100px;">
+                        <td class="lunch-cell">
                             🍽️<br>
                             LUNCH<br>
                             <small>Break Time</small>
@@ -95,75 +302,115 @@
         </div>
 
         {% else %}
-        <p>No normal class timetable available for this semester.</p>
+        <div class="timetable-empty">
+            No normal class timetable available for this semester.
+        </div>
         {% endif %}
-
 
         {% if section.has_activities %}
 
-        <h3>Project / Internship Activities</h3>
+        <h3 class="timetable-section-heading">
+            Project / Internship Activities
+        </h3>
 
-        {% for day in section.activity_days %}
+        <div class="timetable-table-wrapper">
 
-        <div style="margin:15px 0;padding:15px;border:1px solid var(--border-color);border-radius:6px;">
+            <table class="activity-table">
 
-            <h4>{{ day.name }}</h4>
+                <thead>
+                    <tr>
+                        <th>DAY</th>
+                        <th>ACTIVITY</th>
+                        <th>TYPE</th>
+                        <th>SUBJECT</th>
+                        <th>TIME</th>
+                        <th>DESCRIPTION</th>
+                        {% if has_change_permission %}
+                        <th>ACTIONS</th>
+                        {% endif %}
+                    </tr>
+                </thead>
 
-            {% for activity in day.activities %}
+                <tbody>
 
-            <div style="padding:12px;margin:10px 0;border:1px solid var(--border-color);border-radius:5px;">
+                    {% for day in section.activity_days %}
 
-                <strong>
-                    {{ activity.title|default:activity.get_timetable_type_display }}
-                </strong>
+                        {% for activity in day.activities %}
 
-                <p style="margin:6px 0;">
-                    <strong>Type:</strong>
-                    {{ activity.get_timetable_type_display }}
-                </p>
+                        <tr>
 
-                {% if activity.subject %}
-                <p style="margin:6px 0;">
-                    <strong>Subject:</strong>
-                    {{ activity.subject.subject_code }} - {{ activity.subject.subject_name }}
-                </p>
-                {% endif %}
+                            <td>
+                                <strong>{{ day.name }}</strong>
+                            </td>
 
-                <p style="margin:6px 0;">
-                    <strong>Time:</strong>
-                    {% if activity.start_time and activity.end_time %}
-                        {{ activity.start_time|time:"h:i A" }} - {{ activity.end_time|time:"h:i A" }}
-                    {% else %}
-                        Not announced
-                    {% endif %}
-                </p>
+                            <td>
+                                {{ activity.title|default:activity.get_timetable_type_display }}
+                            </td>
 
-                {% if activity.description %}
-                <p style="margin:6px 0;">
-                    <strong>Description:</strong>
-                    {{ activity.description }}
-                </p>
-                {% endif %}
+                            <td>
+                                {{ activity.get_timetable_type_display }}
+                            </td>
 
-                {% if has_change_permission %}
-                <a href="{% url 'admin:academics_timetable_change' activity.pk %}">Edit</a>
-                {% if has_delete_permission %}
-                |
-                <a href="{% url 'admin:academics_timetable_delete' activity.pk %}">Delete</a>
-                {% endif %}
-                {% endif %}
+                            <td>
+                                {% if activity.subject %}
+                                    {{ activity.subject.subject_code }} - {{ activity.subject.subject_name }}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
 
-            </div>
+                            <td class="activity-time">
+                                {% if activity.start_time and activity.end_time %}
+                                    {{ activity.start_time|time:"h:i A" }} -
+                                    {{ activity.end_time|time:"h:i A" }}
+                                {% else %}
+                                    All Day
+                                {% endif %}
+                            </td>
 
-            {% endfor %}
+                            <td>
+                                {% if activity.description %}
+                                    {{ activity.description }}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+
+                            {% if has_change_permission %}
+                            <td style="white-space:nowrap;">
+
+                                <a href="{% url 'admin:academics_timetable_change' activity.pk %}">
+                                    Edit
+                                </a>
+
+                                {% if has_delete_permission %}
+                                    |
+                                    <a href="{% url 'admin:academics_timetable_delete' activity.pk %}">
+                                        Delete
+                                    </a>
+                                {% endif %}
+
+                            </td>
+                            {% endif %}
+
+                        </tr>
+
+                        {% endfor %}
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
         </div>
-
-        {% endfor %}
 
         {% endif %}
 
         {% if not section.has_classes and not section.has_activities %}
-        <p>No timetable entries available for this semester.</p>
+        <div class="timetable-empty">
+            No timetable entries available for this semester.
+        </div>
         {% endif %}
 
     </div>

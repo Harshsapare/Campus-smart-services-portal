@@ -4,40 +4,201 @@
 {% block title %}Student Academic Record{% endblock %}
 
 {% block content %}
-<div id="content-main">
-    <h1>Student Academic Record</h1>
+<style>
+    .academic-page {
+        padding: 10px 5px 25px;
+        width: 100%;
+        box-sizing: border-box;
+    }
 
-    <div class="module">
-        <table>
-            <tr>
-                <th>Student Name</th>
-                <td>{{ record.student.user.get_full_name|default:record.student.user.username }}</td>
-            </tr>
-            <tr>
-                <th>Student ID</th>
-                <td>{{ record.student.student_id }}</td>
-            </tr>
-            <tr>
-                <th>Department</th>
-                <td>{{ record.student.department }}</td>
-            </tr>
-            <tr>
-                <th>Current Semester</th>
-                <td>{{ record.current_semester }}</td>
-            </tr>
-            <tr>
-                <th>Current Year</th>
-                <td>{{ record.current_year }}</td>
-            </tr>
-            <tr>
-                <th>Last Updated</th>
-                <td>{{ record.updated_at }}</td>
-            </tr>
-        </table>
+    .academic-header {
+        background: var(--body-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 22px 25px;
+        margin-bottom: 22px;
+        box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+    }
+
+    .academic-header h1 {
+        margin: 0 0 8px;
+    }
+
+    .academic-header p {
+        margin: 0;
+        color: var(--body-quiet-color);
+    }
+
+    .academic-summary {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+        margin-bottom: 22px;
+    }
+
+    .summary-card {
+        background: var(--body-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+        padding: 20px;
+        box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+    }
+
+    .summary-card span {
+        display: block;
+        color: var(--body-quiet-color);
+        margin-bottom: 10px;
+    }
+
+    .summary-card strong {
+        display: block;
+        font-weight: 700;
+        color: var(--body-fg);
+    }
+
+    .academic-section {
+        background: var(--body-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 22px;
+        margin-bottom: 22px;
+        box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+    }
+
+    .academic-section h2 {
+        margin: 0 0 18px;
+        padding-bottom: 13px;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .academic-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .academic-table th,
+    .academic-table td {
+        padding: 16px 15px;
+        text-align: left;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .academic-table th {
+        width: 35%;
+        color: var(--body-quiet-color);
+        font-weight: 600;
+        background: var(--darkened-bg);
+    }
+
+    .academic-table tr:last-child th,
+    .academic-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .academic-actions {
+        margin-top: 20px;
+    }
+
+    .academic-back {
+        display: inline-block;
+        padding: 11px 20px;
+        background: var(--primary);
+        color: #ffffff !important;
+        border-radius: 7px;
+        text-decoration: none !important;
+        font-weight: 600;
+    }
+
+    .academic-back:hover {
+        opacity: 0.9;
+    }
+
+    @media (max-width: 650px) {
+        .academic-summary {
+            grid-template-columns: 1fr;
+        }
+
+        .academic-header,
+        .academic-section {
+            padding: 15px;
+        }
+
+        .academic-table th,
+        .academic-table td {
+            padding: 12px 9px;
+        }
+
+        .academic-table th {
+            width: 40%;
+        }
+    }
+</style>
+
+<div class="academic-page">
+
+    <div class="academic-header">
+        <p>Academic information and current study progress</p>
     </div>
 
-    <p>
-        <a href="javascript:history.back();" class="button">Back</a>
-    </p>
+    <div class="academic-summary">
+
+        <div class="summary-card">
+            <span>Current Semester</span>
+            <strong>Semester {{ record.current_semester }}</strong>
+        </div>
+
+        <div class="summary-card">
+            <span>Current Academic Year</span>
+            <strong>Year {{ record.current_year }}</strong>
+        </div>
+
+    </div>
+
+    <div class="academic-section">
+
+        <h2>Student Information</h2>
+
+        <table class="academic-table">
+            <tbody>
+                <tr>
+                    <th>Student Name</th>
+                    <td>{{ record.student.user.get_full_name|default:record.student.user.username }}</td>
+                </tr>
+
+                <tr>
+                    <th>Student ID</th>
+                    <td>{{ record.student.student_id }}</td>
+                </tr>
+
+                <tr>
+                    <th>Department</th>
+                    <td>{{ record.student.get_department_display }}</td>
+                </tr>
+
+                <tr>
+                    <th>Current Semester</th>
+                    <td>Semester {{ record.current_semester }}</td>
+                </tr>
+
+                <tr>
+                    <th>Current Year</th>
+                    <td>Year {{ record.current_year }}</td>
+                </tr>
+
+                <tr>
+                    <th>Last Updated</th>
+                    <td>{{ record.updated_at|date:"d M Y, h:i A" }}</td>
+                </tr>
+            </tbody>
+        </table>
+
+    </div>
+
+    <div class="academic-actions">
+        <a href="{{ back_url }}" class="academic-back">
+            &larr; Back to Students
+        </a>
+    </div>
+
 </div>
 {% endblock %}

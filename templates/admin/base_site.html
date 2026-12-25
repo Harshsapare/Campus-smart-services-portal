@@ -15,16 +15,150 @@ Campus Smart Services Portal | Administration
 {% endblock %}
 
 {% block nav-global %}
-    <a href="/campus-admin/" style="
-        display: inline-block;
-        margin: 5px 0 5px 15px;
-        padding: 7px 14px;
-        background: #2563eb;
-        color: white;
-        border-radius: 5px;
-        text-decoration: none;
-        font-weight: bold;
-    ">
-        Campus Admin Dashboard
+{% endblock %}
+
+{% block welcome-msg %}
+{% endblock %}
+
+{% block userlinks %}
+    <a class="admin-nav-link admin-home-link"
+       href="{% url 'admin:index' %}">
+        Home
     </a>
+
+    <a class="admin-nav-link"
+       href="{% url 'admin:password_change' %}">
+        Change Password
+    </a>
+
+    <a class="admin-nav-link admin-logout-link"
+       href="{% url 'admin:logout' %}">
+        Log out
+    </a>
+{% endblock %}
+
+{% block breadcrumbs %}
+{% endblock %}
+
+{% block extrastyle %}
+    {{ block.super }}
+
+    <style>
+        /* Top navigation */
+        #user-tools {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 2px;
+        }
+
+        #user-tools a.admin-nav-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 15px;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            border-radius: 7px;
+            color: #ffffff !important;
+            background: rgba(255, 255, 255, 0.10);
+            text-decoration: none !important;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.2px;
+            transition: background 0.2s ease, transform 0.2s ease;
+        }
+
+        #user-tools a.admin-nav-link:hover {
+            background: rgba(255, 255, 255, 0.23);
+            color: #ffffff !important;
+            transform: translateY(-1px);
+        }
+
+        #user-tools a.admin-home-link {
+            background: #2563eb;
+            border-color: #2563eb;
+        }
+
+        #user-tools a.admin-home-link:hover {
+            background: #1d4ed8;
+        }
+
+        #user-tools a.admin-logout-link {
+            background: #b83232;
+            border-color: #b83232;
+        }
+
+        #user-tools a.admin-logout-link:hover {
+            background: #922525;
+        }
+
+        /* Form input styling */
+        #content select,
+        #content input[type="text"],
+        #content input[type="email"],
+        #content input[type="number"],
+        #content input[type="url"],
+        #content input[type="password"] {
+            box-sizing: border-box;
+            min-height: 38px;
+            height: auto;
+            padding: 8px 11px;
+            line-height: 1.5;
+            font-size: 14px;
+            vertical-align: middle;
+            max-width: 100%;
+            border-radius: 5px;
+        }
+
+        /* Dropdown styling */
+        #content select {
+            min-height: 40px;
+            padding: 8px 11px;
+            line-height: normal;
+            background-position: right 10px center;
+        }
+
+        #content select option {
+            padding: 8px;
+            line-height: 1.5;
+        }
+
+        /* Textarea styling */
+        #content textarea {
+            box-sizing: border-box;
+            padding: 10px 12px;
+            line-height: 1.5;
+            font-size: 14px;
+            max-width: 100%;
+            border-radius: 5px;
+        }
+
+        /* Form labels */
+        #content .form-row label,
+        #content .aligned label {
+            line-height: 1.6;
+            padding-top: 5px;
+            font-weight: 600;
+        }
+
+        /* Form field spacing */
+        #content .form-row {
+            padding-top: 12px;
+            padding-bottom: 12px;
+        }
+
+        @media (max-width: 600px) {
+            #user-tools {
+                gap: 6px;
+                font-size: 11px;
+            }
+
+            #user-tools a.admin-nav-link {
+                padding: 7px 9px;
+                font-size: 11px;
+            }
+        }
+    </style>
 {% endblock %}

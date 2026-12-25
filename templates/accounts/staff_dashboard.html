@@ -1,0 +1,874 @@
+
+{% extends "base.html" %}
+
+{% block title %}Staff Dashboard | Campus Smart Services Portal{% endblock %}
+
+{% block content %}
+
+<style>
+    .staff-dashboard {
+        width: 100%;
+        max-width: none;
+        box-sizing: border-box;
+        margin: 0;
+        padding: 30px clamp(20px, 4vw, 65px) 50px;
+        background: #f5f7fc;
+    }
+
+    /* Welcome banner */
+    .staff-welcome {
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 235px;
+        box-sizing: border-box;
+        padding: 32px 42px;
+        margin-bottom: 24px;
+        border-radius: 16px;
+        background: linear-gradient(120deg, #142e5a, #20589b 65%, #397fc4);
+        color: #ffffff;
+        box-shadow: 0 8px 24px rgba(20, 45, 90, 0.14);
+    }
+
+    .staff-welcome::before {
+        content: "";
+        position: absolute;
+        width: 330px;
+        height: 330px;
+        right: -100px;
+        top: -190px;
+        border: 45px solid rgba(255, 255, 255, 0.07);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+
+    .staff-welcome::after {
+        content: "";
+        position: absolute;
+        width: 180px;
+        height: 180px;
+        right: 120px;
+        bottom: -130px;
+        border: 30px solid rgba(255, 255, 255, 0.05);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+
+    .welcome-content {
+        position: relative;
+        z-index: 1;
+        max-width: 750px;
+    }
+
+    .welcome-label {
+        display: inline-block;
+        padding: 7px 15px;
+        margin-bottom: 13px;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        border-radius: 30px;
+        background: rgba(255, 255, 255, 0.10);
+        color: #e5efff;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1.2px;
+    }
+
+    .staff-welcome h1 {
+        margin: 0 0 13px;
+        color: #ffffff;
+        font-size: 36px;
+        font-weight: 800;
+        letter-spacing: -0.6px;
+        line-height: 1.2;
+    }
+
+    .staff-welcome p {
+        margin: 6px 0;
+        color: #e0ebfa;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    .staff-welcome .welcome-greeting {
+        margin: 0 0 7px;
+        color: #ffffff;
+        font-size: 19px;
+        font-weight: 650;
+    }
+
+    .staff-welcome .welcome-greeting strong {
+        color: #ffffff;
+        font-weight: 800;
+    }
+
+    .staff-welcome .welcome-description {
+        max-width: 650px;
+        margin: 0;
+        color: #dce9fa;
+        font-size: 14px;
+        line-height: 1.7;
+    }
+
+    .department-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 11px;
+        max-width: 100%;
+        box-sizing: border-box;
+        padding: 11px 17px;
+        margin-top: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.12);
+        color: #ffffff;
+        font-size: 13px;
+        font-weight: 650;
+        line-height: 1.5;
+    }
+
+    .department-tag span:first-child {
+        font-size: 21px;
+        flex-shrink: 0;
+    }
+
+    /* Dashboard sections */
+    .dashboard-section {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 20px 22px;
+        margin-bottom: 20px;
+        border: 1px solid #e0e7f5;
+        border-radius: 15px;
+        background: #ffffff;
+        box-shadow: 0 4px 13px rgba(30, 55, 100, 0.05);
+    }
+
+    .dashboard-heading {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 0 0 3px;
+        color: #1d3157;
+        font-size: 23px;
+        font-weight: 750;
+    }
+
+    .dashboard-heading::before {
+        content: "";
+        width: 6px;
+        height: 34px;
+        flex-shrink: 0;
+        border-radius: 5px;
+        background: #2869c5;
+    }
+
+    .section-description {
+        margin: 0 0 17px 18px;
+        color: #68758c;
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    /* Dashboard overview: THREE CARDS IN ONE ROW */
+    .staff-dashboard .overview-grid {
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 16px;
+        width: 100%;
+        align-items: stretch;
+    }
+
+    .overview-card {
+        min-width: 0;
+        box-sizing: border-box;
+        padding: 21px;
+        border: 1px solid #dce6f5;
+        border-radius: 13px;
+        background: #f8faff;
+    }
+
+    .overview-card-label {
+        color: #64748b;
+        font-size: 13px;
+        font-weight: 650;
+    }
+
+    .overview-card-value {
+        margin-top: 9px;
+        color: #1d3157;
+        font-size: 30px;
+        font-weight: 800;
+        line-height: 1.3;
+        overflow-wrap: anywhere;
+    }
+
+    .overview-card-detail {
+        margin-top: 6px;
+        color: #718096;
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    /* Today's timetable */
+    .current-classes-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+        width: 100%;
+    }
+
+    .year-class-card {
+        min-width: 0;
+        box-sizing: border-box;
+        padding: 17px;
+        border: 1px solid #dce6f5;
+        border-radius: 12px;
+        background: #f8faff;
+    }
+
+    .year-class-heading {
+        margin-bottom: 7px;
+        color: #1d3157;
+        font-size: 16px;
+        font-weight: 750;
+    }
+
+    .year-class-semester {
+        margin-bottom: 14px;
+        color: #718096;
+        font-size: 12px;
+    }
+
+    .running-subject {
+        padding: 12px;
+        margin-top: 9px;
+        border: 1px solid #c8dcff;
+        border-radius: 9px;
+        background: #eaf2ff;
+    }
+
+    .running-subject-code {
+        color: #2165c5;
+        font-size: 12px;
+        font-weight: 750;
+    }
+
+    .running-subject-name {
+        margin-top: 5px;
+        color: #1d3157;
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1.5;
+    }
+
+    .running-subject-time {
+        margin-top: 8px;
+        color: #536078;
+        font-size: 11px;
+        line-height: 1.5;
+    }
+
+    .no-running-class {
+        padding: 13px 10px;
+        border: 1px dashed #cbd5e1;
+        border-radius: 9px;
+        color: #64748b;
+        background: #ffffff;
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    /* Management card grids */
+    .staff-grid {
+        display: grid;
+        align-items: stretch;
+        width: 100%;
+        gap: 16px;
+        box-sizing: border-box;
+    }
+
+    .academic-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+
+    .campus-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    /* Individual cards */
+    .staff-card {
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        min-width: 0;
+        min-height: 235px;
+        box-sizing: border-box;
+        padding: 17px;
+        border: 1px solid var(--card-border);
+        border-radius: 13px;
+        background: var(--card-bg);
+        box-shadow: 0 3px 9px rgba(30, 50, 90, 0.05);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .staff-card::after {
+        content: "";
+        position: absolute;
+        width: 100px;
+        height: 100px;
+        top: -48px;
+        right: -42px;
+        border-radius: 50%;
+        background: var(--card-decoration);
+        pointer-events: none;
+    }
+
+    .staff-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 19px rgba(30, 50, 90, 0.11);
+    }
+
+    .staff-card-icon {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 62px;
+        height: 62px;
+        flex-shrink: 0;
+        margin-bottom: 12px;
+        border-radius: 50%;
+        background: var(--icon-bg);
+        font-size: 31px;
+    }
+
+    .staff-card h3 {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        margin: 0 0 8px;
+        color: #1d3157;
+        font-size: 16px;
+        font-weight: 750;
+        line-height: 1.35;
+    }
+
+    .staff-card p {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        flex-grow: 1;
+        margin: 0 0 15px;
+        color: #536078;
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    /* Card colour themes */
+    .card-blue {
+        --card-bg: #eaf2ff;
+        --card-border: #c8dcff;
+        --card-decoration: rgba(60, 130, 230, 0.07);
+        --icon-bg: #c9defd;
+        --button-bg: #2165c5;
+        --button-hover: #174d9b;
+    }
+
+    .card-purple {
+        --card-bg: #f2edff;
+        --card-border: #ded0ff;
+        --card-decoration: rgba(130, 80, 220, 0.07);
+        --icon-bg: #dfd2ff;
+        --button-bg: #6840c9;
+        --button-hover: #4f2da5;
+    }
+
+    .card-orange {
+        --card-bg: #fff2e8;
+        --card-border: #ffddc4;
+        --card-decoration: rgba(240, 130, 40, 0.07);
+        --icon-bg: #ffe0c2;
+        --button-bg: #ed6909;
+        --button-hover: #c85100;
+    }
+
+    .card-green {
+        --card-bg: #eaf9f2;
+        --card-border: #c8efdc;
+        --card-decoration: rgba(30, 170, 100, 0.07);
+        --icon-bg: #c5f0d9;
+        --button-bg: #07965e;
+        --button-hover: #08784d;
+    }
+
+    .card-pink {
+        --card-bg: #fff0f4;
+        --card-border: #f7d2df;
+        --card-decoration: rgba(220, 70, 120, 0.07);
+        --icon-bg: #ffd8e5;
+        --button-bg: #d94c83;
+        --button-hover: #b83368;
+    }
+
+    /* Card buttons */
+    .staff-card .button-link {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        min-height: 42px;
+        box-sizing: border-box;
+        padding: 9px 10px;
+        margin-top: auto;
+        border: 1px solid var(--button-bg);
+        border-radius: 9px;
+        background: var(--button-bg);
+        color: #ffffff;
+        text-align: center;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 700;
+        transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .staff-card .button-link:hover {
+        border-color: var(--button-hover);
+        background: var(--button-hover);
+    }
+
+    .staff-card .secondary-link {
+        margin-top: 7px;
+        border-color: var(--button-bg);
+        background: transparent;
+        color: var(--button-bg);
+    }
+
+    .staff-card .secondary-link:hover {
+        border-color: var(--button-bg);
+        background: rgba(255, 255, 255, 0.55);
+        color: var(--button-hover);
+    }
+
+    .campus-grid .staff-card {
+        min-height: 215px;
+    }
+
+    /* Tablet */
+    @media (max-width: 1100px) {
+        .academic-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .campus-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .current-classes-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    /* Mobile */
+    @media (max-width: 700px) {
+        .staff-dashboard {
+            padding: 20px 14px 35px;
+        }
+
+        .staff-welcome {
+            min-height: 0;
+            padding: 25px 20px;
+        }
+
+        .staff-welcome h1 {
+            font-size: 28px;
+        }
+
+        .staff-welcome::before {
+            right: -150px;
+        }
+
+        .staff-welcome::after {
+            right: -15px;
+            bottom: -120px;
+        }
+
+        .staff-welcome .welcome-greeting {
+            font-size: 17px;
+        }
+
+        .staff-welcome .welcome-description {
+            font-size: 13px;
+        }
+
+        .department-tag {
+            font-size: 12px;
+        }
+
+        .dashboard-section {
+            padding: 17px 14px;
+        }
+
+        .overview-grid {
+            grid-template-columns: 1fr !important;
+        }
+
+        .academic-grid,
+        .campus-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .current-classes-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .staff-card {
+            min-height: 220px;
+            padding: 14px;
+        }
+
+        .staff-card h3 {
+            font-size: 14px;
+        }
+
+        .staff-card p {
+            font-size: 12px;
+        }
+
+        .staff-card .button-link {
+            font-size: 11px;
+        }
+    }
+
+    /* Small mobile screens */
+    @media (max-width: 460px) {
+        .academic-grid,
+        .campus-grid,
+        .current-classes-grid {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .staff-card {
+            min-height: 0;
+            padding: 17px;
+        }
+
+        .staff-card-icon {
+            width: 52px;
+            height: 52px;
+            font-size: 26px;
+        }
+
+        .dashboard-heading {
+            font-size: 19px;
+        }
+
+        .section-description {
+            font-size: 12px;
+        }
+    }
+</style>
+
+<div class="staff-dashboard">
+
+    <!-- Welcome banner -->
+    <div class="staff-welcome">
+
+        <div class="welcome-content">
+
+            <div class="welcome-label">
+                CAMPUS SMART SERVICES PORTAL
+            </div>
+
+            <h1>Staff Workspace</h1>
+
+            <p class="welcome-greeting">
+                Welcome,
+                <strong>{{ staff_profile.user.get_full_name|default:staff_profile.user.username }}!</strong>
+            </p>
+
+            <p class="welcome-description">
+                Your dedicated workspace for managing academic records,
+                coordinating departmental activities and supporting
+                student services efficiently.
+            </p>
+
+            <div class="department-tag">
+                <span>🏛️</span>
+                <span>
+                    {{ staff_profile.get_department_display }} Department
+                </span>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Dashboard Overview -->
+    <section class="dashboard-section">
+
+        <h2 class="dashboard-heading">
+            Dashboard Overview
+        </h2>
+
+        <p class="section-description">
+            Current academic information for your department.
+        </p>
+
+        <div class="overview-grid">
+
+            <div class="overview-card">
+                <div class="overview-card-label">Total Students</div>
+                <div class="overview-card-value">{{ total_students }}</div>
+                <div class="overview-card-detail">
+                    Active students in your department
+                </div>
+            </div>
+
+            <div class="overview-card">
+                <div class="overview-card-label">Total Subjects</div>
+                <div class="overview-card-value">{{ total_subjects }}</div>
+                <div class="overview-card-detail">
+                    Subjects in your department
+                </div>
+            </div>
+
+            <div class="overview-card">
+                <div class="overview-card-label">Current Semester</div>
+                <div class="overview-card-value">
+                    {% for semester in current_semesters %}
+                        {{ semester }}
+                    {% endfor %}
+                </div>
+                <div class="overview-card-detail">
+                    Current semester across all four years
+                </div>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- Today's Timetable -->
+    <section class="dashboard-section">
+
+        <h2 class="dashboard-heading">
+            Today's Timetable
+        </h2>
+
+        <p class="section-description">
+            Classes currently running across all four years in your department.
+        </p>
+
+        <div class="current-classes-grid">
+
+            {% for year_data in year_timetable %}
+
+                <div class="year-class-card">
+
+                    <div class="year-class-heading">
+                        {{ year_data.year }}{% if year_data.year == 1 %}st{% elif year_data.year == 2 %}nd{% elif year_data.year == 3 %}rd{% else %}th{% endif %} Year
+                    </div>
+
+                    <div class="year-class-semester">
+                        Semester {{ year_data.semester }}
+                    </div>
+
+                    {% if year_data.running_classes %}
+
+                        {% for class in year_data.running_classes %}
+
+                            <div class="running-subject">
+
+                                <div class="running-subject-code">
+                                    {{ class.subject_code }}
+                                </div>
+
+                                <div class="running-subject-name">
+                                    {{ class.subject_name }}
+                                </div>
+
+                                <div class="running-subject-time">
+                                    {{ class.start_time }} – {{ class.end_time }}
+                                </div>
+
+                            </div>
+
+                        {% endfor %}
+
+                    {% else %}
+
+                        <div class="no-running-class">
+                            No class currently running
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+            {% empty %}
+
+                <div class="no-running-class">
+                    Today's timetable information is not available.
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+    <!-- Academic Management -->
+    <section class="dashboard-section">
+
+        <h2 class="dashboard-heading">
+            Academic Management
+        </h2>
+
+        <p class="section-description">
+            Manage departmental student information, academic schedules,
+            attendance and assessment records.
+        </p>
+
+        <div class="staff-grid academic-grid">
+
+            <div class="staff-card card-blue">
+                <div class="staff-card-icon">🎓</div>
+                <h3>Student Profiles</h3>
+                <p>
+                    Access student information and profile details
+                    for students belonging to your department.
+                </p>
+                <a href="{% url 'staff_student_profiles' %}" class="button-link">
+                    View Student Profiles →
+                </a>
+            </div>
+
+            <div class="staff-card card-purple">
+                <div class="staff-card-icon">📚</div>
+                <h3>Subjects</h3>
+                <p>
+                    Review the subjects and course details
+                    across all eight semesters of your department.
+                </p>
+                <a href="{% url 'academics:staff_subjects' %}" class="button-link">
+                    View Subjects →
+                </a>
+            </div>
+
+            <div class="staff-card card-orange">
+                <div class="staff-card-icon">🗓️</div>
+                <h3>Timetables</h3>
+                <p>
+                    View departmental class schedules and
+                    semester-wise timetable information.
+                </p>
+                <a href="{% url 'academics:staff_timetable' %}" class="button-link">
+                    View Timetables →
+                </a>
+            </div>
+
+            <div class="staff-card card-green">
+                <div class="staff-card-icon">📋</div>
+                <h3>Attendance Management</h3>
+                <p>
+                    Record student attendance and maintain
+                    departmental attendance information.
+                </p>
+                <a href="{% url 'attendance:staff_mark' %}" class="button-link">
+                    Manage Attendance →
+                </a>
+            </div>
+
+            <div class="staff-card card-blue">
+                <div class="staff-card-icon">📊</div>
+                <h3>Student Marks</h3>
+                <p>
+                    Enter, review and update student assessment
+                    marks and semester examination results.
+                </p>
+                <a href="{% url 'academics:staff_marks' %}" class="button-link">
+                    Manage Student Marks →
+                </a>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- Campus Management -->
+    <section class="dashboard-section">
+
+        <h2 class="dashboard-heading">
+            Campus Management
+        </h2>
+
+        <p class="section-description">
+            Handle student concerns, coordinate campus events,
+            monitor registrations and communicate important updates.
+        </p>
+
+        <div class="staff-grid campus-grid">
+
+            <div class="staff-card card-orange">
+                <div class="staff-card-icon">📩</div>
+                <h3>Complaints</h3>
+                <p>
+                    Review student complaints and manage
+                    responses to departmental concerns.
+                </p>
+                <a href="{% url 'staff_complaints' %}" class="button-link">
+                    Manage Complaints →
+                </a>
+            </div>
+
+            <div class="staff-card card-purple">
+                <div class="staff-card-icon">🎉</div>
+                <h3>Events</h3>
+                <p>
+                    View campus events, organize new activities,
+                    and manage events created by you.
+                </p>
+                <a href="{% url 'manage_events' %}" class="button-link">
+                    Open Events →
+                </a>
+            </div>
+
+            <div class="staff-card card-green">
+                <div class="staff-card-icon">👥</div>
+                <h3>Event Registrations</h3>
+                <p>
+                    Review and monitor student registrations
+                    for campus events and activities.
+                </p>
+                <a href="{% url 'staff_event_registrations' %}" class="button-link">
+                    View Registrations →
+                </a>
+            </div>
+
+            <div class="staff-card card-blue">
+                <div class="staff-card-icon">📢</div>
+                <h3>Notices Management</h3>
+                <p>
+                    Publish departmental announcements and
+                    manage important campus notices.
+                </p>
+                <a href="{% url 'manage_notices' %}" class="button-link">
+                    Manage Notices →
+                </a>
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

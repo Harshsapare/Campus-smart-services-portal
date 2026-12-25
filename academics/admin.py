@@ -1,5 +1,6 @@
 
 from datetime import date
+from urllib.parse import urlencode
 
 from django.contrib import admin
 from django.core.exceptions import PermissionDenied, ValidationError
@@ -8,6 +9,7 @@ from django.db import transaction
 from django.template.response import TemplateResponse
 from django.urls import path, reverse
 from django.utils import timezone
+from django.utils.http import url_has_allowed_host_and_scheme
 
 from accounts.models import StudentProfile, DEPARTMENT_CHOICES, YEAR_CHOICES
 
@@ -23,6 +25,8 @@ from .models import (
 
 @admin.register(StudentMark)
 class StudentMarkAdmin(admin.ModelAdmin):
+    change_form_template = "admin/academics/marks/studentmark_change_form.html"
+
     list_display = (
         "student", "subject", "semester",
         "internal_test_1", "internal_test_2",
@@ -282,6 +286,13 @@ class StudentMarkAdmin(admin.ModelAdmin):
             )
             selected_subjects.append(selected)
 
+        table_url = reverse(
+            "admin:academics_studentmark_table",
+            args=[department, year, student.pk, semester],
+        )
+
+        return_query = urlencode({"return_url": table_url})
+
         subject_rows = []
 
         for subject in selected_subjects:
@@ -290,14 +301,25 @@ class StudentMarkAdmin(admin.ModelAdmin):
             edit_url = None
 
             if mark:
-                edit_url = reverse(
-                    "admin:academics_studentmark_change",
-                    args=[mark.pk],
+                edit_url = (
+                    reverse(
+                        "admin:academics_studentmark_change",
+                        args=[mark.pk],
+                    )
+                    + f"?{return_query}"
                 )
+
             elif semester == record.current_semester:
+                add_params = urlencode({
+                    "student": student.pk,
+                    "subject": subject.pk,
+                    "semester": semester,
+                    "return_url": table_url,
+                })
+
                 add_url = (
                     reverse("admin:academics_studentmark_add")
-                    + f"?student={student.pk}&subject={subject.pk}&semester={semester}"
+                    + f"?{add_params}"
                 )
 
             subject_rows.append({
@@ -339,6 +361,43 @@ class StudentMarkAdmin(admin.ModelAdmin):
 
         return initial
 
+    def render_change_form(
+        self, request, context, add=False, change=False,
+        form_url="", obj=None
+    ):
+        back_url = (
+            request.POST.get("return_url")
+            or request.GET.get("return_url")
+        )
+
+        if back_url and not url_has_allowed_host_and_scheme(
+            url=back_url,
+            allowed_hosts={request.get_host()},
+            require_https=request.is_secure(),
+        ):
+            back_url = None
+
+        if not back_url and obj:
+            back_url = reverse(
+                "admin:academics_studentmark_department_index"
+            )
+
+        if not back_url:
+            back_url = reverse(
+                "admin:academics_studentmark_department_index"
+            )
+
+        context["back_url"] = back_url
+
+        return super().render_change_form(
+            request,
+            context,
+            add=add,
+            change=change,
+            form_url=form_url,
+            obj=obj,
+        )
+
     def save_model(self, request, obj, form, change):
         if not change:
             record = getattr(obj.student, "academic_record", None)
@@ -373,6 +432,9 @@ class StudentAcademicRecordAdmin(admin.ModelAdmin):
 
     list_filter = ("student__department", "current_semester")
     ordering = ("student__department", "student__student_id")
+
+    def has_add_permission(self, request):
+        return False
 
     def get_urls(self):
         custom_urls = [
@@ -544,6 +606,7 @@ class StudentAcademicRecordAdmin(admin.ModelAdmin):
 
 @admin.register(SemesterPromotionSettings)
 class SemesterPromotionSettingsAdmin(admin.ModelAdmin):
+
     list_display = (
         "semester_transition_schedule",
         "marks_generation_schedule",
@@ -569,6 +632,16 @@ class SemesterPromotionSettingsAdmin(admin.ModelAdmin):
         "last_run_for",
         "updated_at",
     )
+
+    class Media:
+        css = {
+            "all": ("admin/css/semester_promotion_settings.css",)
+        }
+
+    class Media:
+        css = {
+            "all": ("admin/css/semester_promotion_settings.css",)
+        }
 
     @admin.display(description="Semester transition dates")
     def semester_transition_schedule(self, obj):
@@ -630,6 +703,9 @@ class SemesterPromotionHistoryAdmin(admin.ModelAdmin):
         "student__student_id",
         "-promoted_on",
     )
+
+    def has_add_permission(self, request):
+        return False
 
     def get_urls(self):
         custom_urls = [
@@ -779,8 +855,11 @@ class SemesterPromotionHistoryAdmin(admin.ModelAdmin):
         return obj.student.user.get_full_name() or obj.student.user.username
 
 
+
 @admin.register(Subject)
 class SubjectAdmin(admin.ModelAdmin):
+    change_form_template = "admin/academics/subject/subject_change_form.html"
+
     list_display = (
         "subject_code",
         "subject_name",
@@ -913,6 +992,11 @@ class SubjectAdmin(admin.ModelAdmin):
             semester=semester,
         ).order_by("subject_code")
 
+        return_url = reverse(
+            "admin:academics_subject_semester_list",
+            args=[department, semester],
+        )
+
         context = {
             **self.admin_site.each_context(request),
             "opts": self.model._meta,
@@ -922,6 +1006,7 @@ class SubjectAdmin(admin.ModelAdmin):
             "subjects": subjects,
             "has_add_permission": self.has_add_permission(request),
             "add_url": reverse("admin:academics_subject_add"),
+            "return_url": return_url,
         }
 
         return TemplateResponse(
@@ -929,6 +1014,44 @@ class SubjectAdmin(admin.ModelAdmin):
             "admin/academics/subject/semester_subjects.html",
             context,
         )
+
+    def render_change_form(
+        self, request, context, add=False, change=False,
+        form_url="", obj=None
+    ):
+        back_url = (
+            request.POST.get("return_url")
+            or request.GET.get("return_url")
+        )
+
+        if back_url and not url_has_allowed_host_and_scheme(
+            url=back_url,
+            allowed_hosts={request.get_host()},
+            require_https=request.is_secure(),
+        ):
+            back_url = None
+
+        if not back_url and obj:
+            back_url = reverse(
+                "admin:academics_subject_department_index"
+            )
+
+        if not back_url:
+            back_url = reverse(
+                "admin:academics_subject_department_index"
+            )
+
+        context["back_url"] = back_url
+
+        return super().render_change_form(
+            request,
+            context,
+            add=add,
+            change=change,
+            form_url=form_url,
+            obj=obj,
+        )
+
 
 
 # ==================================================
@@ -996,6 +1119,10 @@ class TimetableAdmin(admin.ModelAdmin):
                 "end_time",
             ),
         }),
+    )
+
+    change_form_template = (
+        "admin/academics/timetable/change_form.html"
     )
 
     def get_urls(self):

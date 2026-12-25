@@ -5,15 +5,60 @@
 
 {% block content %}
 <style>
+    #content-main {
+        width: 100%;
+    }
+
+    .marks-back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin: 5px 0 22px;
+        padding: 10px 17px;
+        color: var(--body-fg) !important;
+        background: var(--darkened-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        text-decoration: none !important;
+        font-size: 14px;
+        font-weight: 600;
+        transition: background 0.2s, transform 0.2s;
+    }
+
+    .marks-back-link:hover {
+        background: var(--selected-bg);
+        transform: translateX(-3px);
+    }
+
+    .marks-page-description {
+        color: var(--body-quiet-color);
+        margin-bottom: 8px;
+    }
+
+    .marks-department-info {
+        display: inline-block;
+        margin: 8px 0 12px;
+        padding: 8px 15px;
+        background: var(--darkened-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+    }
+
+    .marks-department-info strong {
+        font-size: 15px;
+    }
+
     .marks-year-grid {
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 20px;
+        gap: 22px;
         margin-top: 25px;
+        width: 100%;
+        align-items: stretch;
     }
 
     .marks-year-card {
-        min-height: 120px;
+        min-height: 145px;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -24,39 +69,52 @@
         color: var(--body-fg) !important;
         background: var(--darkened-bg);
         border: 1px solid var(--border-color);
-        border-radius: 10px;
-        font-size: 18px;
+        border-radius: 12px;
+        font-size: 19px;
         font-weight: 600;
-        transition: background 0.2s, transform 0.2s;
+        transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
     }
 
     .marks-year-card:hover {
         background: var(--selected-bg);
-        transform: translateY(-3px);
+        transform: translateY(-4px);
+        box-shadow: 0 5px 14px rgba(0, 0, 0, 0.10);
     }
 
-    @media (max-width: 700px) {
+    @media (max-width: 900px) {
         .marks-year-grid {
             grid-template-columns: repeat(2, minmax(0, 1fr));
         }
     }
 
-    @media (max-width: 450px) {
+    @media (max-width: 550px) {
         .marks-year-grid {
             grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        .marks-year-card {
+            min-height: 110px;
         }
     }
 </style>
 
 <div id="content-main">
+
+    <a class="marks-back-link"
+       href="{% url 'admin:academics_studentmark_changelist' %}">
+        &#8592; Back to Departments
+    </a>
+
     <h1>Student Marks</h1>
 
-    <p>
-        Department:
-        <strong>{{ department_name }}</strong>
-    </p>
+    <div class="marks-department-info">
+        Department: <strong>{{ department_name }}</strong>
+    </div>
 
-    <p>Select an academic year.</p>
+    <p class="marks-page-description">
+        Select an academic year to view student marks.
+    </p>
 
     <div class="marks-year-grid">
         {% for year_number, year_name in years %}
@@ -68,5 +126,6 @@
             <p>No years available.</p>
         {% endfor %}
     </div>
+
 </div>
 {% endblock %}

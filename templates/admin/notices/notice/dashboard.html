@@ -1,0 +1,217 @@
+
+{% extends "admin/base_site.html" %}
+
+{% block content_title %}{% endblock %}
+
+{% block content %}
+<style>
+.notice-dashboard {
+    width: 100%;
+    max-width: none;
+    margin: 15px 0 45px;
+    box-sizing: border-box;
+}
+
+.dashboard-heading {
+    margin-bottom: 25px;
+    padding: 25px 28px;
+    background: linear-gradient(120deg, #172554, #1d4ed8);
+    border-radius: 16px;
+    color: white;
+}
+
+.dashboard-heading h1 {
+    color: white;
+    font-size: 27px;
+    font-weight: 800;
+    margin: 0 0 8px;
+}
+
+.dashboard-heading p {
+    color: #dbeafe;
+    font-size: 14px;
+    margin: 0;
+}
+
+.dashboard-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+    width: 100%;
+}
+
+.dashboard-card {
+    display: block;
+    min-height: 205px;
+    padding: 27px;
+    background: var(--body-bg);
+    border: 1px solid var(--hairline-color);
+    border-radius: 16px;
+    color: var(--body-fg) !important;
+    text-decoration: none !important;
+    transition: .2s ease;
+    box-sizing: border-box;
+}
+
+.dashboard-card:hover {
+    transform: translateY(-6px);
+    border-color: var(--primary);
+    box-shadow: 0 12px 28px rgba(0,0,0,.10);
+}
+
+.card-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    margin-bottom: 22px;
+    border-radius: 14px;
+    font-size: 26px;
+    background: var(--darkened-bg);
+}
+
+.card-count {
+    display: block;
+    font-size: 38px;
+    font-weight: 850;
+    margin-bottom: 9px;
+}
+
+.card-title {
+    display: block;
+    font-size: 16px;
+    font-weight: 750;
+}
+
+.card-description {
+    display: block;
+    margin-top: 10px;
+    color: var(--body-quiet-color);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.add-notice-area {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-top: 28px;
+    padding: 20px 24px;
+    background: var(--darkened-bg);
+    border: 1px solid var(--hairline-color);
+    border-radius: 14px;
+}
+
+.add-notice-text {
+    font-size: 14px;
+    font-weight: 650;
+}
+
+.add-notice-button {
+    display: inline-block;
+    padding: 12px 21px;
+    background: var(--button-bg);
+    color: var(--button-fg) !important;
+    text-decoration: none !important;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 750;
+}
+
+.add-notice-button:hover {
+    background: var(--button-hover-bg);
+}
+
+@media(max-width: 900px) {
+    .dashboard-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media(max-width: 600px) {
+    .dashboard-cards {
+        grid-template-columns: 1fr;
+    }
+
+    .add-notice-area {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+</style>
+
+<div class="notice-dashboard">
+
+    <div class="dashboard-heading">
+        <h1>Notices Management Dashboard</h1>
+        <p>Manage campus announcements, department notices and publications.</p>
+    </div>
+
+    <div class="dashboard-cards">
+
+        <!-- Overall Notices -->
+        <a href="{{ overall_url }}" class="dashboard-card">
+            <div class="card-icon">📢</div>
+            <span class="card-count">{{ overall_count }}</span>
+            <span class="card-title">Overall Notices</span>
+            <span class="card-description">
+                View all notices created across the campus.
+            </span>
+        </a>
+
+        <!-- Department Notices -->
+        <a href="{{ departments_url }}" class="dashboard-card">
+            <div class="card-icon">🏢</div>
+            <span class="card-count">{{ department_count }}</span>
+            <span class="card-title">Department Notices</span>
+            <span class="card-description">
+                Explore notices created for individual departments.
+            </span>
+        </a>
+
+        <!-- All Department Notices -->
+        <a href="{{ published_url }}" class="dashboard-card">
+            <div class="card-icon">🌐</div>
+            <span class="card-count">{{ published_count }}</span>
+            <span class="card-title">All Department Notices</span>
+            <span class="card-description">
+                View notices published to every department.
+            </span>
+        </a>
+
+        <!-- Published Notices -->
+        <a href="{{ overall_url }}?status=published" class="dashboard-card">
+            <div class="card-icon">✅</div>
+            <span class="card-count">{{ notice_published_count }}</span>
+            <span class="card-title">Published Notices</span>
+            <span class="card-description">
+                View notices that are currently published.
+            </span>
+        </a>
+
+        <!-- Draft Notices -->
+        <a href="{{ overall_url }}?status=draft" class="dashboard-card">
+            <div class="card-icon">📝</div>
+            <span class="card-count">{{ notice_draft_count }}</span>
+            <span class="card-title">Draft Notices</span>
+            <span class="card-description">
+                View notices saved but not published to students.
+            </span>
+        </a>
+
+    </div>
+
+    <div class="add-notice-area">
+        <span class="add-notice-text">
+            Want to publish a new campus notice?
+        </span>
+
+        <a href="{{ add_url }}" class="add-notice-button">
+            + Add Notice
+        </a>
+    </div>
+
+</div>
+{% endblock %}

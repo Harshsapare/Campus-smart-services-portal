@@ -2,7 +2,7 @@
 from django.urls import path
 from . import views
 from . import fee_updates
-
+from . import admin_dashboard
 
 urlpatterns = [
     path("", views.home_view, name="home"),
@@ -34,5 +34,28 @@ urlpatterns = [
         "forgot-password/",
         views.forgot_password_view,
         name="forgot_password",
+    ),
+    path("staff-login/",
+         views.staff_login_view,
+         name="staff_login"
+    ),
+    path("staff-dashboard/",
+         views.staff_dashboard_view,
+         name="staff_dashboard"
+    ),
+    path(
+        "staff-student-profiles/",
+        views.staff_student_profiles,
+        name="staff_student_profiles",
+    ),
+    path(
+        "dashboard/",
+        views.dashboard,
+        name="dashboard"
+    ),
+    path(
+        "campus-admin/",
+        admin_dashboard.admin_dashboard,
+        name="admin_dashboard",
     ),
 ]

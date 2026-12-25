@@ -1,0 +1,204 @@
+
+{% extends "admin/base_site.html" %}
+
+{% block content_title %}{% endblock %}
+
+{% block content %}
+<style>
+.notice-page {
+    width: 100%;
+    max-width: none;
+    margin: 20px 0 45px;
+    box-sizing: border-box;
+}
+
+.notice-heading {
+    padding: 24px;
+    border-radius: 14px;
+    background: linear-gradient(120deg, #172554, #1d4ed8);
+    color: white;
+    margin-bottom: 25px;
+}
+
+.notice-heading h1 {
+    color: white;
+    margin: 0 0 8px;
+    font-size: 25px;
+}
+
+.notice-heading p {
+    color: #dbeafe;
+    margin: 0;
+}
+
+.notice-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.notice-toolbar a,
+.notice-toolbar button {
+    padding: 11px 17px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 700;
+}
+
+.notice-back {
+    border: 1px solid var(--hairline-color);
+    color: var(--body-fg);
+}
+
+.notice-add {
+    background: var(--button-bg);
+    color: var(--button-fg) !important;
+}
+
+.notice-search {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.notice-search input {
+    flex: 1;
+    min-width: 0;
+    padding: 11px;
+    border: 1px solid var(--hairline-color);
+    border-radius: 8px;
+    background: var(--body-bg);
+    color: var(--body-fg);
+}
+
+.notice-search button {
+    padding: 10px 18px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--button-bg);
+    color: var(--button-fg);
+    cursor: pointer;
+}
+
+.notice-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--hairline-color);
+    border-radius: 12px;
+    background: var(--body-bg);
+}
+
+.notice-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 750px;
+}
+
+.notice-table th,
+.notice-table td {
+    padding: 15px;
+    text-align: left;
+    border-bottom: 1px solid var(--hairline-color);
+}
+
+.notice-table th {
+    background: var(--darkened-bg);
+    font-weight: 750;
+}
+
+.notice-table tr:last-child td {
+    border-bottom: 0;
+}
+
+.notice-status {
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.status-active {
+    color: #15803d;
+    background: #dcfce7;
+}
+
+.status-inactive {
+    color: #b91c1c;
+    background: #fee2e2;
+}
+
+.notice-empty {
+    padding: 30px;
+    text-align: center;
+    color: var(--body-quiet-color);
+}
+</style>
+
+<div class="notice-page">
+
+    <div class="notice-heading">
+        <h1>Overall Notices</h1>
+        <p>All notices published across every department.</p>
+    </div>
+
+    <div class="notice-toolbar">
+        <a href="{{ back_url }}" class="notice-back">← Dashboard</a>
+        <a href="{{ add_url }}" class="notice-add">+ Add Notice</a>
+    </div>
+
+    <form method="GET" class="notice-search">
+        <input type="text" name="q"
+               value="{{ search_query }}"
+               placeholder="Search title, content, department or creator...">
+        <button type="submit">Search</button>
+    </form>
+
+    <div class="notice-table-wrap">
+        <table class="notice-table">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Audience</th>
+                    <th>Department</th>
+                    <th>Created By</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for notice in notices %}
+                <tr>
+                    <td>
+                        <a href="{% url 'admin:notices_notice_change' notice.pk %}">
+                            {{ notice.title }}
+                        </a>
+                    </td>
+                    <td>{{ notice.get_audience_display }}</td>
+                    <td>{{ notice.get_department_display|default:"All Departments" }}</td>
+                    <td>{{ notice.created_by.username }}</td>
+                    <td>{{ notice.created_at|date:"d M Y, h:i A" }}</td>
+                    <td>
+                        {% if notice.is_active %}
+                            <span class="notice-status status-active">Active</span>
+                        {% else %}
+                            <span class="notice-status status-inactive">Inactive</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="notice-empty">
+                        No notices found.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+{% endblock %}

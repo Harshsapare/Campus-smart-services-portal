@@ -1,0 +1,520 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    .attendance-page {
+        max-width: 1150px;
+        margin: 30px auto;
+        padding: 20px;
+    }
+
+    .attendance-header {
+        margin-bottom: 25px;
+    }
+
+    .attendance-header h1 {
+        font-size: 28px;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+
+    .attendance-header p {
+        color: #64748b;
+        margin: 0;
+    }
+
+    .attendance-cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+        gap: 18px;
+        margin-bottom: 25px;
+    }
+
+    .attendance-card {
+        background: var(--body-bg, #ffffff);
+        border: 1px solid var(--border-color, #e2e8f0);
+        border-radius: 14px;
+        padding: 22px;
+        box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+    }
+
+    .attendance-card small {
+        display: block;
+        color: #64748b;
+        margin-bottom: 10px;
+        font-size: 13px;
+    }
+
+    .attendance-card h2 {
+        font-size: 27px;
+        margin: 0;
+        font-weight: 700;
+    }
+
+    .attendance-card.present h2 {
+        color: #16a34a;
+    }
+
+    .attendance-card.absent h2 {
+        color: #dc2626;
+    }
+
+    .attendance-card.percentage h2 {
+        color: #2563eb;
+    }
+
+    .attendance-section {
+        background: var(--body-bg, #ffffff);
+        border: 1px solid var(--border-color, #e2e8f0);
+        border-radius: 14px;
+        padding: 22px;
+        margin-bottom: 22px;
+    }
+
+    .attendance-section h2 {
+        font-size: 19px;
+        margin: 0 0 18px;
+    }
+
+    .filter-form {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+        gap: 16px;
+        align-items: end;
+    }
+
+    .filter-group label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 8px;
+        color: #64748b;
+    }
+
+    .filter-group select,
+    .filter-group input {
+        width: 100%;
+        padding: 11px 12px;
+        border: 1px solid var(--border-color, #cbd5e1);
+        border-radius: 8px;
+        background: var(--body-bg, #ffffff);
+        color: var(--text-color, inherit);
+        font-size: 14px;
+        box-sizing: border-box;
+    }
+
+    .filter-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .filter-button,
+    .reset-button {
+        display: inline-block;
+        padding: 11px 18px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        text-align: center;
+    }
+
+    .filter-button {
+        border: none;
+        background: #2563eb;
+        color: white;
+    }
+
+    .reset-button {
+        border: 1px solid var(--border-color, #cbd5e1);
+        color: inherit;
+        background: transparent;
+    }
+
+    .filter-error {
+        color: #dc2626;
+        margin-top: 14px;
+        font-size: 14px;
+    }
+
+    .progress-track {
+        height: 12px;
+        background: #e2e8f0;
+        border-radius: 20px;
+        overflow: hidden;
+        margin: 15px 0;
+    }
+
+    .progress-fill {
+        height: 100%;
+        border-radius: 20px;
+        background: #16a34a;
+    }
+
+    .attendance-warning {
+        background: #fff7ed;
+        border: 1px solid #fed7aa;
+        color: #9a3412;
+        border-radius: 10px;
+        padding: 15px;
+        margin-top: 18px;
+    }
+
+    .attendance-success {
+        background: #f0fdf4;
+        border: 1px solid #bbf7d0;
+        color: #166534;
+        border-radius: 10px;
+        padding: 15px;
+        margin-top: 18px;
+    }
+
+    .attendance-table-wrapper {
+        overflow-x: auto;
+    }
+
+    .attendance-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 600px;
+    }
+
+    .attendance-table th,
+    .attendance-table td {
+        padding: 13px 12px;
+        text-align: left;
+        border-bottom: 1px solid var(--border-color, #e2e8f0);
+    }
+
+    .attendance-table th {
+        color: #64748b;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .status-present {
+        color: #16a34a;
+        font-weight: 700;
+    }
+
+    .status-absent {
+        color: #dc2626;
+        font-weight: 700;
+    }
+
+    .activity-type {
+        display: inline-block;
+        padding: 4px 9px;
+        border-radius: 20px;
+        background: #eff6ff;
+        color: #1d4ed8;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .empty-message {
+        text-align: center;
+        padding: 25px;
+        color: #64748b;
+    }
+
+    @media (max-width: 600px) {
+        .attendance-page {
+            padding: 12px;
+            margin: 15px auto;
+        }
+
+        .attendance-header h1 {
+            font-size: 23px;
+        }
+
+        .attendance-section {
+            padding: 16px;
+        }
+    }
+</style>
+
+<div class="attendance-page">
+
+    <div class="attendance-header">
+        <h1>My Attendance</h1>
+        <p>View your semester attendance and subject-wise performance.</p>
+    </div>
+
+    {% if attendance_available %}
+
+        <!-- Semester and Date Filters -->
+        <div class="attendance-section">
+            <h2>Filter Attendance</h2>
+
+            <form method="GET" class="filter-form">
+
+                <div class="filter-group">
+                    <label for="semester">Select Semester</label>
+                    <select name="semester" id="semester">
+                        {% for option in semester_options %}
+                            <option
+                                value="{{ option.number }}"
+                                {% if option.number == semester %}selected{% endif %}
+                            >
+                                {{ option.label }}
+                                {% if option.number == current_semester %}
+                                    (Current)
+                                {% endif %}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="from_date">From Date</label>
+                    <input
+                        type="date"
+                        name="from_date"
+                        id="from_date"
+                        value="{{ from_date }}"
+                    >
+                </div>
+
+                <div class="filter-group">
+                    <label for="to_date">To Date</label>
+                    <input
+                        type="date"
+                        name="to_date"
+                        id="to_date"
+                        value="{{ to_date }}"
+                    >
+                </div>
+
+                <div class="filter-actions">
+                    <button type="submit" class="filter-button">
+                        Apply Filters
+                    </button>
+
+                    <a href="{{ request.path }}" class="reset-button">
+                        Reset
+                    </a>
+                </div>
+
+            </form>
+
+            {% if date_filter_error %}
+                <div class="filter-error">
+                    Please enter valid dates. From Date must not be later than To Date.
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="attendance-section">
+            <h2>Semester {{ semester }}</h2>
+
+            <p>
+                {% if semester == 8 %}
+                    Your attendance includes Project Work and Internship activities.
+                {% else %}
+                    Your attendance is calculated using submitted attendance
+                    records for conducted classes.
+                {% endif %}
+            </p>
+        </div>
+
+        <div class="attendance-cards">
+
+            <div class="attendance-card">
+                <small>Total Classes / Activities</small>
+                <h2>{{ total_classes }}</h2>
+            </div>
+
+            <div class="attendance-card present">
+                <small>Present</small>
+                <h2>{{ present_classes }}</h2>
+            </div>
+
+            <div class="attendance-card absent">
+                <small>Absent</small>
+                <h2>{{ absent_classes }}</h2>
+            </div>
+
+            <div class="attendance-card percentage">
+                <small>Attendance Percentage</small>
+                <h2>{{ percentage|floatformat:2 }}%</h2>
+            </div>
+
+        </div>
+
+        <div class="attendance-section">
+            <h2>Overall Attendance</h2>
+
+            <div class="progress-track">
+                <div
+                    class="progress-fill"
+                    style="width: {% if percentage > 100 %}100{% elif percentage < 0 %}0{% else %}{{ percentage }}{% endif %}%;">
+                </div>
+            </div>
+
+            <p>
+                Attendance: <strong>{{ percentage|floatformat:2 }}%</strong>
+                &nbsp; | &nbsp;
+                Required attendance: <strong>75%</strong>
+            </p>
+
+            {% if total_classes == 0 %}
+                <div class="empty-message">
+                    No attendance calculations are available for this selection.
+                </div>
+            {% elif percentage >= 75 %}
+                <div class="attendance-success">
+                    <strong>Good progress!</strong>
+                    You have reached the minimum 75% attendance requirement.
+                </div>
+            {% else %}
+                <div class="attendance-warning">
+                    <strong>Attendance below 75%.</strong>
+                    You need to attend
+                    <strong>{{ required_classes }}</strong>
+                    consecutive classes or activities without absence to reach 75%,
+                    based on your current attendance.
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="attendance-section">
+            <h2>
+                {% if semester == 8 %}
+                    Project and Internship Attendance
+                {% else %}
+                    Subject-wise Attendance
+                {% endif %}
+            </h2>
+
+            {% if subject_summary %}
+                <div class="attendance-table-wrapper">
+                    <table class="attendance-table">
+                        <thead>
+                            <tr>
+                                <th>Subject / Activity</th>
+                                <th>Total Classes / Activities</th>
+                                <th>Present</th>
+                                <th>Absent</th>
+                                <th>Percentage</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for item in subject_summary %}
+                                <tr>
+                                    <td>{{ item.subject }}</td>
+                                    <td>{{ item.total_classes }}</td>
+                                    <td class="status-present">
+                                        {{ item.present_classes }}
+                                    </td>
+                                    <td class="status-absent">
+                                        {{ item.absent_classes }}
+                                    </td>
+                                    <td>
+                                        {{ item.percentage|floatformat:2 }}%
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-message">
+                    No subject-wise or activity attendance records available yet.
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="attendance-section">
+            <h2>Attendance History</h2>
+
+            {% if records %}
+                <div class="attendance-table-wrapper">
+                    <table class="attendance-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Type</th>
+                                <th>Subject / Activity</th>
+                                <th>Period / Time</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for record in records %}
+                                <tr>
+                                    <td>
+                                        {{ record.session.session_date|date:"d M Y" }}
+                                    </td>
+
+                                    <td>
+                                        {% if record.session.timetable.timetable_type == "PROJECT" %}
+                                            <span class="activity-type">Project Work</span>
+                                        {% elif record.session.timetable.timetable_type == "INTERNSHIP" %}
+                                            <span class="activity-type">Internship</span>
+                                        {% else %}
+                                            <span class="activity-type">Regular Class</span>
+                                        {% endif %}
+                                    </td>
+
+                                    <td>
+                                        {% if record.session.timetable.timetable_type == "CLASS" %}
+                                            {{ record.session.timetable.subject.subject_name }}
+                                        {% else %}
+                                            {{ record.session.timetable.title|default:record.session.timetable.subject.subject_name }}
+                                        {% endif %}
+                                    </td>
+
+                                    <td>
+                                        {% if record.session.timetable.period %}
+                                            {{ record.session.timetable.get_period_display }}
+                                        {% elif record.session.timetable.start_time %}
+                                            {{ record.session.timetable.start_time|time:"h:i A" }}
+                                            {% if record.session.timetable.end_time %}
+                                                - {{ record.session.timetable.end_time|time:"h:i A" }}
+                                            {% endif %}
+                                        {% else %}
+                                            -
+                                        {% endif %}
+                                    </td>
+
+                                    <td>
+                                        {% if record.status == "PRESENT" %}
+                                            <span class="status-present">Present</span>
+                                        {% elif record.status == "ABSENT" %}
+                                            <span class="status-absent">Absent</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-message">
+                    No attendance records available for the selected semester and dates.
+                </div>
+            {% endif %}
+        </div>
+
+    {% else %}
+
+        <div class="attendance-section">
+            <div class="empty-message">
+                <h2>Attendance Not Available</h2>
+                <p>
+                    Your semester attendance calendar has not been configured
+                    yet. Please check again later.
+                </p>
+            </div>
+        </div>
+
+    {% endif %}
+
+</div>
+{% endblock %}

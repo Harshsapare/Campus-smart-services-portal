@@ -1,0 +1,280 @@
+
+{% extends "base.html" %}
+
+{% block title %}Staff Attendance | Select Year{% endblock %}
+
+{% block content %}
+
+<style>
+    .attendance-year-page {
+        background: #f5f8f6;
+        color: #263b32;
+        min-height: 100%;
+        padding: 35px 22px;
+        font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+    .attendance-year-page * {
+        box-sizing: border-box;
+    }
+
+    .attendance-year-page .main-container {
+        max-width: 1250px;
+        margin: 0 auto;
+        width: 100%;
+    }
+
+    .attendance-year-page .dashboard-back {
+        margin-bottom: 30px;
+    }
+
+    .attendance-year-page .back-button {
+        display: inline-block;
+        padding: 11px 19px;
+        border: 1px solid #078344;
+        border-radius: 7px;
+        color: #078344;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+        background: #ffffff;
+        transition: 0.2s;
+    }
+
+    .attendance-year-page .back-button:hover {
+        background: #eaf6ee;
+    }
+
+    .attendance-year-page .page-heading {
+        margin-bottom: 25px;
+        text-align: center;
+    }
+
+    .attendance-year-page .page-heading h1 {
+        color: #173c2b;
+        font-size: 27px;
+        margin-bottom: 8px;
+    }
+
+    .attendance-year-page .page-heading p {
+        color: #78877e;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    .attendance-year-page .date-card {
+        background: #ffffff;
+        border: 1px solid #e1ebe4;
+        border-left: 4px solid #078344;
+        border-radius: 9px;
+        padding: 17px;
+        margin-bottom: 25px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .attendance-year-page .date-label {
+        font-size: 13px;
+        color: #829087;
+    }
+
+    .attendance-year-page .date-value {
+        color: #244a35;
+        font-size: 16px;
+        font-weight: 700;
+    }
+
+    .attendance-year-page .section-title {
+        color: #244a35;
+        font-size: 18px;
+        font-weight: 700;
+        margin-bottom: 16px;
+    }
+
+    .attendance-year-page .year-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 15px;
+    }
+
+    .attendance-year-page .year-card {
+        background: #ffffff;
+        border: 1px solid #e1ebe4;
+        border-top: 4px solid #078344;
+        border-radius: 11px;
+        padding: 22px;
+        text-decoration: none;
+        color: inherit;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        min-height: 180px;
+        transition: 0.2s ease;
+    }
+
+    .attendance-year-page .year-card:hover {
+        border-color: #078344;
+        transform: translateY(-3px);
+        box-shadow: 0 7px 20px rgba(15, 90, 50, 0.09);
+    }
+
+    .attendance-year-page .year-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 12px;
+        background: #e8f6ed;
+        color: #078344;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 25px;
+        margin-bottom: 15px;
+    }
+
+    .attendance-year-page .year-name {
+        font-size: 18px;
+        font-weight: 650;
+        color: #244a35;
+        margin-bottom: 7px;
+    }
+
+    .attendance-year-page .year-description {
+        font-size: 13px;
+        color: #87938b;
+    }
+
+    .attendance-year-page .arrow {
+        color: #078344;
+        font-size: 25px;
+        font-weight: 600;
+        margin-top: 12px;
+    }
+
+    .attendance-year-page .empty-message {
+        background: #ffffff;
+        border: 1px solid #e1ebe4;
+        border-radius: 10px;
+        padding: 30px;
+        color: #78877e;
+        text-align: center;
+    }
+
+    @media (max-width: 900px) {
+        .attendance-year-page .year-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 750px) {
+        .attendance-year-page {
+            padding: 25px 14px;
+        }
+
+        .attendance-year-page .page-heading h1 {
+            font-size: 24px;
+        }
+
+        .attendance-year-page .info-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 550px) {
+        .attendance-year-page .year-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .attendance-year-page .date-card {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+    }
+</style>
+
+<div class="attendance-year-page">
+
+    <main class="main-container">
+
+        <!-- Back to Dashboard -->
+        <div class="dashboard-back">
+            <a href="{% url 'staff_dashboard' %}" class="back-button">
+                ← Back to Dashboard
+            </a>
+        </div>
+
+        <!-- Page Heading -->
+        <div class="page-heading">
+            <h1>📋 Staff Attendance</h1>
+
+            <p>
+                Select your academic year to view the current semester
+                and mark student attendance.
+            </p>
+        </div>
+
+        <!-- Today's Date -->
+        <div class="date-card">
+
+            <div class="date-label">
+                Attendance Date
+            </div>
+
+            <div class="date-value">
+                {{ today|date:"l, d F Y" }}
+            </div>
+
+        </div>
+
+        <!-- Academic Year Selection -->
+        <h2 class="section-title">
+            Select Academic Year
+        </h2>
+
+        {% if year_options %}
+
+            <div class="year-grid">
+
+                {% for year in year_options %}
+
+                    <a class="year-card"
+                       href="{% url 'attendance:staff_mark' %}?year={{ year.number }}">
+
+                        <div class="year-icon">
+                            🎓
+                        </div>
+
+                        <div class="year-name">
+                            {{ year.label }}
+                        </div>
+
+                        <div class="year-description">
+                            View current semester
+                        </div>
+
+                        <div class="arrow">
+                            →
+                        </div>
+
+                    </a>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-message">
+                No academic years are currently available for attendance.
+            </div>
+
+        {% endif %}
+
+    </main>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,229 @@
+
+{% load i18n static %}
+
+<button class="sticky toggle-nav-sidebar" id="toggle-nav-sidebar"
+        aria-label="{% translate 'Toggle navigation' %}"
+        aria-expanded="true">
+    <span class="toggle-nav-sidebar-icon">☰</span>
+</button>
+
+<nav class="sticky" id="nav-sidebar" aria-label="{% translate 'Sidebar' %}">
+
+    <a href="{% url 'admin:index' %}" class="sidebar-home">
+        <span>🏠 Home</span>
+    </a>
+
+    <input type="search" id="nav-filter"
+           placeholder="{% translate 'Start typing to filter…' %}"
+           aria-label="{% translate 'Filter navigation items' %}">
+
+    {% if available_apps %}
+
+        {% for app in available_apps %}
+
+            {% if app.app_label != "attendance" %}
+                <details class="sidebar-app"
+                         data-app-label="{{ app.app_label }}">
+
+                    <summary class="sidebar-app-heading">
+                        <span>{{ app.name }}</span>
+                        <span class="sidebar-arrow">▼</span>
+                    </summary>
+
+                    <div class="sidebar-app-models">
+                        {% for model in app.models %}
+                            <div class="sidebar-model">
+                                {% if model.admin_url %}
+                                    <a href="{{ model.admin_url }}">
+                                        {{ model.name }}
+                                    </a>
+                                {% else %}
+                                    <span>{{ model.name }}</span>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                </details>
+            {% endif %}
+
+            {% if app.app_label == "accounts" %}
+                {% if request.user.is_superuser or request.user.is_staff %}
+                    <details class="sidebar-app"
+                             data-app-label="attendance">
+
+                        <summary class="sidebar-app-heading">
+                            <span>Attendance</span>
+                            <span class="sidebar-arrow">▼</span>
+                        </summary>
+
+                        <div class="sidebar-app-models">
+
+                            <div class="sidebar-model">
+                                <a href="{% url 'admin_attendance_records' %}">
+                                    Attendance Records
+                                </a>
+                            </div>
+
+                            <div class="sidebar-model">
+                                <a href="{% url 'admin_manage_attendance' %}">
+                                    Manage Attendance
+                                </a>
+                            </div>
+
+                        </div>
+                    </details>
+                {% endif %}
+            {% endif %}
+
+        {% endfor %}
+
+    {% endif %}
+
+    {% if not available_apps %}
+        {% if not request.user.is_superuser and not request.user.is_staff %}
+            <p>{% translate "You don't have permission to view or edit anything." %}</p>
+        {% endif %}
+    {% endif %}
+
+</nav>
+
+<style>
+    #nav-sidebar {
+        padding: 12px;
+    }
+
+    .sidebar-home {
+        display: block;
+        padding: 12px 10px;
+        margin-bottom: 12px;
+        border-radius: 6px;
+        font-weight: 700;
+        text-decoration: none !important;
+        color: var(--body-fg);
+        border-bottom: 1px solid var(--hairline-color);
+    }
+
+    .sidebar-home:hover {
+        background: var(--darkened-bg);
+        color: var(--link-hover-color);
+    }
+
+    .sidebar-app {
+        margin-bottom: 8px;
+        border-bottom: 1px solid var(--hairline-color);
+    }
+
+    .sidebar-app-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 10px;
+        cursor: pointer;
+        font-weight: 700;
+        list-style: none;
+    }
+
+    .sidebar-app-heading::-webkit-details-marker {
+        display: none;
+    }
+
+    .sidebar-arrow {
+        font-size: 12px;
+        transition: transform 0.2s ease;
+    }
+
+    .sidebar-app[open] .sidebar-arrow {
+        transform: rotate(180deg);
+    }
+
+    .sidebar-app-models {
+        padding: 0 0 10px 14px;
+    }
+
+    .sidebar-model {
+        padding: 7px 8px;
+    }
+
+    .sidebar-model a {
+        text-decoration: none;
+        color: var(--body-fg);
+    }
+
+    .sidebar-model a:hover {
+        color: var(--link-hover-color);
+    }
+
+    .sidebar-model a[aria-current="page"] {
+        font-weight: 700;
+        color: var(--link-selected-fg);
+    }
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const currentPath = window.location.pathname.toLowerCase();
+    const appSections = document.querySelectorAll(".sidebar-app");
+
+    appSections.forEach(function (app) {
+
+        const appLabel = (app.dataset.appLabel || "").toLowerCase();
+        let isCurrentApp = false;
+
+        if (
+            appLabel === "attendance" &&
+            currentPath.startsWith("/admin/attendance/")
+        ) {
+            isCurrentApp = true;
+        }
+
+        const modelLinks = app.querySelectorAll(".sidebar-model a");
+
+        modelLinks.forEach(function (link) {
+
+            const modelPath = new URL(
+                link.href,
+                window.location.origin
+            ).pathname.toLowerCase();
+
+            if (
+                currentPath === modelPath ||
+                currentPath.startsWith(modelPath + "/")
+            ) {
+                isCurrentApp = true;
+                link.setAttribute("aria-current", "page");
+            }
+
+        });
+
+        app.open = isCurrentApp;
+
+    });
+
+    const filter = document.getElementById("nav-filter");
+
+    if (filter) {
+        filter.addEventListener("input", function () {
+
+            const search = this.value.toLowerCase();
+
+            appSections.forEach(function (app) {
+
+                const matches = app.textContent
+                    .toLowerCase()
+                    .includes(search);
+
+                app.style.display = matches ? "" : "none";
+
+                if (search && matches) {
+                    app.open = true;
+                }
+
+            });
+
+        });
+    }
+
+});
+</script>

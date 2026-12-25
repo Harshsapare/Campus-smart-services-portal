@@ -1,0 +1,139 @@
+
+{% extends "admin/change_form.html" %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+#content {
+    max-width: 1450px;
+    margin: 0 auto;
+}
+
+#content-main {
+    width: 100%;
+}
+
+.object-tools {
+    margin-bottom: 18px;
+}
+
+fieldset.module {
+    border: 1px solid var(--hairline-color);
+    border-radius: 13px;
+    margin: 18px 0;
+    padding: 20px;
+    background: var(--body-bg);
+    box-shadow: 0 3px 12px rgba(0,0,0,.035);
+}
+
+fieldset.module h2 {
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 15px;
+    font-weight: 750;
+    margin: -5px -5px 20px;
+}
+
+.form-row {
+    padding: 14px 12px !important;
+    border-bottom: 1px solid var(--hairline-color);
+}
+
+.form-row:last-child {
+    border-bottom: 0;
+}
+
+.form-row label {
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--body-fg);
+}
+
+.form-row input[type="text"],
+.form-row input[type="number"],
+.form-row input[type="email"],
+.form-row select,
+.form-row textarea {
+    width: 100%;
+    max-width: 750px;
+    box-sizing: border-box;
+    padding: 11px 13px;
+    border: 1px solid var(--hairline-color);
+    border-radius: 8px;
+    background: var(--body-bg);
+    color: var(--body-fg);
+    font-size: 13px;
+}
+
+.form-row textarea {
+    min-height: 115px;
+    resize: vertical;
+}
+
+.form-row input:focus,
+.form-row select:focus,
+.form-row textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(30, 120, 200, .10);
+}
+
+.aligned .vTextField,
+.aligned .vLargeTextField {
+    max-width: 750px;
+}
+
+.submit-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 16px !important;
+    border: 1px solid var(--hairline-color);
+    border-radius: 12px;
+    background: var(--body-bg);
+}
+
+.submit-row input {
+    padding: 11px 20px !important;
+    border-radius: 8px !important;
+    font-weight: 700 !important;
+    cursor: pointer;
+}
+
+.submit-row input.default {
+    background: var(--button-bg) !important;
+}
+
+.submit-row input:hover {
+    opacity: .88;
+}
+
+.deletelink {
+    border-radius: 8px !important;
+    padding: 10px 16px !important;
+}
+
+#content-main .readonly {
+    color: var(--body-quiet-color);
+    font-size: 13px;
+}
+
+@media(max-width: 767px) {
+    fieldset.module {
+        padding: 12px;
+    }
+
+    .form-row {
+        padding: 12px 5px !important;
+    }
+
+    .submit-row {
+        flex-direction: column;
+    }
+
+    .submit-row input {
+        width: 100%;
+    }
+}
+</style>
+{% endblock %}

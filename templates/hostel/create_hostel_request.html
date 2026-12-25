@@ -38,4 +38,36 @@
         </a>
     </p>
 </div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const floorSelect = document.getElementById("id_floor");
+    const roomSelect = document.getElementById("id_room_number");
+
+    function updateRooms() {
+        const floor = parseInt(floorSelect.value);
+
+        roomSelect.innerHTML = "";
+
+        const defaultOption = document.createElement("option");
+        defaultOption.value = "";
+        defaultOption.textContent = "Select a room";
+        roomSelect.appendChild(defaultOption);
+
+        if (!floor) return;
+
+        const start = floor * 100 + 1;
+        const end = start + 25;
+
+        for (let room = start; room < end; room++) {
+            const option = document.createElement("option");
+            option.value = room;
+            option.textContent = room;
+            roomSelect.appendChild(option);
+        }
+    }
+
+    floorSelect.addEventListener("change", updateRooms);
+});
+</script>
 {% endblock %}

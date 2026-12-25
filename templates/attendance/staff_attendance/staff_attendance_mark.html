@@ -1,0 +1,356 @@
+
+{% extends "base.html" %}
+
+{% block title %}Staff Attendance | Take Roll{% endblock %}
+
+{% block content %}
+
+<style>
+    .attendance-mark-page {
+        background: #f5f8f6;
+        color: #263b32;
+        min-height: 100%;
+        padding: 35px 22px;
+        font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+    .attendance-mark-page * {
+        box-sizing: border-box;
+    }
+
+    .attendance-mark-page .main-container {
+        max-width: 1250px;
+        margin: 0 auto;
+        width: 100%;
+    }
+
+    .attendance-mark-page .dashboard-back {
+        margin-bottom: 30px;
+    }
+
+    .attendance-mark-page .back-button {
+        display: inline-block;
+        padding: 11px 19px;
+        border: 1px solid #078344;
+        border-radius: 7px;
+        color: #078344;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+        background: #ffffff;
+    }
+
+    .attendance-mark-page .back-button:hover {
+        background: #eaf6ee;
+    }
+
+    .attendance-mark-page .page-heading {
+        margin-bottom: 25px;
+    }
+
+    .attendance-mark-page .page-heading h1 {
+        color: #173c2b;
+        font-size: 27px;
+        margin-bottom: 8px;
+    }
+
+    .attendance-mark-page .page-heading p {
+        color: #78877e;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    .attendance-mark-page .info-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    .attendance-mark-page .info-card {
+        background: #ffffff;
+        border: 1px solid #e1ebe4;
+        border-left: 4px solid #078344;
+        border-radius: 9px;
+        padding: 17px;
+    }
+
+    .attendance-mark-page .info-label {
+        font-size: 13px;
+        color: #829087;
+        margin-bottom: 7px;
+    }
+
+    .attendance-mark-page .info-value {
+        color: #244a35;
+        font-size: 16px;
+        font-weight: 700;
+    }
+
+    .attendance-mark-page .selection-card {
+        background: #ffffff;
+        border: 1px solid #e1ebe4;
+        border-radius: 11px;
+        padding: 22px;
+        margin-bottom: 25px;
+    }
+
+    .attendance-mark-page .section-title {
+        color: #244a35;
+        font-size: 18px;
+        font-weight: 700;
+        margin-bottom: 16px;
+    }
+
+    .attendance-mark-page .form-row {
+        display: flex;
+        align-items: end;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+
+    .attendance-mark-page .form-group {
+        flex: 1;
+        min-width: 220px;
+    }
+
+    .attendance-mark-page .form-group label {
+        display: block;
+        color: #53675b;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+
+    .attendance-mark-page select {
+        width: 100%;
+        padding: 12px;
+        background: #ffffff;
+        border: 1px solid #d6e2da;
+        border-radius: 7px;
+        color: #34483b;
+        font-size: 14px;
+        outline: none;
+    }
+
+    .attendance-mark-page select:focus {
+        border-color: #078344;
+    }
+
+    .attendance-mark-page .view-button {
+        padding: 12px 22px;
+        background: #078344;
+        color: #ffffff;
+        border: none;
+        border-radius: 7px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .attendance-mark-page .view-button:hover {
+        background: #056b37;
+    }
+
+    .attendance-mark-page .empty-courses {
+        color: #78877e;
+        font-size: 13px;
+        margin-top: 9px;
+    }
+
+    @media (max-width: 750px) {
+        .attendance-mark-page {
+            padding: 25px 14px;
+        }
+
+        .attendance-mark-page .info-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .attendance-mark-page .page-heading h1 {
+            font-size: 24px;
+        }
+    }
+</style>
+
+<div class="attendance-mark-page">
+
+    <main class="main-container">
+
+        <div class="dashboard-back">
+            <a href="{% url 'attendance:staff_mark' %}"
+               class="back-button">
+                ← Back to Year Selection
+            </a>
+        </div>
+
+        <div class="page-heading">
+            <h1>📋 Take Attendance</h1>
+            <p>
+                Select the semester and course to view the students
+                and mark their attendance.
+            </p>
+        </div>
+
+        <div class="info-grid">
+
+            <div class="info-card">
+                <div class="info-label">Academic Year</div>
+                <div class="info-value">{{ academic_year }}</div>
+            </div>
+
+            <div class="info-card">
+                <div class="info-label">Selected Year</div>
+                <div class="info-value">{{ selected_year }} Year</div>
+            </div>
+
+            <div class="info-card">
+                <div class="info-label">Date</div>
+                <div class="info-value">
+                    {{ selected_date|date:"d M Y" }}
+                </div>
+            </div>
+
+        </div>
+
+        <section class="selection-card">
+
+            <h2 class="section-title">Select Course</h2>
+
+            <form method="GET"
+                  action="{% url 'attendance:staff_mark' %}"
+                  id="attendanceSelectionForm">
+
+                <input type="hidden"
+                       name="year"
+                       value="{{ selected_year }}">
+
+                <div class="form-row">
+
+                    <div class="form-group">
+
+                        <label for="semester">
+                            Current Semester
+                        </label>
+
+                        <select name="semester"
+                                id="semester"
+                                required
+                                onchange="this.form.submit()">
+
+                            <option value="">
+                                Select Semester
+                            </option>
+
+                            {% for semester in semester_options %}
+
+                                <option value="{{ semester.number }}"
+                                    {% if selected_semester == semester.number or not selected_semester and forloop.first %}selected{% endif %}>
+
+                                    {{ semester.label }}
+
+                                </option>
+
+                            {% empty %}
+
+                                <option value="" disabled>
+                                    No semesters available
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="timetable_id">
+                            Course / Timetable
+                        </label>
+
+                        <select name="timetable_id"
+                                id="timetable_id"
+                                required>
+
+                            <option value="">
+                                Select Course
+                            </option>
+
+                            {% for timetable in timetable_options %}
+
+                                <option value="{{ timetable.pk }}"
+                                    {% if selected_timetable and selected_timetable.pk == timetable.pk %}selected{% endif %}>
+
+                                    {% if timetable.timetable_type == "CLASS" %}
+                                        {{ timetable.subject.subject_name }}
+                                    {% else %}
+                                        {{ timetable.title|default:timetable.subject.subject_name }}
+                                    {% endif %}
+
+                                    — Period {{ timetable.period }}
+
+                                </option>
+
+                            {% empty %}
+
+                                <option value="" disabled>
+                                    No courses available for this semester today.
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                        {% if selected_semester and not timetable_options %}
+                            <p class="empty-courses">
+                                No timetable courses are scheduled for today in this semester.
+                            </p>
+                        {% endif %}
+
+                    </div>
+
+                    <div class="view-button-container">
+
+                        <button type="submit" class="view-button">
+                            View Students
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const semesterSelect = document.getElementById("semester");
+        const attendanceForm = document.getElementById("attendanceSelectionForm");
+
+        if (
+            semesterSelect &&
+            attendanceForm &&
+            !semesterSelect.value &&
+            semesterSelect.options.length > 1
+        ) {
+            const firstSemester = Array.from(semesterSelect.options).find(
+                option => option.value !== "" && !option.disabled
+            );
+
+            if (firstSemester) {
+                semesterSelect.value = firstSemester.value;
+                attendanceForm.submit();
+            }
+        }
+
+    });
+</script>
+
+{% endblock %}

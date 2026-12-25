@@ -1,0 +1,281 @@
+
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+    .hostel-detail-page {
+        max-width: 1100px;
+        margin: 25px auto;
+        color: var(--body-fg);
+    }
+
+    .detail-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    .detail-header h1 {
+        margin: 0;
+        font-size: 25px;
+        font-weight: 700;
+    }
+
+    .detail-header p {
+        margin: 7px 0 0;
+        color: var(--body-quiet-color);
+    }
+
+    .detail-card {
+        background: var(--body-bg);
+        border: 1px solid var(--hairline-color);
+        border-radius: 12px;
+        padding: 24px;
+        margin-bottom: 22px;
+        box-shadow: 0 3px 12px rgba(0,0,0,.04);
+    }
+
+    .detail-card h2 {
+        font-size: 17px;
+        margin: 0 0 20px;
+        padding-bottom: 13px;
+        border-bottom: 1px solid var(--hairline-color);
+    }
+
+    .detail-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 22px;
+    }
+
+    .detail-item small {
+        display: block;
+        color: var(--body-quiet-color);
+        margin-bottom: 7px;
+        font-size: 12px;
+    }
+
+    .detail-item strong {
+        font-size: 14px;
+        overflow-wrap: anywhere;
+    }
+
+    .description-box {
+        background: var(--darkened-bg);
+        border-radius: 8px;
+        padding: 17px;
+        line-height: 1.7;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+    .status-form {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .status-form select {
+        min-width: 190px;
+        padding: 10px;
+        border: 1px solid var(--border-color);
+        border-radius: 7px;
+        background: var(--body-bg);
+        color: var(--body-fg);
+    }
+
+    .save-button {
+        background: var(--button-bg);
+        color: var(--button-fg);
+        border: 0;
+        border-radius: 7px;
+        padding: 11px 20px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .save-button:hover {
+        background: var(--button-hover-bg);
+    }
+
+    .back-button {
+        display: inline-block;
+        padding: 10px 16px;
+        border: 1px solid var(--border-color);
+        border-radius: 7px;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .back-button:hover {
+        background: var(--darkened-bg);
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 20px;
+        background: var(--darkened-bg);
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    @media (max-width: 600px) {
+        .detail-card {
+            padding: 17px;
+        }
+
+        .detail-header h1 {
+            font-size: 21px;
+        }
+
+        .status-form {
+            align-items: stretch;
+            flex-direction: column;
+        }
+
+        .status-form select,
+        .save-button {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="hostel-detail-page">
+
+    <div class="detail-header">
+        <div>
+            <h1>Hostel Request #{{ hostel_request.id }}</h1>
+            <p>Review the student's request and manage its status.</p>
+        </div>
+
+        <a href="{{ back_url }}" class="back-button">
+            &larr; Back to Requests
+        </a>
+    </div>
+
+    <div class="detail-card">
+        <h2>Request Overview</h2>
+
+        <div class="detail-grid">
+            <div class="detail-item">
+                <small>Request ID</small>
+                <strong>#{{ hostel_request.id }}</strong>
+            </div>
+
+            <div class="detail-item">
+                <small>Complaint Category</small>
+                <strong>{{ hostel_request.get_request_type_display }}</strong>
+            </div>
+
+            <div class="detail-item">
+                <small>Current Status</small>
+                <div>
+                    <span class="status-badge">
+                        {{ hostel_request.get_status_display }}
+                    </span>
+                </div>
+            </div>
+
+            <div class="detail-item">
+                <small>Submitted On</small>
+                <strong>{{ hostel_request.created_at|date:"d M Y, h:i A" }}</strong>
+            </div>
+
+            <div class="detail-item">
+                <small>Last Updated</small>
+                <strong>{{ hostel_request.updated_at|date:"d M Y, h:i A" }}</strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="detail-card">
+        <h2>Student Information</h2>
+
+        <div class="detail-grid">
+            <div class="detail-item">
+                <small>Student Name</small>
+                <strong>
+                    {{ hostel_request.student.get_full_name|default:hostel_request.student.username }}
+                </strong>
+            </div>
+
+            <div class="detail-item">
+                <small>Username</small>
+                <strong>{{ hostel_request.student.username }}</strong>
+            </div>
+
+            <div class="detail-item">
+                <small>Email Address</small>
+                <strong>{{ hostel_request.student.email|default:"Not available" }}</strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="detail-card">
+        <h2>Hostel & Room Information</h2>
+
+        <div class="detail-grid">
+            <div class="detail-item">
+                <small>Hostel Number</small>
+                <strong>{{ hostel_request.hostel_number|default:"Not available" }}</strong>
+            </div>
+
+            <div class="detail-item">
+                <small>Hostel Name</small>
+                <strong>{{ hostel_request.hostel_name }}</strong>
+            </div>
+
+            <div class="detail-item">
+                <small>Floor</small>
+                <strong>{{ hostel_request.get_floor_display|default:"Not available" }}</strong>
+            </div>
+
+            <div class="detail-item">
+                <small>Room Number</small>
+                <strong>{{ hostel_request.room_number }}</strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="detail-card">
+        <h2>Request Description</h2>
+
+        <div class="description-box">{{ hostel_request.description }}</div>
+    </div>
+
+    <div class="detail-card">
+        <h2>Update Request Status</h2>
+
+        <form method="POST" class="status-form">
+            {% csrf_token %}
+
+            <select name="status" required>
+                {% for value, label in status_choices %}
+                    <option value="{{ value }}"
+                        {% if hostel_request.status == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <button type="submit" class="save-button">
+                Save Status
+            </button>
+        </form>
+    </div>
+
+    <a href="{{ back_url }}" class="back-button">
+        &larr; Back to Requests
+    </a>
+
+</div>
+{% endblock %}

@@ -1,0 +1,149 @@
+
+{% extends "admin/change_form.html" %}
+
+{% block extrastyle %}
+    {{ block.super }}
+    <style>
+        /* Page heading */
+        #content h1 {
+            font-size: 25px;
+            font-weight: 700;
+            color: var(--body-fg);
+            margin-bottom: 20px;
+        }
+
+        /* Back button */
+        .event-back-wrapper {
+            display: flex;
+            align-items: center;
+            margin-bottom: 22px;
+        }
+
+        .event-back-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 10px 20px;
+            background: #334155;
+            color: #ffffff !important;
+            text-decoration: none !important;
+            border-radius: 9px;
+            font-size: 14px;
+            font-weight: 600;
+            border: 1px solid #334155;
+            transition: all 0.2s ease;
+            box-shadow: 0 3px 8px rgba(15, 23, 42, 0.12);
+        }
+
+        .event-back-button:hover {
+            background: #1e293b;
+            border-color: #1e293b;
+            color: #ffffff !important;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 12px rgba(15, 23, 42, 0.18);
+        }
+
+        .event-back-button:active {
+            transform: translateY(0);
+        }
+
+        .event-back-icon {
+            font-size: 18px;
+            line-height: 1;
+        }
+
+        /* Form layout */
+        #content-main {
+            max-width: 1050px;
+        }
+
+        #content-main .module {
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+        }
+
+        #content-main .module h2 {
+            padding: 15px 20px;
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        #content-main .form-row {
+            padding: 14px 20px;
+        }
+
+        #content-main .form-row label {
+            font-weight: 600;
+        }
+
+        /* Input fields */
+        #content-main input:not([type="checkbox"]):not([type="radio"]),
+        #content-main select,
+        #content-main textarea {
+            border-radius: 7px;
+            padding: 9px 11px;
+            border: 1px solid var(--border-color);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        #content-main input:focus,
+        #content-main select:focus,
+        #content-main textarea:focus {
+            border-color: #3b82f6;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+        }
+
+        /* Save buttons */
+        .submit-row {
+            padding: 18px 20px;
+            border-radius: 0 0 12px 12px;
+        }
+
+        .submit-row input {
+            border-radius: 8px;
+            padding: 10px 20px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .submit-row input:hover {
+            transform: translateY(-1px);
+            filter: brightness(1.08);
+        }
+
+        @media (max-width: 767px) {
+            #content h1 {
+                font-size: 21px;
+            }
+
+            .event-back-button {
+                padding: 9px 15px;
+            }
+
+            #content-main .form-row {
+                padding: 12px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .event-back-button,
+            .submit-row input {
+                transition: none;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block content_title %}
+    <div class="event-back-wrapper">
+        <a href="{{ back_url }}" class="event-back-button">
+            <span class="event-back-icon">←</span>
+            Back to Event Registrations
+        </a>
+    </div>
+    {{ block.super }}
+{% endblock %}

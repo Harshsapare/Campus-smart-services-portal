@@ -4,21 +4,86 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>{% block title %}Campus Smart Services Portal{% endblock %}</title>
+
     {% load static %}
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
 
     <style>
+        html {
+            min-height: 100%;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Main Navigation */
+        .navbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 17px 5%;
+            background: #101a3b;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .logo {
+            color: white;
+            font-size: 21px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            cursor: default;
+            white-space: nowrap;
+        }
+
+        .navbar nav {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 20px;
+        }
+
+        .navbar nav a {
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            transition: color 0.2s ease;
+        }
+
+        .navbar nav a:hover {
+            color: #bfdbfe;
+        }
+
+        .portal-status {
+            padding: 9px 16px;
+            border: 1px solid rgba(255,255,255,.25);
+            border-radius: 30px;
+            background: rgba(255,255,255,.10);
+            color: #dbeafe;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1.3px;
+        }
+
+        /* Logout Button */
         .nav-logout {
             background: #dc2626;
             color: white;
             border: none;
             padding: 9px 18px;
-            border-radius: 7px;
-            font-size: 14px;
+            border-radius: 6px;
+            font-size: 13px;
             font-weight: 600;
             cursor: pointer;
-            transition: background 0.2s ease, transform 0.2s ease;
+            transition: .2s ease;
         }
 
         .nav-logout:hover {
@@ -31,7 +96,183 @@
             margin: 0;
         }
 
-        /* Hide duplicate website header and footer inside Android app */
+        /* Staff Profile Navigation */
+        .staff-profile-link {
+            padding: 8px 13px;
+            border: 1px solid rgba(255,255,255,.22);
+            border-radius: 6px;
+            background: rgba(255,255,255,.08);
+        }
+
+        .staff-profile-link:hover {
+            background: rgba(255,255,255,.15);
+        }
+
+        /* Default Layout */
+        main.container {
+            flex: 1 0 auto;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        /* Student Dashboard Full Width */
+        main.student-page-container {
+            width: 100% !important;
+            max-width: none !important;
+            min-width: 0;
+            margin: 0 !important;
+            padding: 0 !important;
+            flex: 1 0 auto;
+            box-sizing: border-box;
+        }
+
+        main.student-page-container .student-dashboard {
+            width: 100%;
+            max-width: none;
+            margin: 0;
+            padding: 30px clamp(20px, 4vw, 65px) 50px;
+            box-sizing: border-box;
+        }
+
+        /* Staff Dashboard Full Width */
+        main.staff-page-container {
+            width: 100% !important;
+            max-width: none !important;
+            min-width: 0;
+            box-sizing: border-box;
+            margin: 0 !important;
+            padding: 0 !important;
+            flex: 1 0 auto;
+        }
+
+        /* ==========================================
+           STUDENT NAVIGATION ONLY
+        ========================================== */
+
+        body:has(main.student-page-container) .navbar {
+            padding: 16px 5%;
+            background: #101a3b;
+        }
+
+        body:has(main.student-page-container) .navbar nav {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        body:has(main.student-page-container) .navbar nav > a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 17px;
+            color: #eaf1ff;
+            background: rgba(255,255,255,.07);
+            border: 1px solid rgba(255,255,255,.13);
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 650;
+            text-decoration: none;
+            transition: all .2s ease;
+        }
+
+        body:has(main.student-page-container) .navbar nav > a:hover {
+            color: #ffffff;
+            background: rgba(255,255,255,.16);
+            border-color: rgba(255,255,255,.28);
+            transform: translateY(-2px);
+        }
+
+        body:has(main.student-page-container) .navbar nav form {
+            margin: 0;
+        }
+
+        body:has(main.student-page-container) .navbar nav .nav-logout {
+            padding: 10px 19px;
+            color: #ffffff;
+            background: #e5484d;
+            border: none;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        body:has(main.student-page-container) .navbar nav .nav-logout:hover {
+            background: #c9363d;
+            transform: translateY(-2px);
+        }
+
+        /* ==========================================
+           STAFF NAVIGATION ONLY
+        ========================================== */
+
+        body:has(main.staff-page-container) .navbar {
+            padding: 16px 5%;
+            background: #101a3b;
+        }
+
+        body:has(main.staff-page-container) .navbar nav {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        body:has(main.staff-page-container) .navbar nav > a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 17px;
+            color: #eaf1ff;
+            background: rgba(255,255,255,.07);
+            border: 1px solid rgba(255,255,255,.13);
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 650;
+            text-decoration: none;
+            transition: all .2s ease;
+        }
+
+        body:has(main.staff-page-container) .navbar nav > a:hover {
+            color: #ffffff;
+            background: rgba(255,255,255,.16);
+            border-color: rgba(255,255,255,.28);
+            transform: translateY(-2px);
+        }
+
+        body:has(main.staff-page-container) .navbar nav form {
+            margin: 0;
+        }
+
+        body:has(main.staff-page-container) .navbar nav .nav-logout {
+            padding: 10px 19px;
+            color: #ffffff;
+            background: #e5484d;
+            border: none;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        body:has(main.staff-page-container) .navbar nav .nav-logout:hover {
+            background: #c9363d;
+            transform: translateY(-2px);
+        }
+
+        /* Footer */
+        .site-footer {
+            flex-shrink: 0;
+            width: 100%;
+            box-sizing: border-box;
+            margin-top: auto;
+            text-align: center;
+        }
+
+        .site-footer p {
+            margin: 0;
+        }
+
+        /* Android App */
         body.android-app .navbar,
         body.android-app .site-footer {
             display: none !important;
@@ -40,32 +281,87 @@
         body.android-app .container {
             margin-top: 0 !important;
         }
+
+        /* Responsive Navigation */
+        @media (max-width: 750px) {
+            .navbar {
+                flex-wrap: wrap;
+                padding: 14px 4%;
+                gap: 13px;
+            }
+
+            .logo {
+                font-size: 18px;
+            }
+
+            .navbar nav {
+                flex-wrap: wrap;
+                justify-content: flex-start;
+                gap: 12px;
+            }
+
+            .navbar nav a {
+                font-size: 12px;
+            }
+
+            .nav-logout {
+                padding: 8px 12px;
+                font-size: 12px;
+            }
+
+            .portal-status {
+                padding: 7px 10px;
+                font-size: 9px;
+            }
+
+            main.student-page-container .student-dashboard {
+                padding: 20px 14px 35px;
+            }
+
+            body:has(main.student-page-container) .navbar,
+            body:has(main.staff-page-container) .navbar {
+                padding: 14px 4%;
+            }
+
+            body:has(main.student-page-container) .navbar nav,
+            body:has(main.staff-page-container) .navbar nav {
+                justify-content: flex-start;
+                gap: 8px;
+            }
+
+            body:has(main.student-page-container) .navbar nav > a,
+            body:has(main.staff-page-container) .navbar nav > a {
+                padding: 8px 12px;
+                font-size: 12px;
+            }
+        }
     </style>
 
     <script>
         if (navigator.userAgent.includes("CampusSmartApp")) {
             document.documentElement.classList.add("android-app");
+
             document.addEventListener("DOMContentLoaded", function () {
                 document.body.classList.add("android-app");
             });
         }
     </script>
 </head>
+
 <body>
+
 <header class="navbar">
+
     <div class="logo">
-        {% if user.is_authenticated and user.is_superuser %}
-            <a href="{% url 'admin_dashboard' %}">Campus Smart Services</a>
-        {% elif user.is_authenticated and user.hotel_manager_profile %}
-            <a href="{% url 'hotel_manager_dashboard' %}">Campus Smart Services</a>
-        {% else %}
-            <a href="/">Campus Smart Services</a>
-        {% endif %}
+        Campus Smart Services
     </div>
 
-    {% if user.is_authenticated %}
-        <nav>
+    <nav>
+
+        {% if user.is_authenticated %}
+
             {% if user.is_superuser %}
+
                 <a href="{% url 'admin_dashboard' %}">Admin Dashboard</a>
                 <a href="/admin/">Django Admin</a>
 
@@ -75,6 +371,7 @@
                 </form>
 
             {% elif user.hotel_manager_profile %}
+
                 <a href="{% url 'hotel_manager_dashboard' %}">Dashboard</a>
 
                 <form method="post" action="{% url 'hotel_manager_logout' %}">
@@ -82,26 +379,43 @@
                     <button type="submit" class="nav-logout">Logout</button>
                 </form>
 
-            {% else %}
-                <a href="{% url 'dashboard' %}">Dashboard</a>
-                <a href="{% url 'profile' %}">Profile</a>
-                <a href="{% url 'my_fees' %}">My Fees</a>
+            {% elif user.staff_profile %}
+
+                <a href="{% url 'staff_dashboard' %}">Staff Dashboard</a>
+
+                <a href="{% url 'profile' %}" class="staff-profile-link">
+                    Profile
+                </a>
 
                 <form method="post" action="{% url 'logout' %}">
                     {% csrf_token %}
                     <button type="submit" class="nav-logout">Logout</button>
                 </form>
+
+            {% else %}
+
+                <a href="{% url 'dashboard' %}">Dashboard</a>
+                <a href="{% url 'profile' %}">Profile</a>
+
+                <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="nav-logout">Logout</button>
+                </form>
+
             {% endif %}
-        </nav>
-    {% else %}
-        <nav>
-            <a href="{% url 'login' %}">Login</a>
-            <a href="{% url 'register' %}">Register</a>
-        </nav>
-    {% endif %}
+
+        {% else %}
+
+            <span class="portal-status">✦ OFFICIAL CAMPUS PORTAL</span>
+
+        {% endif %}
+
+    </nav>
+
 </header>
 
-<main class="container">
+<main class="container {% if user.is_authenticated and user.staff_profile %}staff-page-container{% elif user.is_authenticated and not user.is_superuser and not user.is_staff and not user.hotel_manager_profile %}student-page-container{% endif %}">
+
     {% if messages %}
         <div class="messages-container">
             {% for message in messages %}
@@ -114,10 +428,12 @@
 
     {% block content %}
     {% endblock %}
+
 </main>
 
 <footer class="site-footer">
     <p>© {% now "Y" %} Campus Smart Services Portal. All rights reserved.</p>
 </footer>
+
 </body>
 </html>

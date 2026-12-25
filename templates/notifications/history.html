@@ -1,0 +1,162 @@
+
+{% extends "base.html" %}
+
+{% block title %}Notification History{% endblock %}
+
+{% block content %}
+<style>
+    .notification-history {
+        max-width: 950px;
+        margin: 25px auto;
+    }
+
+    .notification-history-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    .notification-history-header h2 {
+        margin-bottom: 6px;
+    }
+
+    .notification-history-header p {
+        color: #778092;
+        margin: 0;
+    }
+
+    .notification-card {
+        background: white;
+        padding: 20px;
+        margin-bottom: 15px;
+        border-radius: 12px;
+        border: 1px solid #e5e7eb;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.04);
+    }
+
+    .notification-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 12px;
+    }
+
+    .notification-category {
+        background: #edf1ff;
+        color: #344b9b;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: bold;
+    }
+
+    .notification-status {
+        font-size: 12px;
+        font-weight: bold;
+    }
+
+    .notification-status.read {
+        color: #16834a;
+    }
+
+    .notification-status.unread {
+        color: #d97706;
+    }
+
+    .notification-card h3 {
+        margin: 8px 0;
+        font-size: 18px;
+    }
+
+    .notification-message {
+        color: #586477;
+        line-height: 1.6;
+        margin-bottom: 12px;
+    }
+
+    .notification-date {
+        font-size: 12px;
+        color: #8791a1;
+    }
+
+    .notification-link {
+        display: inline-block;
+        margin-top: 12px;
+        color: #344b9b;
+        font-weight: bold;
+        text-decoration: none;
+    }
+
+    .notification-link:hover {
+        text-decoration: underline;
+    }
+
+    .notification-empty {
+        background: white;
+        padding: 40px 20px;
+        text-align: center;
+        border-radius: 12px;
+        color: #778092;
+    }
+</style>
+
+<div class="notification-history">
+
+    <div class="notification-history-header">
+        <div>
+            <h2>Notification History</h2>
+            <p>View all your campus notifications and updates.</p>
+        </div>
+    </div>
+
+    {% for notification in notifications %}
+        <div class="notification-card">
+
+            <div class="notification-top">
+                <span class="notification-category">
+                    {{ notification.get_category_display }}
+                </span>
+
+                {% if notification.is_acknowledged %}
+                    <span class="notification-status read">
+                        Dismissed
+                    </span>
+                {% else %}
+                    <span class="notification-status unread">
+                        Not dismissed
+                    </span>
+                {% endif %}
+            </div>
+
+            <h3>{{ notification.title }}</h3>
+
+            <p class="notification-message">
+                {{ notification.message }}
+            </p>
+
+            <div class="notification-date">
+                {{ notification.created_at|date:"d M Y, h:i A" }}
+            </div>
+
+            {% if notification.target_url %}
+                <a href="{{ notification.target_url }}"
+                   class="notification-link">
+                    View Details →
+                </a>
+            {% endif %}
+
+        </div>
+    {% empty %}
+        <div class="notification-empty">
+            <h3>No Notifications Yet</h3>
+            <p>Your campus notifications will appear here.</p>
+        </div>
+    {% endfor %}
+
+</div>
+{% endblock %}

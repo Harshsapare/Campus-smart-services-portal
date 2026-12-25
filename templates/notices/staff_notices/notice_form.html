@@ -1,0 +1,442 @@
+
+{% extends "base.html" %}
+
+{% block title %}{% if action == "Create" %}Create Notice{% else %}Update Notice{% endif %} | Campus Smart Services Portal{% endblock %}
+
+{% block content %}
+<style>
+    .notice-form-container {
+        max-width: 800px;
+        margin: 35px auto;
+        padding: 25px;
+        box-sizing: border-box;
+    }
+
+    .back-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 10px 16px;
+        margin-bottom: 20px;
+        border: 1px solid #d5e2ef;
+        border-radius: 8px;
+        background: #ffffff;
+        color: #245b91;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+        transition: 0.2s ease;
+    }
+
+    .back-button:hover {
+        background: #eaf2ff;
+        border-color: #a9c9ed;
+    }
+
+    .form-header {
+        display: flex;
+        align-items: center;
+        gap: 17px;
+        background: #e3f2fd;
+        padding: 25px;
+        border: 1px solid #d2e6f8;
+        border-radius: 15px;
+        margin-bottom: 22px;
+    }
+
+    .form-header-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 58px;
+        height: 58px;
+        flex-shrink: 0;
+        border-radius: 13px;
+        background: #cfe5fb;
+        font-size: 28px;
+    }
+
+    .form-header h2 {
+        color: #17365d;
+        margin: 0;
+        font-size: 23px;
+        font-weight: 750;
+    }
+
+    .form-header p {
+        color: #52677e;
+        margin: 7px 0 0;
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    .notice-form {
+        background: white;
+        padding: 28px;
+        border-radius: 14px;
+        box-shadow: 0 3px 15px rgba(30, 65, 110, 0.06);
+        border: 1px solid #dce8f5;
+    }
+
+    .form-section-title {
+        color: #17365d;
+        font-size: 16px;
+        font-weight: 750;
+        margin: 0 0 22px;
+        padding-bottom: 13px;
+        border-bottom: 1px solid #e7edf5;
+    }
+
+    .form-group {
+        margin-bottom: 22px;
+    }
+
+    .form-group label {
+        display: block;
+        color: #17365d;
+        font-weight: 650;
+        font-size: 13px;
+        margin-bottom: 9px;
+    }
+
+    .form-control {
+        display: block;
+        width: 100%;
+        padding: 12px 13px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        background: #ffffff;
+        color: #263b55;
+        font-family: inherit;
+        font-size: 14px;
+        box-sizing: border-box;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .form-control::placeholder {
+        color: #9aa8b8;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: #1976d2;
+        box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.12);
+    }
+
+    textarea.form-control {
+        min-height: 180px;
+        resize: vertical;
+        line-height: 1.6;
+    }
+
+    .field-hint {
+        display: block;
+        margin-top: 7px;
+        color: #8492a5;
+        font-size: 11px;
+    }
+
+    .department-info {
+        background: #f0f7ff;
+        padding: 13px 15px;
+        border: 1px solid #d9e9fa;
+        border-radius: 8px;
+        color: #17365d;
+        font-size: 14px;
+        font-weight: 650;
+    }
+
+    .error-messages {
+        background: #fff0f0;
+        color: #991b1b;
+        padding: 13px 16px;
+        border: 1px solid #fecaca;
+        border-radius: 8px;
+        margin-bottom: 18px;
+        font-size: 13px;
+    }
+
+    .form-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        padding-top: 20px;
+        margin-top: 25px;
+        border-top: 1px solid #e7edf5;
+    }
+
+    .form-button,
+    .cancel-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 42px;
+        box-sizing: border-box;
+        padding: 11px 20px;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        cursor: pointer;
+        text-decoration: none;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 650;
+        transition: 0.2s ease;
+    }
+
+    .publish-button {
+        background: #1976d2;
+        border-color: #1976d2;
+        color: white;
+    }
+
+    .publish-button:hover {
+        background: #125ca1;
+        border-color: #125ca1;
+    }
+
+    .draft-button {
+        background: #eaf2ff;
+        border-color: #c8dcff;
+        color: #245b91;
+    }
+
+    .draft-button:hover {
+        background: #dceaff;
+    }
+
+    .cancel-button {
+        background: #f1f5f9;
+        border-color: #e2e8f0;
+        color: #475569;
+    }
+
+    .cancel-button:hover {
+        background: #e2e8f0;
+    }
+
+    @media (max-width: 600px) {
+        .notice-form-container {
+            padding: 15px;
+            margin: 20px auto;
+        }
+
+        .form-header {
+            padding: 19px;
+            align-items: flex-start;
+        }
+
+        .form-header h2 {
+            font-size: 19px;
+        }
+
+        .form-header-icon {
+            width: 48px;
+            height: 48px;
+            font-size: 23px;
+        }
+
+        .notice-form {
+            padding: 19px;
+        }
+
+        .form-actions {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .form-button,
+        .cancel-button {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="notice-form-container">
+
+    <a href="{% url 'manage_notices' %}" class="back-button">
+        ← Back to Manage Notices
+    </a>
+
+    <div class="form-header">
+        <div class="form-header-icon">📢</div>
+
+        <div>
+            <h2>
+                {% if action == "Create" %}
+                    Create New Notice
+                {% else %}
+                    Update Notice
+                {% endif %}
+            </h2>
+
+            <p>
+                {% if action == "Create" %}
+                    Enter the announcement details and publish it to students.
+                {% else %}
+                    Edit the announcement details and update its publishing status.
+                {% endif %}
+            </p>
+        </div>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="error-messages">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="POST" class="notice-form">
+        {% csrf_token %}
+
+        <h3 class="form-section-title">Notice Information</h3>
+
+        <div class="form-group">
+            <label for="title">Notice Title</label>
+
+            <input
+                type="text"
+                id="title"
+                name="title"
+                class="form-control"
+                placeholder="Enter a clear notice title"
+                value="{{ notice.title|default:'' }}"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="content">Notice Description</label>
+
+            <textarea
+                id="content"
+                name="content"
+                class="form-control"
+                placeholder="Write the complete announcement here..."
+                required
+            >{{ notice.content|default:'' }}</textarea>
+
+            <span class="field-hint">
+                Include all important information students need to know.
+            </span>
+        </div>
+
+        <div class="form-group">
+            <label for="audience">Notice Audience</label>
+
+            <select
+                id="audience"
+                name="audience"
+                class="form-control"
+                required
+            >
+                <option value="ALL"
+                    {% if notice.audience == "ALL" or not notice and not request.POST.audience %}
+                        selected
+                    {% endif %}>
+                    All Students
+                </option>
+
+                <option value="DEPARTMENT"
+                    {% if notice.audience == "DEPARTMENT" or request.POST.audience == "DEPARTMENT" %}
+                        selected
+                    {% endif %}>
+                    Specific Department
+                </option>
+            </select>
+        </div>
+
+        {% if role == "admin" %}
+            <div class="form-group" id="department-group">
+                <label for="department">Select Department</label>
+
+                <select
+                    id="department"
+                    name="department"
+                    class="form-control"
+                >
+                    <option value="">Select Department</option>
+
+                    {% for code, name in departments %}
+                        <option value="{{ code }}"
+                            {% if notice.department == code or request.POST.department == code %}
+                                selected
+                            {% endif %}>
+                            {{ name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+        {% else %}
+            <div class="form-group" id="department-group">
+                <label>Department</label>
+
+                <div class="department-info">
+                    🏛️ {{ staff_department }}
+                </div>
+
+                <input
+                    type="hidden"
+                    name="department"
+                    value="{{ staff_department }}"
+                >
+            </div>
+        {% endif %}
+
+        <div class="form-actions">
+
+            <button
+                type="submit"
+                name="notice_action"
+                value="publish"
+                class="form-button publish-button"
+            >
+                {% if action == "Create" %}
+                    ✓ Publish Notice
+                {% else %}
+                    ✓ Update & Publish
+                {% endif %}
+            </button>
+
+            <button
+                type="submit"
+                name="notice_action"
+                value="draft"
+                class="form-button draft-button"
+            >
+                Save as Draft
+            </button>
+
+            <a href="{% url 'manage_notices' %}" class="cancel-button">
+                Cancel
+            </a>
+
+        </div>
+    </form>
+
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const audience = document.getElementById("audience");
+        const departmentGroup = document.getElementById("department-group");
+        const department = document.getElementById("department");
+
+        function toggleDepartment() {
+            const showDepartment = audience.value === "DEPARTMENT";
+
+            departmentGroup.style.display = showDepartment ? "block" : "none";
+
+            if (department) {
+                department.required = showDepartment;
+            }
+        }
+
+        audience.addEventListener("change", toggleDepartment);
+        toggleDepartment();
+    });
+</script>
+
+{% endblock %}

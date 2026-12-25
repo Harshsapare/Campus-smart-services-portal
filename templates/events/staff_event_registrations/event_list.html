@@ -1,0 +1,300 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+.registrations-page {
+    background: #f3f8f5;
+    min-height: 80vh;
+    padding: 28px;
+    color: #293b32;
+}
+
+.reg-back-button {
+    display: inline-block;
+    margin-bottom: 20px;
+    padding: 10px 18px;
+    background: #e0f3e8;
+    color: #24734a;
+    text-decoration: none;
+    border-radius: 10px;
+    font-weight: 600;
+    transition: 0.2s ease;
+}
+
+.reg-back-button:hover {
+    background: #ccebd9;
+    color: #185b38;
+}
+
+.reg-header {
+    background: linear-gradient(120deg, #e5f7ec, #d3efdf);
+    border: 1px solid #c9e8d5;
+    border-radius: 20px;
+    padding: 28px;
+    margin-bottom: 25px;
+}
+
+.reg-header h1 {
+    margin: 0 0 8px;
+    color: #245b3d;
+    font-size: 27px;
+}
+
+.reg-header p {
+    margin: 0;
+    color: #648471;
+    font-size: 14px;
+}
+
+.reg-summary {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+}
+
+.reg-summary-card {
+    background: white;
+    border: 1px solid #dceee2;
+    border-radius: 14px;
+    padding: 17px 22px;
+    min-width: 150px;
+    box-shadow: 0 3px 12px rgba(45, 100, 65, 0.05);
+}
+
+.reg-summary-card span {
+    display: block;
+    color: #758b7c;
+    font-size: 13px;
+    margin-bottom: 6px;
+}
+
+.reg-summary-card strong {
+    color: #286747;
+    font-size: 24px;
+}
+
+.reg-events-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+}
+
+.reg-event-card {
+    background: white;
+    border: 1px solid #dceee2;
+    border-radius: 17px;
+    padding: 22px;
+    box-shadow: 0 4px 14px rgba(45, 100, 65, 0.06);
+    transition: 0.2s ease;
+}
+
+.reg-event-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(45, 100, 65, 0.10);
+}
+
+.reg-event-card h2 {
+    color: #285e40;
+    font-size: 20px;
+    margin: 0 0 17px;
+}
+
+.reg-event-info {
+    display: grid;
+    gap: 11px;
+    margin-bottom: 20px;
+}
+
+.reg-info-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    border-bottom: 1px solid #edf4ef;
+    padding-bottom: 8px;
+    font-size: 14px;
+}
+
+.reg-info-row span:first-child {
+    color: #829187;
+}
+
+.reg-info-row span:last-child {
+    color: #3d5948;
+    font-weight: 600;
+    text-align: right;
+}
+
+.reg-count {
+    background: #eaf7ee;
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 18px;
+    text-align: center;
+}
+
+.reg-count span {
+    display: block;
+    color: #648471;
+    font-size: 13px;
+    margin-bottom: 5px;
+}
+
+.reg-count strong {
+    color: #267348;
+    font-size: 25px;
+}
+
+.view-students-btn {
+    display: block;
+    text-align: center;
+    background: #3d9b68;
+    color: white;
+    padding: 12px 16px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: 0.2s ease;
+}
+
+.view-students-btn:hover {
+    background: #287b4e;
+    color: white;
+}
+
+.reg-empty-card {
+    background: white;
+    border: 1px dashed #b9dbc5;
+    border-radius: 17px;
+    padding: 45px 20px;
+    text-align: center;
+    grid-column: 1 / -1;
+}
+
+.reg-empty-card h2 {
+    color: #285e40;
+}
+
+.reg-empty-card p {
+    color: #829187;
+}
+
+@media (max-width: 600px) {
+    .registrations-page {
+        padding: 14px;
+    }
+
+    .reg-header {
+        padding: 21px;
+    }
+
+    .reg-header h1 {
+        font-size: 23px;
+    }
+
+    .reg-summary-card {
+        flex: 1;
+    }
+}
+</style>
+
+<div class="registrations-page">
+
+    <!-- Back to Staff Dashboard -->
+    <a href="{% url 'staff_dashboard' %}" class="reg-back-button">
+        ← Back to Dashboard
+    </a>
+
+    <!-- Page Header -->
+    <div class="reg-header">
+        <h1>Event Registrations</h1>
+        <p>
+            Select a campus event to view the students who registered for it.
+        </p>
+    </div>
+
+    <!-- Summary -->
+    <div class="reg-summary">
+
+        <div class="reg-summary-card">
+            <span>Total Events</span>
+            <strong>{{ events|length }}</strong>
+        </div>
+
+        <div class="reg-summary-card">
+            <span>Total Registrations</span>
+            <strong>{{ total_registrations }}</strong>
+        </div>
+
+    </div>
+
+    <!-- Events -->
+    <div class="reg-events-grid">
+
+        {% for event in events %}
+
+            <div class="reg-event-card">
+
+                <h2>{{ event.title }}</h2>
+
+                <div class="reg-event-info">
+
+                    <div class="reg-info-row">
+                        <span>Event Date</span>
+                        <span>{{ event.event_date|date:"d M Y, h:i A" }}</span>
+                    </div>
+
+                    <div class="reg-info-row">
+                        <span>Location</span>
+                        <span>{{ event.get_location_display }}</span>
+                    </div>
+
+                    <div class="reg-info-row">
+                        <span>Audience</span>
+                        <span>{{ event.get_audience_display }}</span>
+                    </div>
+
+                    {% if event.department %}
+                        <div class="reg-info-row">
+                            <span>Department</span>
+                            <span>{{ event.get_department_display }}</span>
+                        </div>
+                    {% endif %}
+
+                    <div class="reg-info-row">
+                        <span>Capacity</span>
+                        <span>{{ event.capacity }}</span>
+                    </div>
+
+                </div>
+
+                <div class="reg-count">
+                    <span>Registered Students</span>
+                    <strong>{{ event.registration_total }}</strong>
+                </div>
+
+                <a
+                    href="{% url 'staff_event_registered_students' event.id %}"
+                    class="view-students-btn"
+                >
+                    View Registered Students →
+                </a>
+
+            </div>
+
+        {% empty %}
+
+            <div class="reg-empty-card">
+                <h2>No Events Available</h2>
+                <p>There are currently no events available to view registrations.</p>
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,113 @@
+
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+
+<style>
+    .attendance-dashboard {
+        margin-top: 25px;
+        color: var(--body-fg);
+    }
+
+    .attendance-heading {
+        margin: 0 0 8px;
+        font-size: 25px;
+        font-weight: 700;
+        letter-spacing: -0.4px;
+    }
+
+    .attendance-description {
+        margin: 0 0 25px;
+        color: var(--body-quiet-color);
+        font-size: 14px;
+    }
+
+    .attendance-card-container {
+        display: flex;
+        gap: 22px;
+        flex-wrap: wrap;
+    }
+
+    .attendance-card {
+        display: block;
+        box-sizing: border-box;
+        width: 280px;
+        min-height: 175px;
+        padding: 25px;
+        background: var(--darkened-bg, #f5f5f5);
+        border: 1px solid var(--border-color, #ddd);
+        border-radius: 12px;
+        color: var(--body-fg, #333) !important;
+        text-decoration: none !important;
+        transition: transform 0.2s ease, box-shadow 0.2s ease,
+                    border-color 0.2s ease;
+    }
+
+    .attendance-card:hover {
+        transform: translateY(-4px);
+        border-color: var(--link-fg, #2563eb);
+        box-shadow: 0 7px 20px rgba(0, 0, 0, 0.09);
+    }
+
+    .attendance-card h2 {
+        margin: 0 0 12px;
+        font-size: 19px;
+        font-weight: 700;
+        color: var(--body-fg, #333);
+    }
+
+    .attendance-card p {
+        margin: 0;
+        color: var(--body-quiet-color, #666);
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    @media (max-width: 600px) {
+        .attendance-card {
+            width: 100%;
+        }
+
+        .attendance-heading {
+            font-size: 22px;
+        }
+    }
+</style>
+
+<div class="attendance-dashboard">
+
+    <h1 class="attendance-heading">Attendance Management</h1>
+
+    <p class="attendance-description">
+        Manage and monitor student attendance from one place.
+    </p>
+
+    <div class="attendance-card-container">
+
+        <a href="{% url 'admin_manage_attendance' %}"
+           class="attendance-card">
+
+            <h2>Manage Attendance</h2>
+
+            <p>
+                Manage and update student attendance.
+            </p>
+
+        </a>
+
+        <a href="{% url 'admin_attendance_records' %}"
+           class="attendance-card">
+
+            <h2>Attendance Records</h2>
+
+            <p>
+                View student attendance records.
+            </p>
+
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

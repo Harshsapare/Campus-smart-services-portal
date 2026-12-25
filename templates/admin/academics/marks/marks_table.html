@@ -1,25 +1,222 @@
+
 {% extends "admin/base_site.html" %}
 
 {% block title %}Student Marks Table{% endblock %}
 
 {% block content %}
+<style>
+    #content-main {
+        width: 100%;
+    }
+
+    .marks-back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin: 5px 0 22px;
+        padding: 10px 17px;
+        color: var(--body-fg) !important;
+        background: var(--darkened-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        text-decoration: none !important;
+        font-size: 14px;
+        font-weight: 600;
+        transition: background 0.2s, transform 0.2s;
+    }
+
+    .marks-back-link:hover {
+        background: var(--selected-bg);
+        transform: translateX(-3px);
+    }
+
+    .marks-info-card {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px 30px;
+        margin: 18px 0 25px;
+        padding: 22px;
+        background: var(--darkened-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+    }
+
+    .marks-info-item {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 0;
+    }
+
+    .marks-info-label {
+        color: var(--body-quiet-color);
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .marks-info-value {
+        font-size: 15px;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+
+    .marks-table-heading {
+        margin: 25px 0 15px;
+    }
+
+    .marks-table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+        margin-top: 15px;
+    }
+
+    .marks-table {
+        width: 100%;
+        min-width: 1050px;
+        border-collapse: collapse;
+        table-layout: auto;
+        background: var(--body-bg);
+    }
+
+    .marks-table th,
+    .marks-table td {
+        padding: 15px 13px;
+        text-align: center;
+        vertical-align: middle;
+        border-bottom: 1px solid var(--border-color);
+        white-space: nowrap;
+    }
+
+    .marks-table th {
+        background: var(--darkened-bg);
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+
+    .marks-table td:nth-child(2),
+    .marks-table th:nth-child(2) {
+        text-align: left;
+        min-width: 190px;
+        white-space: normal;
+    }
+
+    .marks-table tbody tr:hover {
+        background: var(--darkened-bg);
+    }
+
+    .marks-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .marks-table .total-column {
+        font-weight: 700;
+    }
+
+    .marks-action {
+        display: inline-block;
+        min-width: 85px;
+        padding: 7px 13px;
+        border-radius: 6px;
+        text-align: center;
+        text-decoration: none !important;
+        font-size: 13px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .marks-edit {
+        background: var(--button-bg);
+        color: var(--button-fg) !important;
+    }
+
+    .marks-add {
+        background: var(--selected-bg);
+        color: var(--body-fg) !important;
+        border: 1px solid var(--border-color);
+    }
+
+    .marks-action:hover {
+        opacity: 0.85;
+    }
+
+    .marks-empty {
+        padding: 30px !important;
+        text-align: center !important;
+        color: var(--body-quiet-color);
+    }
+
+    .marks-no-entry {
+        color: var(--body-quiet-color);
+        font-size: 13px;
+    }
+
+    @media (max-width: 650px) {
+        .marks-info-card {
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        .marks-info-item {
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .marks-info-item:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+    }
+</style>
+
 <div id="content-main">
+
+    <a class="marks-back-link" href="{{ back_url }}">
+        &#8592; Back to Semesters
+    </a>
+
     <h1>Student Marks</h1>
 
-    <p>
-        Student:
-        <strong>{{ student.user.get_full_name|default:student.user.username }}</strong>
-        ({{ student.student_id }})
-    </p>
+    <div class="marks-info-card">
 
-    <p>
-        Department: <strong>{{ department_name }}</strong> |
-        Year: <strong>{{ year_name }}</strong> |
-        Semester: <strong>{{ semester }}</strong>
-    </p>
+        <div class="marks-info-item">
+            <span class="marks-info-label">Student Name</span>
+            <span class="marks-info-value">
+                {{ student.user.get_full_name|default:student.user.username }}
+            </span>
+        </div>
 
-    <div class="module">
-        <table>
+        <div class="marks-info-item">
+            <span class="marks-info-label">Student ID</span>
+            <span class="marks-info-value">{{ student.student_id }}</span>
+        </div>
+
+        <div class="marks-info-item">
+            <span class="marks-info-label">Department</span>
+            <span class="marks-info-value">{{ department_name }}</span>
+        </div>
+
+        <div class="marks-info-item">
+            <span class="marks-info-label">Academic Year</span>
+            <span class="marks-info-value">{{ year_name }}</span>
+        </div>
+
+        <div class="marks-info-item">
+            <span class="marks-info-label">Semester</span>
+            <span class="marks-info-value">{{ semester }}</span>
+        </div>
+
+    </div>
+
+    <h2 class="marks-table-heading">Subject-wise Marks</h2>
+
+    <div class="marks-table-wrapper">
+        <table class="marks-table">
             <thead>
                 <tr>
                     <th>Subject Code</th>
@@ -38,6 +235,7 @@
                 {% for item in subject_rows %}
                 <tr>
                     <td>{{ item.subject.subject_code }}</td>
+
                     <td>{{ item.subject.subject_name }}</td>
 
                     {% if item.mark %}
@@ -45,37 +243,48 @@
                         <td>{{ item.mark.internal_test_2|default:"-" }}</td>
                         <td>{{ item.mark.assignments|default:"-" }}</td>
                         <td>{{ item.mark.semester_exam_marks|default:"-" }}</td>
-                        <td>{{ item.mark.grand_total|default:"-" }}</td>
+                        <td class="total-column">
+                            {{ item.mark.grand_total|default:"-" }}
+                        </td>
                         <td>{{ item.mark.get_mark_source_display }}</td>
+
                         <td>
-                            <a class="button" href="{{ item.edit_url }}">
+                            <a class="marks-action marks-edit"
+                               href="{{ item.edit_url }}">
                                 Edit
                             </a>
                         </td>
+
                     {% else %}
-                        <td colspan="6">No marks entered</td>
+                        <td colspan="6" class="marks-no-entry">
+                            No marks entered
+                        </td>
+
                         <td>
                             {% if item.can_add %}
-                                <a class="button" href="{{ item.add_url }}">
+                                <a class="marks-action marks-add"
+                                   href="{{ item.add_url }}">
                                     Add Marks
                                 </a>
                             {% else %}
-                                Not available
+                                <span class="marks-no-entry">
+                                    Not available
+                                </span>
                             {% endif %}
                         </td>
                     {% endif %}
                 </tr>
+
                 {% empty %}
                 <tr>
-                    <td colspan="9">No subjects found for this semester.</td>
+                    <td colspan="9" class="marks-empty">
+                        No subjects found for this semester.
+                    </td>
                 </tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
 
-    <p>
-        <a href="{{ back_url }}">Back to Semesters</a>
-    </p>
 </div>
 {% endblock %}

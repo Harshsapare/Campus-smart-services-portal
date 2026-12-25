@@ -6,12 +6,11 @@ from django.db import models
 class Complaint(models.Model):
 
     CATEGORY_CHOICES = [
-        ("Electrical", "Electrical"),
-        ("Water", "Water"),
-        ("Hostel", "Hostel"),
-        ("Classroom", "Classroom"),
-        ("Laboratory", "Laboratory"),
-        ("Other", "Other"),
+        ("ACADEMIC", "Academic Issues"),
+        ("ADMINISTRATION", "Administration"),
+        ("CAMPUS", "Campus Facilities"),
+        ("TRANSPORT", "Transport"),
+        ("OTHER", "Other Services"),
     ]
 
     STATUS_CHOICES = [
@@ -19,6 +18,11 @@ class Complaint(models.Model):
         ("In Progress", "In Progress"),
         ("Resolved", "Resolved"),
         ("Rejected", "Rejected"),
+    ]
+
+    DESTINATION_CHOICES = [
+        ("DEPARTMENT", "Department"),
+        ("MANAGEMENT", "Management"),
     ]
 
     student = models.ForeignKey(
@@ -34,8 +38,39 @@ class Complaint(models.Model):
         choices=CATEGORY_CHOICES,
     )
 
+    issue = models.CharField(
+        max_length=100,
+        blank=True,
+        default="",
+    )
+
     description = models.TextField()
     location = models.CharField(max_length=200)
+
+    destination = models.CharField(
+        max_length=20,
+        choices=DESTINATION_CHOICES,
+        default="DEPARTMENT",
+    )
+
+    department = models.CharField(
+        max_length=10,
+        blank=True,
+        default="",
+    )
+
+    response = models.TextField(
+        blank=True,
+        default="",
+    )
+
+    responded_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="handled_complaints",
+    )
 
     status = models.CharField(
         max_length=30,
@@ -48,3 +83,19 @@ class Complaint(models.Model):
 
     def __str__(self):
         return f"{self.title} - {self.student.username}"
+
+
+class ManagementComplaint(Complaint):
+
+    class Meta:
+        proxy = True
+        verbose_name = "Management Complaint"
+        verbose_name_plural = "Management Complaints"
+
+
+class DepartmentComplaint(Complaint):
+
+    class Meta:
+        proxy = True
+        verbose_name = "Department Complaint"
+        verbose_name_plural = "Department Complaints"

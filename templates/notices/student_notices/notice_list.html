@@ -1,0 +1,439 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+    /* ==========================================
+       CAMPUS NOTICES
+    ========================================== */
+
+    .notice-page {
+        width: calc(100% - 80px);
+        max-width: 1500px;
+        margin: 0 auto;
+        padding: 26px 0 45px;
+        color: #1e293b;
+        box-sizing: border-box;
+    }
+
+    .notice-page * {
+        box-sizing: border-box;
+    }
+
+    /* Back navigation */
+
+    .notice-navigation {
+        margin-bottom: 25px;
+    }
+
+    .notice-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        padding: 9px 14px;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 7px;
+        color: #334155;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: 0.2s ease;
+    }
+
+    .notice-back:hover {
+        background: #f1f5f9;
+        border-color: #cbd5e1;
+        color: #1d4ed8;
+    }
+
+    .notice-back-arrow {
+        font-size: 17px;
+        line-height: 1;
+    }
+
+    /* Page heading */
+
+    .notice-header {
+        margin-bottom: 24px;
+    }
+
+    .notice-header h1 {
+        margin: 0 0 9px;
+        color: #172b4d;
+        font-size: 31px;
+        font-weight: 750;
+        line-height: 1.25;
+    }
+
+    .notice-header p {
+        max-width: 650px;
+        margin: 0;
+        color: #718096;
+        font-size: 13px;
+        line-height: 1.7;
+    }
+
+    /* Welcome banner */
+
+    .notice-banner {
+        display: flex;
+        align-items: center;
+        min-height: 165px;
+        margin-bottom: 34px;
+        padding: 28px 38px;
+        background: #19365d;
+        border-radius: 12px;
+        box-shadow: 0 5px 16px rgba(25, 54, 93, 0.09);
+    }
+
+    .notice-banner-content {
+        max-width: 650px;
+    }
+
+    .notice-banner-label {
+        display: inline-block;
+        margin-bottom: 10px;
+        padding: 5px 10px;
+        background: rgba(255, 255, 255, 0.10);
+        border: 1px solid rgba(255, 255, 255, 0.17);
+        border-radius: 5px;
+        color: #dce9f8;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+    }
+
+    .notice-banner h2 {
+        margin: 0 0 9px;
+        color: #ffffff;
+        font-size: 27px;
+        font-weight: 700;
+        line-height: 1.35;
+    }
+
+    .notice-banner h2 span {
+        color: #a9cdf7;
+    }
+
+    .notice-banner p {
+        max-width: 570px;
+        margin: 0;
+        color: #d4e0ef;
+        font-size: 13px;
+        line-height: 1.7;
+    }
+
+    /* Category heading */
+
+    .notice-section-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 17px;
+    }
+
+    .notice-section-title h2 {
+        margin: 0 0 5px;
+        color: #1e3555;
+        font-size: 21px;
+        font-weight: 700;
+    }
+
+    .notice-section-title p {
+        margin: 0;
+        color: #7b8798;
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    .notice-section-tag {
+        flex-shrink: 0;
+        padding: 6px 11px;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 20px;
+        color: #64748b;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    /* Category grid */
+
+    .notice-category-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 22px;
+    }
+
+    /* Category cards */
+
+    .notice-category-card {
+        display: flex;
+        flex-direction: column;
+        min-height: 195px;
+        padding: 25px;
+        background: #ffffff;
+        border: 1px solid #e5eaf1;
+        border-radius: 11px;
+        color: inherit;
+        text-decoration: none;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.035);
+        transition: 0.2s ease;
+    }
+
+    .notice-category-card:hover {
+        transform: translateY(-3px);
+        border-color: #bdcfe3;
+        box-shadow: 0 8px 20px rgba(15, 23, 42, 0.07);
+    }
+
+    .notice-category-card:focus-visible {
+        outline: 3px solid rgba(59, 130, 246, 0.35);
+        outline-offset: 3px;
+    }
+
+    /* Card icons */
+
+    .notice-card-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 43px;
+        height: 43px;
+        margin-bottom: 15px;
+        background: #edf4fc;
+        border-radius: 9px;
+        font-size: 20px;
+    }
+
+    .all-card .notice-card-icon {
+        background: #eaf5ef;
+    }
+
+    /* Card content */
+
+    .notice-category-card h3 {
+        margin: 0 0 7px;
+        color: #1e3555;
+        font-size: 17px;
+        font-weight: 700;
+        line-height: 1.4;
+    }
+
+    .notice-category-card p {
+        max-width: 520px;
+        margin: 0;
+        color: #718096;
+        font-size: 12px;
+        line-height: 1.7;
+    }
+
+    /* Card footer */
+
+    .notice-card-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: auto;
+        padding-top: 17px;
+    }
+
+    .notice-count {
+        color: #55708e;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .notice-card-arrow {
+        color: #4775a8;
+        font-size: 18px;
+        transition: transform 0.2s ease;
+    }
+
+    .notice-category-card:hover .notice-card-arrow {
+        transform: translateX(4px);
+    }
+
+    /* Tablet */
+
+    @media (max-width: 900px) {
+        .notice-page {
+            width: calc(100% - 48px);
+        }
+
+        .notice-category-grid {
+            gap: 16px;
+        }
+    }
+
+    /* Mobile */
+
+    @media (max-width: 600px) {
+        .notice-page {
+            width: calc(100% - 30px);
+            padding: 20px 0 30px;
+        }
+
+        .notice-navigation {
+            margin-bottom: 22px;
+        }
+
+        .notice-header h1 {
+            font-size: 26px;
+        }
+
+        .notice-banner {
+            min-height: 0;
+            padding: 23px;
+            margin-bottom: 27px;
+        }
+
+        .notice-banner h2 {
+            font-size: 22px;
+        }
+
+        .notice-category-grid {
+            grid-template-columns: 1fr;
+            gap: 14px;
+        }
+
+        .notice-category-card {
+            min-height: 175px;
+            padding: 20px;
+        }
+
+        .notice-section-header {
+            align-items: flex-start;
+        }
+    }
+</style>
+
+<div class="notice-page">
+
+    <!-- BACK BUTTON -->
+
+    <div class="notice-navigation">
+        <a href="{% url 'dashboard' %}" class="notice-back">
+            <span class="notice-back-arrow">←</span>
+            <span>Back to Dashboard</span>
+        </a>
+    </div>
+
+    <!-- PAGE HEADING -->
+
+    <header class="notice-header">
+        <h1>Campus Notices</h1>
+
+        <p>
+            Stay updated with important announcements, academic information
+            and the latest updates from across your campus.
+        </p>
+    </header>
+
+    <!-- WELCOME BANNER -->
+
+    <section class="notice-banner">
+        <div class="notice-banner-content">
+
+            <span class="notice-banner-label">
+                Student Announcement Center
+            </span>
+
+            <h2>
+                Stay informed.
+                <span>Stay connected.</span>
+            </h2>
+
+            <p>
+                Your central place for campus announcements.
+                Explore department-specific updates and important
+                information shared with every student.
+            </p>
+
+        </div>
+    </section>
+
+    <!-- NOTICE CATEGORIES -->
+
+    <section class="notice-categories">
+
+        <div class="notice-section-header">
+
+            <div class="notice-section-title">
+                <h2>Explore Notices</h2>
+                <p>Select a category to view announcements.</p>
+            </div>
+
+            <span class="notice-section-tag">
+                02 Categories
+            </span>
+
+        </div>
+
+        <div class="notice-category-grid">
+
+            <!-- DEPARTMENT NOTICES -->
+
+            <a
+                href="{% url 'notice_category' 'department' %}"
+                class="notice-category-card department-card"
+            >
+
+                <div class="notice-card-icon">🏛️</div>
+
+                <h3>Department Notices</h3>
+
+                <p>
+                    View important announcements, academic updates
+                    and information published specifically
+                    for your department.
+                </p>
+
+                <div class="notice-card-footer">
+                    <span class="notice-count">
+                        {{ department_count }} Notices
+                    </span>
+
+                    <span class="notice-card-arrow">→</span>
+                </div>
+
+            </a>
+
+            <!-- ALL DEPARTMENT NOTICES -->
+
+            <a
+                href="{% url 'notice_category' 'all' %}"
+                class="notice-category-card all-card"
+            >
+
+                <div class="notice-card-icon">🌐</div>
+
+                <h3>All Department Notices</h3>
+
+                <p>
+                    View campus-wide announcements and important
+                    information shared with students
+                    across every department.
+                </p>
+
+                <div class="notice-card-footer">
+                    <span class="notice-count">
+                        {{ all_count }} Notices
+                    </span>
+
+                    <span class="notice-card-arrow">→</span>
+                </div>
+
+            </a>
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

@@ -1,19 +1,26 @@
 
 {% extends "admin/base_site.html" %}
 
-{% block title %}Select Department | Student Marks{% endblock %}
+{% block title %}Student Academic Records - Select Department{% endblock %}
+{% block content_title %}{% endblock %}
 
 {% block content %}
 <style>
+    #content-main {
+        width: 100%;
+    }
+
     .marks-department-grid {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 20px;
+        gap: 22px;
         margin-top: 25px;
+        width: 100%;
+        align-items: stretch;
     }
 
     .marks-department-card {
-        min-height: 120px;
+        min-height: 145px;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -24,15 +31,16 @@
         color: var(--body-fg) !important;
         background: var(--darkened-bg);
         border: 1px solid var(--border-color);
-        border-radius: 10px;
-        font-size: 17px;
+        border-radius: 12px;
+        font-size: 18px;
         font-weight: 600;
-        transition: background 0.2s, transform 0.2s;
+        transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
     }
 
     .marks-department-card:hover {
         background: var(--selected-bg);
-        transform: translateY(-3px);
+        transform: translateY(-4px);
+        box-shadow: 0 5px 14px rgba(0, 0, 0, 0.10);
     }
 
     @media (max-width: 900px) {
@@ -44,13 +52,17 @@
     @media (max-width: 550px) {
         .marks-department-grid {
             grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        .marks-department-card {
+            min-height: 110px;
         }
     }
 </style>
 
 <div id="content-main">
-    <h1>Student Marks</h1>
-    <p>Select a department to continue.</p>
+    <h1>Student Academic Records - Select Department</h1>
 
     <div class="marks-department-grid">
         {% for code, name in departments %}

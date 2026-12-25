@@ -1,0 +1,86 @@
+
+{% extends "base.html" %}
+
+{% block title %}Admin Management Complaints{% endblock %}
+
+{% block content %}
+
+<div class="auth-card">
+    <h1>Management Complaints</h1>
+
+    <p>View and manage complaints submitted directly to Admin.</p>
+
+    <hr>
+
+    {% if complaints %}
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Complaint</th>
+                        <th>Student</th>
+                        <th>Department</th>
+                        <th>Category</th>
+                        <th>Specific Issue</th>
+                        <th>Status</th>
+                        <th>Submitted</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for complaint in complaints %}
+                        <tr>
+                            <td>{{ complaint.id }}</td>
+
+                            <td>{{ complaint.title }}</td>
+
+                            <td>
+                                {{ complaint.student.get_full_name|default:complaint.student.username }}
+                            </td>
+
+                            <td>
+                                {% with profile=complaint.student.student_profile %}
+                                    {{ profile.get_department_display }}
+                                {% endwith %}
+                            </td>
+
+                            <td>
+                                {{ complaint.get_category_display }}
+                            </td>
+
+                            <td>
+                                {{ complaint.issue|default:"Not specified" }}
+                            </td>
+
+                            <td>{{ complaint.status }}</td>
+
+                            <td>
+                                {{ complaint.created_at|date:"d M Y, h:i A" }}
+                            </td>
+
+                            <td>
+                                <a href="{% url 'staff_complaint_detail' complaint.id %}">
+                                    View / Respond
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    {% else %}
+        <h3>No Management Complaints Found</h3>
+        <p>There are currently no complaints submitted to Management.</p>
+    {% endif %}
+
+    <hr>
+
+    <a href="{% url 'admin_dashboard' %}" class="button-link">
+        Back to Admin Dashboard
+    </a>
+</div>
+
+{% endblock %}

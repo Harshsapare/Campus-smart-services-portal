@@ -1,0 +1,187 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+.notice-page {
+    width: calc(100% - 80px);
+    max-width: 1500px;
+    min-height: 75vh;
+    box-sizing: border-box;
+    margin: 0 auto;
+    padding: 28px 0 50px;
+    color: #172554;
+}
+
+/* BACK BUTTON */
+.notice-navigation {
+    margin-bottom: 24px;
+}
+
+.notice-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 10px 18px;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    background: #ffffff;
+    color: #263b67;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    transition: 0.2s ease;
+}
+
+.notice-back:hover {
+    background: #f1f5fb;
+    border-color: #cbd5e1;
+}
+
+/* PAGE HEADING */
+.notice-top {
+    margin-bottom: 25px;
+}
+
+.notice-top h1 {
+    margin: 0;
+    color: #172554;
+    font-size: 30px;
+    font-weight: 750;
+}
+
+.notice-top p {
+    margin: 7px 0 0;
+    color: #718096;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* NOTICE DETAIL CARD */
+.notice-detail-card {
+    width: 100%;
+    box-sizing: border-box;
+    padding: clamp(22px, 4vw, 36px);
+    border: 1px solid #e7edf5;
+    border-radius: 12px;
+    background: #ffffff;
+    box-shadow: 0 4px 15px rgba(30, 50, 90, 0.04);
+}
+
+.notice-detail-card h2 {
+    margin: 0 0 15px;
+    color: #1e3a8a;
+    font-size: clamp(22px, 3vw, 29px);
+    font-weight: 750;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+/* NOTICE INFORMATION */
+.notice-meta {
+    color: #8491a5;
+    font-size: 13px;
+    line-height: 1.9;
+}
+
+.notice-divider {
+    border: 0;
+    border-top: 1px solid #e8edf5;
+    margin: 24px 0;
+}
+
+/* NOTICE CONTENT */
+.notice-content {
+    color: #334155;
+    font-size: 15px;
+    line-height: 1.9;
+    overflow-wrap: anywhere;
+}
+
+.notice-content p {
+    margin: 0 0 15px;
+}
+
+.notice-content p:last-child {
+    margin-bottom: 0;
+}
+
+/* RESPONSIVE DESIGN */
+@media (max-width: 900px) {
+    .notice-page {
+        width: calc(100% - 40px);
+    }
+}
+
+@media (max-width: 600px) {
+    .notice-page {
+        width: calc(100% - 28px);
+        padding: 22px 0 35px;
+    }
+
+    .notice-top h1 {
+        font-size: 25px;
+    }
+
+    .notice-detail-card {
+        padding: 22px 18px;
+        border-radius: 10px;
+    }
+
+    .notice-detail-card h2 {
+        font-size: 23px;
+    }
+
+    .notice-content {
+        font-size: 14px;
+        line-height: 1.8;
+    }
+}
+</style>
+
+<div class="notice-page">
+
+    <!-- BACK BUTTON AT TOP LEFT -->
+    <div class="notice-navigation">
+        {% if category %}
+            <a href="{% url 'notice_category' category %}"
+               class="notice-back">
+                <span>←</span>
+                <span>Back to Notices</span>
+            </a>
+        {% else %}
+            <a href="{% url 'notice_list' %}"
+               class="notice-back">
+                <span>←</span>
+                <span>Back to Categories</span>
+            </a>
+        {% endif %}
+    </div>
+
+    <!-- PAGE HEADING -->
+    <div class="notice-top">
+        <h1>Notice Details</h1>
+        <p>Read the complete announcement and its published information.</p>
+    </div>
+
+    <!-- NOTICE DETAILS -->
+    <div class="notice-detail-card">
+
+        <h2>{{ notice.title }}</h2>
+
+        <div class="notice-meta">
+            Posted: {{ notice.created_at|date:"d M Y, h:i A" }}
+            <br>
+            Published by:
+            {{ notice.created_by.get_full_name|default:notice.created_by.username }}
+        </div>
+
+        <hr class="notice-divider">
+
+        <div class="notice-content">
+            {{ notice.content|linebreaks }}
+        </div>
+
+    </div>
+</div>
+{% endblock %}

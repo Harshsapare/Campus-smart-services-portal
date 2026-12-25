@@ -3,15 +3,21 @@
 
 {% block content %}
 <style>
+    #content-main {
+        width: 100%;
+    }
+
     .department-grid {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 20px;
+        gap: 22px;
         margin-top: 25px;
+        width: 100%;
+        align-items: stretch;
     }
 
     .department-card {
-        min-height: 120px;
+        min-height: 145px;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -22,15 +28,16 @@
         color: var(--body-fg) !important;
         background: var(--darkened-bg);
         border: 1px solid var(--border-color);
-        border-radius: 10px;
-        font-size: 17px;
+        border-radius: 12px;
+        font-size: 18px;
         font-weight: 600;
-        transition: background 0.2s, transform 0.2s;
+        transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
     }
 
     .department-card:hover {
         background: var(--selected-bg);
-        transform: translateY(-3px);
+        transform: translateY(-4px);
+        box-shadow: 0 5px 14px rgba(0, 0, 0, 0.10);
     }
 
     @media (max-width: 900px) {
@@ -42,19 +49,24 @@
     @media (max-width: 550px) {
         .department-grid {
             grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        .department-card {
+            min-height: 110px;
         }
     }
 </style>
 
-<h1>{{ title }}</h1>
-
-<div class="department-grid">
-    {% for department in departments %}
-        <a href="{{ department.url }}" class="department-card">
-            {{ department.name }}
-        </a>
-    {% empty %}
-        <p>No departments available.</p>
-    {% endfor %}
+<div id="content-main">
+    <div class="department-grid">
+        {% for department in departments %}
+            <a href="{{ department.url }}" class="department-card">
+                {{ department.name }}
+            </a>
+        {% empty %}
+            <p>No departments available.</p>
+        {% endfor %}
+    </div>
 </div>
 {% endblock %}

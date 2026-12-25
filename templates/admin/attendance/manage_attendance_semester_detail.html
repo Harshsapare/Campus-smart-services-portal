@@ -1,0 +1,276 @@
+
+{% extends "admin/base_site.html" %}
+
+{% block title %}Semester {{ semester }} | Attendance Summary{% endblock %}
+{% block content_title %}{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+    #content-main {
+        width: 100%;
+    }
+
+    .attendance-back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin: 5px 0 22px;
+        padding: 10px 17px;
+        color: var(--body-fg) !important;
+        background: var(--darkened-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        text-decoration: none !important;
+        font-size: 14px;
+        font-weight: 600;
+        transition: background 0.2s, transform 0.2s;
+    }
+
+    .attendance-back-link:hover {
+        background: var(--selected-bg);
+        transform: translateX(-3px);
+    }
+
+    .attendance-page-heading {
+        margin-bottom: 8px;
+    }
+
+    .attendance-description {
+        color: var(--body-quiet-color);
+        margin-bottom: 18px;
+        line-height: 1.6;
+    }
+
+    .attendance-student-info {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin: 15px 0 22px;
+    }
+
+    .attendance-info-item {
+        padding: 9px 15px;
+        background: var(--darkened-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        font-size: 14px;
+    }
+
+    .attendance-info-item strong {
+        margin-left: 4px;
+    }
+
+    .attendance-table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+    }
+
+    .attendance-summary-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .attendance-summary-table th {
+        padding: 15px 18px;
+        text-align: left;
+        background: var(--darkened-bg);
+        color: var(--body-fg);
+        font-weight: 700;
+        white-space: nowrap;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .attendance-summary-table td {
+        padding: 14px 18px;
+        border-bottom: 1px solid var(--hairline-color);
+        vertical-align: middle;
+    }
+
+    .attendance-summary-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .attendance-summary-table tbody tr:hover {
+        background: var(--darkened-bg);
+    }
+
+    .attendance-total-row {
+        font-weight: 700;
+        background: var(--darkened-bg);
+    }
+
+    .attendance-total-row:hover {
+        background: var(--darkened-bg);
+    }
+
+    .attendance-percentage {
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .attendance-empty {
+        padding: 30px !important;
+        text-align: center;
+        color: var(--body-quiet-color);
+    }
+
+    .attendance-action-section {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 24px;
+    }
+
+    .attendance-history-button {
+        display: inline-block;
+        padding: 10px 17px;
+        background: var(--button-bg);
+        color: var(--button-fg) !important;
+        border-radius: 6px;
+        text-decoration: none !important;
+        font-size: 14px;
+        font-weight: 600;
+        transition: opacity 0.2s;
+    }
+
+    .attendance-history-button:hover {
+        opacity: 0.85;
+    }
+
+    @media (max-width: 600px) {
+        .attendance-summary-table th,
+        .attendance-summary-table td {
+            padding: 11px 10px;
+        }
+
+        .attendance-history-button {
+            padding: 9px 13px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div id="content-main">
+
+    <a href="{{ back_url }}" class="attendance-back-link">
+        ← Back to Semesters
+    </a>
+
+    <h1 class="attendance-page-heading">
+        Semester {{ semester }} Attendance Summary
+    </h1>
+
+    <p class="attendance-description">
+        Review the student's attendance summary before editing the history.
+    </p>
+
+    <div class="attendance-student-info">
+
+        <div class="attendance-info-item">
+            Student:
+            <strong>
+                {{ student.user.get_full_name|default:student.user.username }}
+            </strong>
+        </div>
+
+        <div class="attendance-info-item">
+            Student ID:
+            <strong>{{ student.student_id }}</strong>
+        </div>
+
+        <div class="attendance-info-item">
+            Department:
+            <strong>{{ department_name }}</strong>
+        </div>
+
+        <div class="attendance-info-item">
+            Academic Year:
+            <strong>{{ year_name }}</strong>
+        </div>
+
+        <div class="attendance-info-item">
+            Semester:
+            <strong>{{ semester }}</strong>
+        </div>
+
+    </div>
+
+    <div class="attendance-table-wrapper">
+
+        <table class="attendance-summary-table">
+
+            <thead>
+                <tr>
+                    <th>S.No</th>
+                    <th>Subject</th>
+                    <th>Total Classes</th>
+                    <th>Present</th>
+                    <th>Absent</th>
+                    <th>Attendance %</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for item in subject_summary %}
+
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+
+                    <td>
+                        <strong>{{ item.subject_code }}</strong>
+                        - {{ item.subject_name }}
+                    </td>
+
+                    <td>{{ item.total_classes }}</td>
+
+                    <td>{{ item.present_classes }}</td>
+
+                    <td>{{ item.absent_classes }}</td>
+
+                    <td class="attendance-percentage">
+                        {{ item.percentage }}%
+                    </td>
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="6" class="attendance-empty">
+                        No subjects found for this semester.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+                {% if subject_summary %}
+
+                <tr class="attendance-total-row">
+                    <td colspan="2">Total</td>
+                    <td>{{ total_classes }}</td>
+                    <td>{{ present_classes }}</td>
+                    <td>{{ absent_classes }}</td>
+                    <td>{{ semester_percentage }}%</td>
+                </tr>
+
+                {% endif %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <div class="attendance-action-section">
+
+        <a href="{{ history_url }}" class="attendance-history-button">
+            Edit Attendance History →
+        </a>
+
+    </div>
+
+</div>
+{% endblock %}

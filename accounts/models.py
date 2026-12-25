@@ -304,7 +304,44 @@ class StaffProfile(models.Model):
         choices=DEPARTMENT_CHOICES
     )
 
+    phone = models.CharField(
+        max_length=10,
+        blank=True,
+        default=""
+    )
+
+    profile_image = models.ImageField(
+        upload_to="profiles/staff/",
+        blank=True,
+        null=True
+    )
+
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
         return f"{self.user.username} - {self.department}"
+
+
+class AdminProfile(models.Model):
+    user = models.OneToOneField(
+        User,
+        on_delete=models.CASCADE,
+        related_name="admin_profile"
+    )
+
+    phone = models.CharField(
+        max_length=10,
+        blank=True,
+        default=""
+    )
+
+    profile_image = models.ImageField(
+        upload_to="profiles/admin/",
+        blank=True,
+        null=True
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Admin Profile - {self.user.username}"

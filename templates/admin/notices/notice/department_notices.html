@@ -1,0 +1,134 @@
+
+{% extends "admin/base_site.html" %}
+
+{% block content_title %}{% endblock %}
+
+{% block content %}
+<style>
+.department-page {
+    width: 100%;
+    max-width: none;
+    margin: 20px 0 45px;
+    box-sizing: border-box;
+}
+
+.department-heading {
+    padding: 24px;
+    background: linear-gradient(120deg, #172554, #1d4ed8);
+    border-radius: 14px;
+    color: white;
+    margin-bottom: 25px;
+}
+
+.department-heading h1 {
+    color: white;
+    font-size: 25px;
+    margin: 0 0 8px;
+}
+
+.department-heading p {
+    color: #dbeafe;
+    margin: 0;
+}
+
+.department-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+}
+
+.department-toolbar a {
+    padding: 11px 17px;
+    border: 1px solid var(--hairline-color);
+    border-radius: 8px;
+    text-decoration: none;
+    color: var(--body-fg);
+    font-weight: 700;
+}
+
+.department-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    width: 100%;
+}
+
+.department-card {
+    padding: 25px;
+    border: 1px solid var(--hairline-color);
+    border-radius: 14px;
+    background: var(--body-bg);
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.department-icon {
+    font-size: 28px;
+    margin-bottom: 16px;
+}
+
+.department-card h2 {
+    font-size: 17px;
+    margin: 0 0 12px;
+}
+
+.department-count {
+    display: block;
+    font-size: 32px;
+    font-weight: 800;
+    margin-bottom: 15px;
+}
+
+.department-card p {
+    color: var(--body-quiet-color);
+    font-size: 13px;
+}
+
+@media (max-width: 900px) {
+    .department-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .department-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<div class="department-page">
+
+    <div class="department-heading">
+        <h1>Department Notices</h1>
+        <p>Overview of notices assigned to individual departments.</p>
+    </div>
+
+    <div class="department-toolbar">
+        <a href="{{ back_url }}">← Dashboard</a>
+        <a href="{{ add_url }}">+ Add Notice</a>
+    </div>
+
+    <div class="department-grid">
+        {% for department in departments %}
+        <div class="department-card">
+            <div class="department-icon">🏢</div>
+
+            <h2>{{ department.name }}</h2>
+
+            <span class="department-count">
+                {{ department.count }}
+            </span>
+
+            <p>Department-specific notices</p>
+        </div>
+        {% empty %}
+        <p>No departments available.</p>
+        {% endfor %}
+    </div>
+
+</div>
+{% endblock %}

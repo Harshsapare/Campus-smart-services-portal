@@ -20,7 +20,12 @@
     <div class="detail-info">
         <p>
             <strong>Category:</strong>
-            {{ complaint.category }}
+            {{ complaint.get_category_display }}
+        </p>
+
+        <p>
+            <strong>Specific Issue:</strong>
+            {{ complaint.issue|default:"Not specified" }}
         </p>
 
         <p>
@@ -28,7 +33,9 @@
             {{ complaint.location }}
         </p>
 
-        <p><strong>Description:</strong></p>
+        <p>
+            <strong>Description:</strong>
+        </p>
 
         <div class="description-box">
             {{ complaint.description|linebreaks }}
@@ -45,10 +52,29 @@
         </p>
     </div>
 
+    <hr>
+
+    <h2>Staff / Admin Response</h2>
+
+    {% if complaint.response %}
+        <div class="description-box">
+            {{ complaint.response|linebreaks }}
+        </div>
+
+        {% if complaint.responded_by %}
+            <p>
+                <strong>Responded By:</strong>
+                {{ complaint.responded_by.get_full_name|default:complaint.responded_by.username }}
+            </p>
+        {% endif %}
+    {% else %}
+        <p>Your complaint has not received a response yet.</p>
+    {% endif %}
+
     <br>
 
     <a href="{% url 'complaint_list' %}">
-        ← Back to Complaints
+        &larr; Back to Complaints
     </a>
 </div>
 {% endblock %}

@@ -2,129 +2,598 @@
 {% extends "base.html" %}
 {% block content %}
 
-<div class="form-card profile-page">
-    <h1>Student Profile</h1>
-    <p>View your student details and manage your profile picture.</p>
+<style>
+/* ================= PROFILE PAGE ================= */
 
+.profile-page {
+    width: 100%;
+    max-width: 1050px;
+    margin: 30px auto;
+    padding: 32px;
+    box-sizing: border-box;
+    color: #1e293b;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    box-shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
+}
+
+.profile-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 38px;
+    margin-bottom: 25px;
+    padding: 8px 15px;
+    color: #334155;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.profile-back:hover {
+    color: #1d4ed8;
+    background: #eff6ff;
+    border-color: #bfdbfe;
+}
+
+/* Centered Profile Heading */
+.profile-header {
+    text-align: center;
+    margin: 10px auto 30px;
+}
+
+.profile-header h1 {
+    margin: 0 0 10px;
+    color: #172554;
+    font-size: 30px;
+    font-weight: 750;
+    letter-spacing: -0.6px;
+}
+
+.profile-header p {
+    margin: 0;
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* ================= PROFILE PICTURE ================= */
+
+.profile-picture-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 30px 20px;
+    margin-bottom: 28px;
+    background: #f8fbff;
+    border: 1px solid #e2eaf5;
+    border-radius: 13px;
+}
+
+.profile-image,
+.profile-image-placeholder {
+    width: 125px;
+    height: 125px;
+    box-sizing: border-box;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 4px solid #ffffff;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.13);
+}
+
+.profile-image-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #e2e8f0;
+    color: #64748b;
+    font-size: 48px;
+}
+
+.clickable-profile-image {
+    cursor: pointer;
+    transition: transform 0.2s ease;
+}
+
+.clickable-profile-image:hover {
+    transform: scale(1.04);
+}
+
+.profile-picture-label {
+    margin: 14px 0 5px;
+    color: #1e293b;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.profile-picture-section small {
+    color: #64748b;
+    font-size: 12px;
+}
+
+/* ================= PROFILE DETAILS ================= */
+
+.profile-section-title {
+    margin: 28px 0 15px;
+    color: #172554;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.profile-details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 13px;
+    margin-bottom: 30px;
+}
+
+.profile-details p {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+    margin: 0;
+    padding: 15px 17px;
+    overflow-wrap: anywhere;
+    background: #ffffff;
+    border: 1px solid #e5eaf1;
+    border-radius: 9px;
+    color: #1e293b;
+    font-size: 14px;
+    font-weight: 600;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.profile-details p:hover {
+    background: #f8fafc;
+    border-color: #bfdbfe;
+}
+
+.profile-details strong {
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* ================= UPDATE SECTION ================= */
+
+.profile-update-section {
+    padding-top: 5px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.profile-page h2 {
+    margin: 25px 0 8px;
+    color: #172554;
+    font-size: 21px;
+    font-weight: 750;
+}
+
+.profile-description {
+    margin: 0 0 22px;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.profile-page h3 {
+    margin: 24px 0 14px;
+    color: #334155;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.profile-page form {
+    width: 100%;
+}
+
+.profile-page form label {
+    display: block;
+    margin: 16px 0 7px;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 650;
+}
+
+/* Form fields */
+
+.profile-page form input:not([type="checkbox"]):not([type="radio"]),
+.profile-page form select,
+.profile-page form textarea {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    padding: 11px 13px;
+    box-sizing: border-box;
+    color: #1e293b;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.profile-page form textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.profile-page form input:focus,
+.profile-page form select:focus,
+.profile-page form textarea:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+}
+
+.profile-page form input[type="file"] {
+    padding: 9px;
+    background: #f8fafc;
+    cursor: pointer;
+}
+
+.profile-upload-help {
+    display: block;
+    margin-top: 7px;
+    color: #64748b;
+    font-size: 12px;
+}
+
+/* Remove Django Clear checkbox and label */
+
+.profile-page form input[type="checkbox"][name$="-clear"],
+.profile-page form label[for$="-clear_id"] {
+    display: none !important;
+}
+
+/* ================= SMALL BUTTONS ================= */
+
+.profile-page form button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: auto !important;
+    min-width: 170px;
+    min-height: 38px;
+    margin-top: 18px;
+    padding: 9px 18px;
+    color: #ffffff;
+    background: #2563eb;
+    border: 1px solid #2563eb;
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.profile-page form button:hover {
+    background: #1d4ed8;
+}
+
+/* ================= ERRORS ================= */
+
+.profile-page .error {
+    display: block;
+    margin: 8px 0;
+    padding: 10px 13px;
+    color: #b91c1c;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    font-size: 12px;
+}
+
+/* ================= IMAGE MODAL ================= */
+
+.profile-image-modal {
+    display: none;
+    position: fixed;
+    z-index: 99999;
+    inset: 0;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    box-sizing: border-box;
+    background: rgba(15, 23, 42, 0.92);
+}
+
+.profile-image-modal img {
+    max-width: 90%;
+    max-height: 85vh;
+    object-fit: contain;
+    border-radius: 12px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+}
+
+.close-image-modal {
+    position: absolute;
+    top: 18px;
+    right: 28px;
+    color: #ffffff;
+    font-size: 40px;
+    cursor: pointer;
+    line-height: 1;
+}
+
+/* ================= RESPONSIVE ================= */
+
+@media (max-width: 650px) {
+    .profile-page {
+        margin: 15px auto;
+        padding: 21px 16px;
+        border-radius: 12px;
+    }
+
+    .profile-header h1 {
+        font-size: 24px;
+    }
+
+    .profile-details {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .profile-image,
+    .profile-image-placeholder {
+        width: 110px;
+        height: 110px;
+    }
+
+    .profile-page form button {
+        min-width: 150px;
+        width: auto !important;
+    }
+
+    .close-image-modal {
+        top: 15px;
+        right: 18px;
+    }
+}
+</style>
+
+<div class="form-card profile-page">
+
+    <!-- BACK BUTTON -->
+    {% if role == "Student" %}
+        <a href="{% url 'dashboard' %}" class="profile-back">← Back to Dashboard</a>
+    {% elif role == "Staff" %}
+        <a href="{% url 'staff_dashboard' %}" class="profile-back">← Back to Dashboard</a>
+    {% elif role == "Admin" %}
+        <a href="{% url 'admin_dashboard' %}" class="profile-back">← Back to Dashboard</a>
+    {% endif %}
+
+    <!-- PAGE HEADER -->
+    <div class="profile-header">
+        <h1>{{ role }} Profile</h1>
+        <p>View and manage your account information.</p>
+    </div>
+
+    <!-- PROFILE PICTURE -->
     <div class="profile-picture-section">
+
         {% if profile.profile_image %}
             <img
                 src="{{ profile.profile_image.url }}"
-                alt="Student Profile Picture"
-                class="profile-image"
+                alt="Profile Picture"
+                class="profile-image clickable-profile-image"
                 id="profilePreview"
             >
         {% else %}
-            <div class="profile-image-placeholder" id="profilePlaceholder">
-                👤
-            </div>
-            <img
-                src=""
-                alt="Selected Profile Picture"
-                class="profile-image"
-                id="profilePreview"
-                style="display: none;"
-            >
+            <div class="profile-image-placeholder">👤</div>
         {% endif %}
 
-        <p class="profile-picture-label">Student Profile Picture</p>
-        <small>Select a new photo below to preview it.</small>
+        <p class="profile-picture-label">{{ role }} Profile Picture</p>
+
+        {% if can_update_picture or can_update %}
+            <small>Select a new photo below to update your picture.</small>
+        {% else %}
+            <small>Click the picture to view it larger.</small>
+        {% endif %}
+
     </div>
+
+    <!-- ENLARGED PROFILE PICTURE -->
+    <div id="imageModal" class="profile-image-modal">
+        <span id="closeImageModal" class="close-image-modal">&times;</span>
+        <img id="enlargedProfileImage" alt="Enlarged Profile Picture">
+    </div>
+
+    <!-- PROFILE DETAILS -->
+    <h2 class="profile-section-title">Account Details</h2>
 
     <div class="profile-details">
-        <p><strong>Username:</strong> {{ user.username }}</p>
-        <p><strong>First Name:</strong> {{ user.first_name }}</p>
-        <p><strong>Last Name:</strong> {{ user.last_name }}</p>
-        <p><strong>Email:</strong> {{ user.email }}</p>
-        <p><strong>Student ID:</strong> {{ profile.student_id }}</p>
-        <p><strong>Department:</strong> {{ profile.get_department_display }}</p>
-        <p><strong>Admission Year:</strong> {{ profile.admission_year }}</p>
-        <p><strong>Academic Year:</strong> {{ profile.get_year_display }}</p>
 
-        {% if profile.academic_record %}
-            <p>
-                <strong>Current Semester:</strong>
-                {{ profile.academic_record.current_semester }}
-                {% if profile.academic_record.current_semester == 1 %}st
-                {% elif profile.academic_record.current_semester == 2 %}nd
-                {% elif profile.academic_record.current_semester == 3 %}rd
-                {% else %}th
-                {% endif %} Semester
-            </p>
-        {% else %}
-            <p><strong>Current Semester:</strong> Not assigned</p>
-        {% endif %}
+        <p><strong>Username</strong>{{ user.username }}</p>
+        <p><strong>First Name</strong>{{ user.first_name|default:"Not provided" }}</p>
+        <p><strong>Last Name</strong>{{ user.last_name|default:"Not provided" }}</p>
+        <p><strong>Email</strong>{{ user.email|default:"Not provided" }}</p>
 
-        <p><strong>Mobile Number:</strong> +91 {{ profile.phone }}</p>
-    </div>
+        {% if role == "Student" %}
 
-    <h2>Update Profile</h2>
+            <p><strong>Student ID</strong>{{ profile.student_id }}</p>
+            <p><strong>Department</strong>{{ profile.get_department_display }}</p>
+            <p><strong>Admission Year</strong>{{ profile.admission_year }}</p>
+            <p><strong>Academic Year</strong>{{ profile.get_year_display }}</p>
 
-    {% if form.errors %}
-        <div class="error">
-            Please correct the errors below.
-        </div>
-    {% endif %}
-
-    <form method="POST" enctype="multipart/form-data">
-        {% csrf_token %}
-
-        {% for field in form %}
-            <label for="{{ field.id_for_label }}">
-                {{ field.label }}
-            </label>
-
-            {% if field.name == "profile_image" %}
-                {{ field }}
-                <small class="profile-upload-help">
-                    Choose an image from your device.
-                </small>
+            {% if profile.academic_record %}
+                <p>
+                    <strong>Current Semester</strong>
+                    {{ profile.academic_record.current_semester }}
+                    {% if profile.academic_record.current_semester == 1 %}st
+                    {% elif profile.academic_record.current_semester == 2 %}nd
+                    {% elif profile.academic_record.current_semester == 3 %}rd
+                    {% else %}th
+                    {% endif %} Semester
+                </p>
             {% else %}
-                {{ field }}
+                <p><strong>Current Semester</strong>Not assigned</p>
             {% endif %}
 
-            {% for error in field.errors %}
-                <small class="error">{{ error }}</small>
-            {% endfor %}
-        {% endfor %}
+            <p><strong>Mobile Number</strong>+91 {{ profile.phone|default:"Not provided" }}</p>
 
-        <button type="submit">Save Profile Changes</button>
-    </form>
+        {% elif role == "Staff" %}
 
-    <br>
-    <a href="{% url 'dashboard' %}">← Back to Dashboard</a>
+            <p><strong>Department</strong>{{ profile.get_department_display }}</p>
+            <p><strong>Mobile Number</strong>+91 {{ profile.phone|default:"Not provided" }}</p>
+
+        {% elif role == "Admin" %}
+
+            <p><strong>Role</strong>Administrator</p>
+            <p><strong>Mobile Number</strong>+91 {{ profile.phone|default:"Not provided" }}</p>
+
+        {% endif %}
+
+    </div>
+
+    <!-- UPDATE SECTION -->
+    {% if can_update_picture or can_update %}
+
+        <div class="profile-update-section">
+
+            {% if can_update %}
+                <h2>Update Profile</h2>
+                <p class="profile-description">
+                    Update your account and personal information below.
+                </p>
+            {% else %}
+                <h2>Update Profile Picture</h2>
+                <p class="profile-description">
+                    Choose a new picture for your account.
+                </p>
+            {% endif %}
+
+            {% if form.errors or user_form.errors %}
+                <div class="error">
+                    Please correct the errors below.
+                </div>
+            {% endif %}
+
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                {% if can_update %}
+
+                    <h3>Account Information</h3>
+
+                    {% for field in user_form %}
+
+                        <label for="{{ field.id_for_label }}">
+                            {{ field.label }}
+                        </label>
+
+                        {{ field }}
+
+                        {% for error in field.errors %}
+                            <small class="error">{{ error }}</small>
+                        {% endfor %}
+
+                    {% endfor %}
+
+                    <h3>Profile Information</h3>
+
+                    {% for field in form %}
+
+                        <label for="{{ field.id_for_label }}">
+                            {{ field.label }}
+                        </label>
+
+                        {{ field }}
+
+                        {% if field.name == "profile_image" %}
+                            <small class="profile-upload-help">
+                                Choose an image from your device.
+                            </small>
+                        {% endif %}
+
+                        {% for error in field.errors %}
+                            <small class="error">{{ error }}</small>
+                        {% endfor %}
+
+                    {% endfor %}
+
+                    <button type="submit">Save Profile Changes</button>
+
+                {% else %}
+
+                    {% for field in form %}
+
+                        {% if field.name == "profile_image" %}
+
+                            <label for="{{ field.id_for_label }}">
+                                Profile Picture
+                            </label>
+
+                            {{ field }}
+
+                            <small class="profile-upload-help">
+                                Choose an image from your device.
+                            </small>
+
+                            {% for error in field.errors %}
+                                <small class="error">{{ error }}</small>
+                            {% endfor %}
+
+                        {% endif %}
+
+                    {% endfor %}
+
+                    <button type="submit">Update Profile Picture</button>
+
+                {% endif %}
+
+            </form>
+
+        </div>
+
+    {% endif %}
+
 </div>
 
 <script>
 document.addEventListener("DOMContentLoaded", function () {
-    const imageInput = document.getElementById("id_profile_image");
-    const preview = document.getElementById("profilePreview");
-    const placeholder = document.getElementById("profilePlaceholder");
 
-    if (imageInput && preview) {
-        imageInput.addEventListener("change", function () {
-            const file = this.files[0];
+    const profileImage = document.getElementById("profilePreview");
+    const modal = document.getElementById("imageModal");
+    const enlargedImage = document.getElementById("enlargedProfileImage");
+    const closeButton = document.getElementById("closeImageModal");
 
-            if (!file) {
-                return;
-            }
+    if (profileImage && modal && enlargedImage && closeButton) {
 
-            if (!file.type.startsWith("image/")) {
-                alert("Please select a valid image file.");
-                this.value = "";
-                return;
-            }
+        profileImage.addEventListener("click", function () {
+            enlargedImage.src = this.src;
+            modal.style.display = "flex";
+        });
 
-            const imageURL = URL.createObjectURL(file);
+        function closeModal() {
+            modal.style.display = "none";
+        }
 
-            preview.src = imageURL;
-            preview.style.display = "block";
+        closeButton.addEventListener("click", closeModal);
 
-            if (placeholder) {
-                placeholder.style.display = "none";
+        modal.addEventListener("click", function (event) {
+            if (event.target === modal) {
+                closeModal();
             }
         });
+
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape") {
+                closeModal();
+            }
+        });
+
     }
+
 });
 </script>
 

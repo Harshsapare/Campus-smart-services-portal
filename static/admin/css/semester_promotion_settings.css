@@ -1,0 +1,115 @@
+
+/* =========================================
+   SEMESTER PROMOTION SETTINGS
+   Preserve the existing Django Admin layout
+========================================= */
+
+/* Main content spacing */
+body.app-academics.model-semesterpromotionsettings.change-list #content {
+    padding: 25px 30px;
+}
+
+/* Page heading */
+body.app-academics.model-semesterpromotionsettings.change-list #content h1 {
+    color: #243b53;
+    font-size: 25px;
+    font-weight: 700;
+    margin: 5px 0 24px;
+}
+
+/* Main table container */
+body.app-academics.model-semesterpromotionsettings.change-list #changelist {
+    background: #ffffff;
+    border: 1px solid #e5eaf0;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 4px 15px rgba(30, 50, 80, 0.06);
+}
+
+/* Remove unnecessary inner spacing */
+body.app-academics.model-semesterpromotionsettings.change-list #changelist-form {
+    margin: 0;
+}
+
+/* Table */
+body.app-academics.model-semesterpromotionsettings.change-list #result_list {
+    width: 100%;
+    border: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+    border-radius: 9px;
+    overflow: hidden;
+}
+
+/* Table headings */
+body.app-academics.model-semesterpromotionsettings.change-list #result_list thead th {
+    background: #edf3fa;
+    color: #34495e;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 17px 15px;
+    border-bottom: 1px solid #dce5ef;
+    white-space: nowrap;
+}
+
+/* Table cells */
+body.app-academics.model-semesterpromotionsettings.change-list #result_list tbody td {
+    padding: 20px 15px;
+    color: #334155;
+    font-size: 13px;
+    border-bottom: 1px solid #edf0f4;
+    vertical-align: middle;
+}
+
+/* Row hover */
+body.app-academics.model-semesterpromotionsettings.change-list #result_list tbody tr:hover {
+    background: #f5f8fc;
+}
+
+/* Last row */
+body.app-academics.model-semesterpromotionsettings.change-list #result_list tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* Links */
+body.app-academics.model-semesterpromotionsettings.change-list #result_list a {
+    color: #2563a6;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+body.app-academics.model-semesterpromotionsettings.change-list #result_list a:hover {
+    color: #174477;
+    text-decoration: underline;
+}
+
+/* Object tools */
+body.app-academics.model-semesterpromotionsettings.change-list .object-tools a {
+    border-radius: 7px;
+    padding: 9px 15px;
+    font-weight: 600;
+    text-transform: none;
+}
+
+/* Result count */
+body.app-academics.model-semesterpromotionsettings.change-list #changelist .paginator {
+    padding: 13px 5px 3px;
+    color: #64748b;
+    font-size: 12px;
+}
+
+/* Responsive layout */
+@media (max-width: 900px) {
+    body.app-academics.model-semesterpromotionsettings.change-list #content {
+        padding: 15px;
+    }
+
+    body.app-academics.model-semesterpromotionsettings.change-list #changelist {
+        padding: 12px;
+        overflow-x: auto;
+    }
+
+    body.app-academics.model-semesterpromotionsettings.change-list #result_list {
+        min-width: 750px;
+    }
+}

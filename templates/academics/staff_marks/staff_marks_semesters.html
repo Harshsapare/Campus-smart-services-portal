@@ -1,0 +1,939 @@
+
+{% extends "base.html" %}
+
+{% block title %}Student Semester Marks{% endblock %}
+
+{% block content %}
+
+<style>
+    .marks-dashboard {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 20px;
+        background: #f5f7fc;
+    }
+
+    /* Back Button */
+    .back-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 11px 20px;
+        margin-bottom: 20px;
+        border: 1px solid #d5e3f7;
+        border-radius: 10px;
+        background: #ffffff;
+        color: #20589b;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 750;
+        letter-spacing: .2px;
+        box-shadow: 0 4px 12px rgba(20, 45, 90, .06);
+        transition: all .25s ease;
+    }
+
+    .back-button .back-arrow {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 25px;
+        height: 25px;
+        border-radius: 7px;
+        background: #eaf2ff;
+        color: #2165c5;
+        font-size: 18px;
+        line-height: 1;
+        transition: all .25s ease;
+    }
+
+    .back-button:hover {
+        background: #20589b;
+        border-color: #20589b;
+        color: #ffffff;
+        transform: translateX(-3px);
+        box-shadow: 0 6px 15px rgba(32, 88, 155, .18);
+    }
+
+    .back-button:hover .back-arrow {
+        background: rgba(255, 255, 255, .18);
+        color: #ffffff;
+    }
+
+    .marks-welcome {
+        padding: 30px 35px;
+        margin-bottom: 20px;
+        border-radius: 16px;
+        background: linear-gradient(120deg, #142e5a, #20589b 65%, #397fc4);
+        color: #fff;
+        box-shadow: 0 8px 24px rgba(20,45,90,.14);
+    }
+
+    .welcome-label {
+        display: inline-block;
+        padding: 7px 14px;
+        margin-bottom: 12px;
+        border: 1px solid rgba(255,255,255,.25);
+        border-radius: 30px;
+        background: rgba(255,255,255,.10);
+        color: #e5efff;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1px;
+    }
+
+    .marks-welcome h1 {
+        margin: 0 0 10px;
+        color: #fff;
+        font-size: 29px;
+        font-weight: 800;
+    }
+
+    .marks-welcome p {
+        margin: 5px 0;
+        color: #dce9fa;
+        font-size: 13px;
+        line-height: 1.7;
+    }
+
+    .marks-section {
+        padding: 22px;
+        margin-bottom: 20px;
+        border: 1px solid #e0e7f5;
+        border-radius: 15px;
+        background: #fff;
+        box-shadow: 0 4px 13px rgba(30,55,100,.05);
+    }
+
+    .section-heading {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 0 0 7px;
+        color: #1d3157;
+        font-size: 21px;
+        font-weight: 750;
+    }
+
+    .section-heading::before {
+        content: "";
+        width: 6px;
+        height: 30px;
+        border-radius: 5px;
+        background: #2869c5;
+    }
+
+    .section-description {
+        margin: 0 0 19px 18px;
+        color: #68758c;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .student-info-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+        margin-top: 20px;
+    }
+
+    .info-card {
+        padding: 15px;
+        border: 1px solid #dce6f5;
+        border-radius: 11px;
+        background: #f8faff;
+    }
+
+    .info-label {
+        display: block;
+        margin-bottom: 7px;
+        color: #71809a;
+        font-size: 11px;
+        font-weight: 750;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+    }
+
+    .info-value {
+        color: #1d3157;
+        font-size: 15px;
+        font-weight: 800;
+        overflow-wrap: anywhere;
+    }
+
+    .semester-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 17px;
+    }
+
+    .semester-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 105px;
+        padding: 11px 15px;
+        border: 1px solid #c8dcff;
+        border-radius: 9px;
+        background: #eaf2ff;
+        color: #2165c5;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 750;
+        transition: .2s;
+    }
+
+    .semester-button:hover {
+        background: #dceaff;
+        color: #174d9b;
+    }
+
+    .semester-button.active {
+        border-color: #2165c5;
+        background: #2165c5;
+        color: #fff;
+    }
+
+    .table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+        border: 1px solid #dce6f5;
+        border-radius: 11px;
+    }
+
+    .marks-table {
+        width: 100%;
+        min-width: 950px;
+        border-collapse: collapse;
+        background: #fff;
+    }
+
+    .marks-table th {
+        padding: 13px 12px;
+        background: #eaf2ff;
+        color: #1d3157;
+        text-align: left;
+        font-size: 11px;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .marks-table td {
+        padding: 13px 12px;
+        border-top: 1px solid #e6edf7;
+        color: #536078;
+        font-size: 12px;
+        vertical-align: middle;
+    }
+
+    .marks-table tbody tr:hover {
+        background: #f8faff;
+    }
+
+    .subject-code {
+        color: #2165c5;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .subject-name {
+        color: #1d3157;
+        font-weight: 700;
+    }
+
+    .grade-tag {
+        display: inline-block;
+        padding: 5px 9px;
+        border: 1px solid #c8dcff;
+        border-radius: 20px;
+        background: #eaf2ff;
+        color: #2165c5;
+        font-weight: 750;
+    }
+
+    .primary-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 8px 13px;
+        border: 1px solid #2165c5;
+        border-radius: 7px;
+        background: #2165c5;
+        color: #fff;
+        text-decoration: none;
+        font-size: 11px;
+        font-weight: 750;
+        cursor: pointer;
+    }
+
+    .primary-button:hover {
+        border-color: #174d9b;
+        background: #174d9b;
+        color: #fff;
+    }
+
+    .secondary-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: auto !important;
+        padding: 9px 14px;
+        border: 1px solid #c8dcff;
+        border-radius: 8px;
+        background: #eaf2ff;
+        color: #2165c5;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 750;
+    }
+
+    .secondary-button:hover {
+        background: #dceaff;
+        color: #174d9b;
+    }
+
+    .edit-form {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 15px;
+        margin-top: 18px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+    }
+
+    .form-group.full-width {
+        grid-column: 1 / -1;
+    }
+
+    .form-group label {
+        color: #1d3157;
+        font-size: 12px;
+        font-weight: 750;
+    }
+
+    .form-group input,
+    .form-group select {
+        width: 100%;
+        box-sizing: border-box;
+        min-height: 42px;
+        padding: 10px 12px;
+        border: 1px solid #cbd8eb;
+        border-radius: 8px;
+        background: #fff;
+        color: #1d3157;
+        font-size: 13px;
+        outline: none;
+    }
+
+    .form-group select {
+        max-width: 450px;
+        cursor: pointer;
+    }
+
+    .form-group select option {
+        padding: 10px;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+        border-color: #2869c5;
+        box-shadow: 0 0 0 3px rgba(40,105,197,.10);
+    }
+
+    .form-note {
+        padding: 12px 14px;
+        margin-bottom: 17px;
+        border: 1px solid #c8dcff;
+        border-radius: 9px;
+        background: #eaf2ff;
+        color: #28558e;
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    .readonly-note {
+        padding: 13px 15px;
+        margin-top: 15px;
+        border: 1px solid #dce6f5;
+        border-radius: 9px;
+        background: #f8faff;
+        color: #536078;
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    .empty-state {
+        padding: 30px 15px;
+        border: 1px dashed #cbd5e1;
+        border-radius: 10px;
+        background: #f8faff;
+        color: #64748b;
+        text-align: center;
+        font-size: 13px;
+        line-height: 1.7;
+    }
+
+    /* Save and Cancel Buttons */
+    .form-actions {
+        display: flex !important;
+        flex-direction: row !important;
+        justify-content: flex-end !important;
+        align-items: center !important;
+        flex-wrap: wrap;
+        gap: 12px;
+        width: 100%;
+        margin-top: 20px;
+    }
+
+    .form-actions .save-button {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 auto !important;
+        width: auto !important;
+        min-width: 120px;
+        max-width: 160px;
+        padding: 9px 20px;
+        margin: 0 !important;
+        border: none;
+        border-radius: 7px;
+        background: #2563a6;
+        color: #ffffff;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s ease;
+    }
+
+    .form-actions .save-button:hover {
+        background: #1d4f87;
+    }
+
+    @media (max-width: 850px) {
+        .student-info-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 600px) {
+        .marks-dashboard {
+            padding: 13px;
+        }
+
+        .back-button {
+            margin-bottom: 15px;
+        }
+
+        .marks-welcome {
+            padding: 24px 19px;
+        }
+
+        .marks-welcome h1 {
+            font-size: 24px;
+        }
+
+        .marks-section {
+            padding: 17px 13px;
+        }
+
+        .student-info-grid {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .edit-form {
+            grid-template-columns: 1fr;
+        }
+
+        .form-group.full-width {
+            grid-column: auto;
+        }
+
+        .semester-button {
+            flex: 1 1 100px;
+        }
+
+        .form-group select {
+            max-width: 100%;
+        }
+    }
+</style>
+
+<div class="marks-dashboard">
+
+    <!-- Back Button -->
+    <a
+        href="{% url 'academics:staff_marks' %}?year={{ selected_year }}&department={{ selected_department }}"
+        class="back-button"
+    >
+        <span class="back-arrow">←</span>
+        <span>Back to Students</span>
+    </a>
+
+    <!-- Student Header -->
+    <div class="marks-welcome">
+
+        <div class="welcome-label">
+            CAMPUS SMART SERVICES PORTAL
+        </div>
+
+        <h1>Student Semester Marks</h1>
+
+        <p>
+            View semester-wise academic performance and manage
+            current-semester marks.
+        </p>
+
+        <div class="student-info-grid">
+
+            <div class="info-card">
+                <span class="info-label">Student Name</span>
+                <span class="info-value">
+                    {{ selected_student.user.get_full_name|default:selected_student.user.username }}
+                </span>
+            </div>
+
+            <div class="info-card">
+                <span class="info-label">Student ID</span>
+                <span class="info-value">
+                    {{ selected_student.student_id }}
+                </span>
+            </div>
+
+            <div class="info-card">
+                <span class="info-label">Department</span>
+                <span class="info-value">
+                    {{ selected_student.get_department_display }}
+                </span>
+            </div>
+
+            <div class="info-card">
+                <span class="info-label">Current Semester</span>
+                <span class="info-value">
+                    Semester {{ current_semester }}
+                </span>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Semester Selection -->
+    <section class="marks-section">
+
+        <h2 class="section-heading">Select Semester</h2>
+
+        <p class="section-description">
+            Select a semester to view its subject-wise marks.
+            Previous semesters are read-only.
+        </p>
+
+        <div class="semester-list">
+
+            {% for semester in semesters %}
+
+                <a
+                    href="{% url 'academics:staff_marks' %}?year={{ selected_year }}&department={{ selected_department }}&student_id={{ selected_student.student_id }}&semester={{ semester }}"
+                    class="semester-button {% if selected_semester == semester %}active{% endif %}"
+                >
+                    Semester {{ semester }}
+                </a>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+    <!-- Subject Marks Table -->
+    <section class="marks-section">
+
+        <h2 class="section-heading">
+            Semester {{ selected_semester }} Marks
+        </h2>
+
+        <p class="section-description">
+            Subject-wise marks and assessment details.
+        </p>
+
+        {% if can_edit_marks %}
+
+            <div class="form-note">
+                You are viewing the student's current semester.
+                You can add new marks or edit existing marks.
+                Marks from previous semesters cannot be changed here.
+            </div>
+
+        {% else %}
+
+            <div class="readonly-note">
+                <strong>Read-only semester:</strong>
+                Marks for previous semesters can only be viewed.
+                Adding and editing are disabled.
+            </div>
+
+        {% endif %}
+
+        {% if subjects %}
+
+            <div class="table-wrapper">
+
+                <table class="marks-table">
+
+                    <thead>
+                        <tr>
+                            <th>S.No.</th>
+                            <th>Subject Code</th>
+                            <th>Subject Name</th>
+                            <th>Credits</th>
+                            <th>Internal Test 1</th>
+                            <th>Internal Test 2</th>
+                            <th>Assignments</th>
+                            <th>Internal Total</th>
+                            <th>Semester Exam</th>
+                            <th>Grand Total</th>
+                            <th>Grade</th>
+                            <th>Result</th>
+
+                            {% if can_edit_marks %}
+                                <th>Action</th>
+                            {% endif %}
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for row in subjects %}
+
+                            <tr>
+
+                                <td>{{ forloop.counter }}</td>
+
+                                <td class="subject-code">
+                                    {{ row.subject.subject_code }}
+                                </td>
+
+                                <td class="subject-name">
+                                    {{ row.subject.subject_name }}
+                                </td>
+
+                                <td>{{ row.subject.credits }}</td>
+
+                                <td>
+                                    {% if row.mark %}
+                                        {{ row.mark.internal_test_1|default:"-" }}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if row.mark %}
+                                        {{ row.mark.internal_test_2|default:"-" }}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if row.mark %}
+                                        {{ row.mark.assignments|default:"-" }}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if row.mark %}
+                                        {{ row.mark.internal_total|default:"-" }}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if row.mark %}
+                                        {{ row.mark.semester_exam_marks|default:"-" }}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if row.mark %}
+                                        {{ row.mark.grand_total|default:"-" }}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if row.mark %}
+                                        <span class="grade-tag">
+                                            {{ row.mark.grade|default:"-" }}
+                                        </span>
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if row.mark %}
+                                        {{ row.mark.result_status|default:"-" }}
+                                    {% else %}
+                                        Not Entered
+                                    {% endif %}
+                                </td>
+
+                                {% if can_edit_marks %}
+
+                                    <td>
+
+                                        {% if row.mark %}
+
+                                            <a
+                                                href="{% url 'academics:staff_marks' %}?year={{ selected_year }}&department={{ selected_department }}&student_id={{ selected_student.student_id }}&semester={{ selected_semester }}&edit={{ row.mark.id }}"
+                                                class="primary-button"
+                                            >
+                                                Edit
+                                            </a>
+
+                                        {% else %}
+
+                                            <span style="color:#94a3b8;font-size:11px;">
+                                                Not Added
+                                            </span>
+
+                                        {% endif %}
+
+                                    </td>
+
+                                {% endif %}
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-state">
+                No subjects are available for this semester.
+            </div>
+
+        {% endif %}
+
+    </section>
+
+    <!-- Add / Edit Marks -->
+    {% if can_edit_marks %}
+
+        <section class="marks-section">
+
+            <h2 class="section-heading">
+                {% if selected_mark %}
+                    Edit Student Marks
+                {% else %}
+                    Add Student Marks
+                {% endif %}
+            </h2>
+
+            <p class="section-description">
+                Enter assessment marks for the current semester.
+            </p>
+
+            {% if selected_mark %}
+
+                <div class="form-note">
+                    Editing marks for
+                    <strong>{{ selected_mark.subject.subject_code }}</strong>
+                    -
+                    {{ selected_mark.subject.subject_name }}.
+                </div>
+
+            {% else %}
+
+                <div class="form-note">
+                    Select a subject to enter its marks.
+                    Existing marks can be edited using the Edit button above.
+                </div>
+
+            {% endif %}
+
+            <form method="POST">
+
+                {% csrf_token %}
+
+                <input type="hidden" name="year" value="{{ selected_year }}">
+                <input type="hidden" name="department" value="{{ selected_department }}">
+                <input type="hidden" name="student_id" value="{{ selected_student.student_id }}">
+                <input type="hidden" name="semester" value="{{ selected_semester }}">
+                <input type="hidden" name="action" value="save">
+
+                {% if selected_mark %}
+
+                    <input
+                        type="hidden"
+                        name="mark_id"
+                        value="{{ selected_mark.id }}"
+                    >
+
+                    <div class="form-group">
+
+                        <label>Selected Subject</label>
+
+                        <input
+                            type="text"
+                            value="{{ selected_mark.subject.subject_code }} - {{ selected_mark.subject.subject_name }}"
+                            disabled
+                        >
+
+                    </div>
+
+                {% else %}
+
+                    <div class="form-group">
+
+                        <label for="subject">Select Subject</label>
+
+                        <select name="subject" id="subject" required>
+
+                            <option value="">
+                                -- Choose Subject --
+                            </option>
+
+                            {% for row in subjects %}
+
+                                {% if not row.mark %}
+
+                                    <option value="{{ row.subject.id }}">
+                                        {{ row.subject.subject_code }} -
+                                        {{ row.subject.subject_name }}
+                                    </option>
+
+                                {% endif %}
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+                {% endif %}
+
+                <div class="edit-form">
+
+                    <div class="form-group">
+
+                        <label for="internal_test_1">
+                            Internal Test 1 (Out of 10)
+                        </label>
+
+                        <input
+                            type="number"
+                            id="internal_test_1"
+                            name="internal_test_1"
+                            min="0"
+                            max="10"
+                            step="0.01"
+                            value="{% if selected_mark %}{{ selected_mark.internal_test_1|default_if_none:'' }}{% endif %}"
+                        >
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="internal_test_2">
+                            Internal Test 2 (Out of 10)
+                        </label>
+
+                        <input
+                            type="number"
+                            id="internal_test_2"
+                            name="internal_test_2"
+                            min="0"
+                            max="10"
+                            step="0.01"
+                            value="{% if selected_mark %}{{ selected_mark.internal_test_2|default_if_none:'' }}{% endif %}"
+                        >
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="assignments">
+                            Assignments (Out of 10)
+                        </label>
+
+                        <input
+                            type="number"
+                            id="assignments"
+                            name="assignments"
+                            min="0"
+                            max="10"
+                            step="0.01"
+                            value="{% if selected_mark %}{{ selected_mark.assignments|default_if_none:'' }}{% endif %}"
+                        >
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="semester_exam_marks">
+                            Semester Exam (Out of 70)
+                        </label>
+
+                        <input
+                            type="number"
+                            id="semester_exam_marks"
+                            name="semester_exam_marks"
+                            min="0"
+                            max="70"
+                            step="0.01"
+                            value="{% if selected_mark %}{{ selected_mark.semester_exam_marks|default_if_none:'' }}{% endif %}"
+                        >
+
+                    </div>
+
+                </div>
+
+                <div class="form-actions">
+
+                    <button type="submit" class="save-button">
+                        {% if selected_mark %}
+                            Update Marks
+                        {% else %}
+                            Save Marks
+                        {% endif %}
+                    </button>
+
+                    {% if selected_mark %}
+
+                        <a
+                            href="{% url 'academics:staff_marks' %}?year={{ selected_year }}&department={{ selected_department }}&student_id={{ selected_student.student_id }}&semester={{ selected_semester }}"
+                            class="secondary-button"
+                        >
+                            Cancel Editing
+                        </a>
+
+                    {% endif %}
+
+                </div>
+
+            </form>
+
+        </section>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

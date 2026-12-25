@@ -1,0 +1,326 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+    .event-form-page {
+        max-width: 850px;
+        margin: 30px auto;
+        padding: 20px;
+    }
+
+    .event-back-button {
+        display: inline-block;
+        margin-bottom: 20px;
+        padding: 10px 18px;
+        background: #ede9fe;
+        color: #6d28d9;
+        text-decoration: none;
+        border-radius: 10px;
+        font-weight: 600;
+        transition: 0.2s ease;
+    }
+
+    .event-back-button:hover {
+        background: #ddd6fe;
+        color: #5b21b6;
+    }
+
+    .event-form-card {
+        background: #ffffff;
+        border: 1px solid #e9ddff;
+        border-radius: 20px;
+        padding: 35px;
+        box-shadow: 0 8px 25px rgba(112, 75, 160, 0.09);
+    }
+
+    .event-form-header {
+        margin-bottom: 28px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid #eee6fa;
+    }
+
+    .event-form-header h1 {
+        color: #55318b;
+        font-size: 28px;
+        margin: 0 0 8px;
+    }
+
+    .event-form-header p {
+        color: #77708a;
+        margin: 0;
+        font-size: 14px;
+    }
+
+    .event-form-group {
+        margin-bottom: 21px;
+    }
+
+    .event-form-group label {
+        display: block;
+        color: #44345e;
+        font-weight: 600;
+        margin-bottom: 8px;
+        font-size: 14px;
+    }
+
+    .event-form-group input,
+    .event-form-group textarea,
+    .event-form-group select {
+        width: 100%;
+        padding: 12px 14px;
+        border: 1px solid #ded2f1;
+        border-radius: 10px;
+        background: #fcfaff;
+        color: #332744;
+        font-size: 14px;
+        box-sizing: border-box;
+        outline: none;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .event-form-group input:focus,
+    .event-form-group textarea:focus,
+    .event-form-group select:focus {
+        border-color: #9365d4;
+        box-shadow: 0 0 0 3px rgba(147, 101, 212, 0.13);
+    }
+
+    .event-form-group textarea {
+        min-height: 130px;
+        resize: vertical;
+    }
+
+    .event-department-info {
+        background: #f5efff;
+        border: 1px solid #e7dafa;
+        color: #60418b;
+        border-radius: 10px;
+        padding: 13px 15px;
+        margin-bottom: 22px;
+        font-size: 14px;
+    }
+
+    .event-form-actions {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 28px;
+    }
+
+    .event-submit-btn {
+        background: #7950b5;
+        color: white;
+        border: none;
+        border-radius: 10px;
+        padding: 12px 25px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        transition: background 0.2s;
+    }
+
+    .event-submit-btn:hover {
+        background: #603b98;
+    }
+
+    .event-message {
+        padding: 12px 15px;
+        border-radius: 9px;
+        margin-bottom: 12px;
+        font-size: 14px;
+    }
+
+    .event-message.error {
+        background: #fff0f0;
+        color: #a52c2c;
+        border: 1px solid #f4cccc;
+    }
+
+    .event-message.success {
+        background: #effaf2;
+        color: #26733b;
+        border: 1px solid #ccebd3;
+    }
+
+    .event-message.warning {
+        background: #fff8e9;
+        color: #91651c;
+        border: 1px solid #f2dfb5;
+    }
+
+    @media (max-width: 600px) {
+        .event-form-page {
+            padding: 12px;
+            margin: 15px auto;
+        }
+
+        .event-form-card {
+            padding: 22px 17px;
+        }
+
+        .event-form-header h1 {
+            font-size: 23px;
+        }
+
+        .event-form-actions {
+            flex-direction: column;
+        }
+
+        .event-form-actions button {
+            text-align: center;
+            width: 100%;
+            box-sizing: border-box;
+        }
+    }
+</style>
+
+<div class="event-form-page">
+
+    <!-- Back Button at Top -->
+    <a href="{% url 'manage_events' %}" class="event-back-button">
+        ← Back to Events
+    </a>
+
+    <div class="event-form-card">
+
+        <div class="event-form-header">
+            <h1>{{ action }} Event</h1>
+            <p>
+                {% if action == "Create" %}
+                    Add a new campus event and share it with students.
+                {% else %}
+                    Update the event details and save your changes.
+                {% endif %}
+            </p>
+        </div>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="event-message {{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="event-form-group">
+                <label for="event-title">Event Title</label>
+                <input
+                    type="text"
+                    id="event-title"
+                    name="title"
+                    required
+                    maxlength="200"
+                    value="{{ event.title|default:'' }}"
+                    placeholder="Enter event title"
+                >
+            </div>
+
+            <div class="event-form-group">
+                <label for="event-description">Description</label>
+                <textarea
+                    id="event-description"
+                    name="description"
+                    required
+                    placeholder="Describe the event..."
+                >{{ event.description|default:'' }}</textarea>
+            </div>
+
+            <div class="event-form-group">
+                <label for="event-location">Campus Location</label>
+                <select id="event-location" name="location" required>
+                    <option value="">Select Campus Location</option>
+
+                    {% for code, name in locations %}
+                        <option
+                            value="{{ code }}"
+                            {% if event and event.location == code %}selected{% endif %}
+                        >
+                            {{ name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="event-form-group">
+                <label for="event-date">Event Date and Time</label>
+                <input
+                    type="datetime-local"
+                    id="event-date"
+                    name="event_date"
+                    required
+                    value="{% if event %}{{ event.event_date|date:'Y-m-d\TH:i' }}{% endif %}"
+                >
+            </div>
+
+            <div class="event-form-group">
+                <label for="event-capacity">Maximum Capacity</label>
+                <input
+                    type="number"
+                    id="event-capacity"
+                    name="capacity"
+                    min="1"
+                    required
+                    value="{{ event.capacity|default:100 }}"
+                >
+            </div>
+
+            <div class="event-form-group">
+                <label for="event-audience">Event Audience</label>
+                <select id="event-audience" name="audience" required>
+                    <option
+                        value="ALL"
+                        {% if not event or event.audience == "ALL" %}selected{% endif %}
+                    >
+                        All Departments
+                    </option>
+
+                    <option
+                        value="DEPARTMENT"
+                        {% if event and event.audience == "DEPARTMENT" %}selected{% endif %}
+                    >
+                        Department Only
+                    </option>
+                </select>
+            </div>
+
+            {% if role == "admin" %}
+                <div class="event-form-group">
+                    <label for="event-department">Department</label>
+                    <select id="event-department" name="department">
+                        <option value="">Select Department</option>
+
+                        {% for code, name in departments %}
+                            <option
+                                value="{{ code }}"
+                                {% if event and event.department == code %}selected{% endif %}
+                            >
+                                {{ name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            {% else %}
+                <div class="event-department-info">
+                    <strong>Your Department:</strong> {{ staff_department }}
+                    <br>
+                    Department-specific events will automatically be assigned to your department.
+                </div>
+            {% endif %}
+
+            <div class="event-form-actions">
+                <button type="submit" class="event-submit-btn">
+                    {{ action }} Event
+                </button>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+{% endblock %}

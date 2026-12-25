@@ -1,0 +1,270 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<style>
+    .attendance-container {
+        max-width: 1200px;
+        margin: 30px auto;
+        padding: 25px;
+    }
+
+    .attendance-header {
+        background: linear-gradient(135deg, #172554, #2563eb);
+        color: white;
+        padding: 28px;
+        border-radius: 16px;
+        margin-bottom: 25px;
+    }
+
+    .attendance-header h2 {
+        margin: 0 0 10px;
+    }
+
+    .attendance-section {
+        background: white;
+        padding: 24px;
+        border-radius: 14px;
+        margin-bottom: 22px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    }
+
+    .attendance-section h3 {
+        color: #1e3a8a;
+        margin-top: 0;
+    }
+
+    .filter-form {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: end;
+        gap: 15px;
+    }
+
+    .filter-group {
+        flex: 1;
+        min-width: 180px;
+    }
+
+    .filter-group label {
+        display: block;
+        margin-bottom: 7px;
+        font-weight: 600;
+        color: #334155;
+    }
+
+    .filter-group input {
+        width: 100%;
+        padding: 11px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        box-sizing: border-box;
+    }
+
+    .attendance-btn {
+        display: inline-block;
+        padding: 12px 20px;
+        background: #2563eb;
+        color: white;
+        text-decoration: none;
+        border: none;
+        border-radius: 9px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .attendance-btn:hover {
+        background: #1d4ed8;
+        color: white;
+    }
+
+    .attendance-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .attendance-table th,
+    .attendance-table td {
+        padding: 13px;
+        text-align: left;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .attendance-table th {
+        background: #eff6ff;
+        color: #1e3a8a;
+    }
+
+    .present {
+        color: #15803d;
+        font-weight: 700;
+    }
+
+    .absent {
+        color: #dc2626;
+        font-weight: 700;
+    }
+
+    .attendance-empty {
+        text-align: center;
+        padding: 25px;
+        color: #64748b;
+    }
+
+    .error-message {
+        background: #fee2e2;
+        color: #991b1b;
+        padding: 12px;
+        border-radius: 8px;
+        margin-bottom: 15px;
+    }
+
+    .back-link {
+        display: inline-block;
+        margin-top: 18px;
+        color: #2563eb;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    @media (max-width: 600px) {
+        .attendance-container {
+            padding: 14px;
+        }
+
+        .attendance-table {
+            font-size: 13px;
+        }
+
+        .attendance-table th,
+        .attendance-table td {
+            padding: 9px;
+        }
+    }
+</style>
+
+<div class="attendance-container">
+
+    <div class="attendance-header">
+        <h2>Attendance History</h2>
+        <p>Student: {{ student }}</p>
+        <p>Semester: {{ semester }}</p>
+    </div>
+
+    {% if attendance_available %}
+
+        <div class="attendance-section">
+            <h3>Filter Attendance by Date</h3>
+
+            {% if date_filter_error %}
+                <div class="error-message">
+                    Please enter valid dates.
+                    The From Date cannot be after the To Date.
+                </div>
+            {% endif %}
+
+            <form method="get" class="filter-form">
+
+                <input type="hidden"
+                       name="semester"
+                       value="{{ semester }}">
+
+                <div class="filter-group">
+                    <label for="from_date">From Date</label>
+                    <input type="date"
+                           id="from_date"
+                           name="from_date"
+                           value="{{ from_date }}">
+                </div>
+
+                <div class="filter-group">
+                    <label for="to_date">To Date</label>
+                    <input type="date"
+                           id="to_date"
+                           name="to_date"
+                           value="{{ to_date }}">
+                </div>
+
+                <button type="submit" class="attendance-btn">
+                    Apply Filter
+                </button>
+
+                <a href="{% url 'attendance:attendance_history' %}?semester={{ semester }}"
+                   class="attendance-btn">
+                    Clear Filter
+                </a>
+
+            </form>
+        </div>
+
+        <div class="attendance-section">
+            <h3>Attendance Records</h3>
+
+            {% if records %}
+                <div style="overflow-x: auto;">
+                    <table class="attendance-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Subject / Activity</th>
+                                <th>Period</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for record in records %}
+                                <tr>
+                                    <td>
+                                        {{ record.session.session_date|date:"d M Y" }}
+                                    </td>
+
+                                    <td>
+                                        {% if record.session.timetable.timetable_type == "CLASS" %}
+                                            {{ record.session.timetable.subject.subject_name }}
+                                        {% else %}
+                                            {{ record.session.timetable.title|default:record.session.timetable.subject.subject_name }}
+                                        {% endif %}
+                                    </td>
+
+                                    <td>
+                                        {{ record.session.timetable.period }}
+                                    </td>
+
+                                    <td>
+                                        {% if record.status == "PRESENT" %}
+                                            <span class="present">Present</span>
+                                        {% else %}
+                                            <span class="absent">Absent</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="attendance-empty">
+                    No attendance records found for the selected dates.
+                </div>
+            {% endif %}
+        </div>
+
+    {% else %}
+
+        <div class="attendance-section">
+            <div class="attendance-empty">
+                Attendance history is not available yet.
+            </div>
+        </div>
+
+    {% endif %}
+
+    <a href="{% url 'attendance:my_attendance' %}"
+       class="back-link">
+        ← Back to My Attendance
+    </a>
+
+</div>
+{% endblock %}

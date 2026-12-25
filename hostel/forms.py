@@ -1,27 +1,37 @@
 
 from django import forms
 
-from .models import HostelRequest
+from .models import (
+    HostelRequest,
+    ROOM_CHOICES,
+)
 
 
 class HostelRequestForm(forms.ModelForm):
+
     class Meta:
         model = HostelRequest
+
         fields = [
-            "request_type",
+            "hostel_number",
+            "floor",
             "room_number",
+            "request_type",
             "description",
         ]
 
         widgets = {
-            "request_type": forms.Select(
+            "hostel_number": forms.Select(
                 attrs={"class": "form-control"}
             ),
-            "room_number": forms.TextInput(
-                attrs={
-                    "class": "form-control",
-                    "placeholder": "Example: A-204",
-                }
+            "floor": forms.Select(
+                attrs={"class": "form-control"}
+            ),
+            "room_number": forms.Select(
+                attrs={"class": "form-control"}
+            ),
+            "request_type": forms.Select(
+                attrs={"class": "form-control"}
             ),
             "description": forms.Textarea(
                 attrs={
@@ -32,11 +42,32 @@ class HostelRequestForm(forms.ModelForm):
             ),
         }
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        self.fields["room_number"].choices = [
+            ("", "Select a room")
+        ]
+
+        selected_floor = self.data.get("floor")
+
+        if not selected_floor and self.instance and self.instance.pk:
+            selected_floor = self.instance.floor
+
+        if selected_floor:
+            start = int(selected_floor) * 100 + 1
+            end = start + 25
+
+            self.fields["room_number"].choices += [
+                (str(room), str(room))
+                for room in range(start, end)
+            ]
+
     def clean_room_number(self):
         room_number = self.cleaned_data["room_number"].strip()
 
         if not room_number:
-            raise forms.ValidationError("Room number is required.")
+            raise forms.ValidationError("Please select a room number.")
 
         return room_number
 

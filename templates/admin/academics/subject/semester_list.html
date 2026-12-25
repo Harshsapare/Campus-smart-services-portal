@@ -1,17 +1,121 @@
 
 {% extends "admin/base_site.html" %}
 
+{% block title %}{{ department }} Semesters | Subjects{% endblock %}
+{% block content_title %}{% endblock %}
+
 {% block content %}
-<p><a href="{% url 'admin:academics_subject_changelist' %}">← All Departments</a></p>
+<style>
+    #content-main {
+        width: 100%;
+    }
 
-<h1>{{ department }} - {{ department_name }}</h1>
-<h2>Select Semester</h2>
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 9px 15px;
+        margin-bottom: 20px;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        color: var(--body-fg);
+        text-decoration: none !important;
+        font-weight: 600;
+        transition: background 0.2s, transform 0.2s;
+    }
 
-<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:15px;">
-    {% for semester in semesters %}
-    <a href="{{ semester.url }}" style="display:block;padding:25px;border:1px solid var(--border-color);border-radius:8px;text-decoration:none;font-size:18px;font-weight:bold;">
-        Semester {{ semester.number }}
+    .back-link:hover {
+        background: var(--selected-bg);
+        transform: translateX(-3px);
+    }
+
+    .semester-info {
+        padding: 16px 20px;
+        margin: 20px 0 25px;
+        background: var(--darkened-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+        color: var(--body-fg);
+    }
+
+    .semester-info p {
+        margin: 0;
+        font-size: 14px;
+    }
+
+    .semester-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 22px;
+        width: 100%;
+        margin-top: 20px;
+    }
+
+    .semester-card {
+        min-height: 145px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 22px;
+        box-sizing: border-box;
+        text-align: center;
+        text-decoration: none !important;
+        color: var(--body-fg) !important;
+        background: var(--darkened-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        font-size: 18px;
+        font-weight: 600;
+        transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+    }
+
+    .semester-card:hover {
+        background: var(--selected-bg);
+        transform: translateY(-4px);
+        box-shadow: 0 5px 14px rgba(0, 0, 0, 0.10);
+    }
+
+    @media (max-width: 900px) {
+        .semester-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 550px) {
+        .semester-grid {
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        .semester-card {
+            min-height: 110px;
+        }
+    }
+</style>
+
+<div id="content-main">
+
+    <a href="{% url 'admin:academics_subject_changelist' %}" class="back-link">
+        ← All Departments
     </a>
-    {% endfor %}
+
+    <h1>{{ department }} - {{ department_name }}</h1>
+
+    <h2>Select Semester</h2>
+
+    <div class="semester-info">
+        <p>Select a semester below to view and manage its subjects.</p>
+    </div>
+
+    <div class="semester-grid">
+        {% for semester in semesters %}
+            <a href="{{ semester.url }}" class="semester-card">
+                Semester {{ semester.number }}
+            </a>
+        {% empty %}
+            <p>No semesters available for this department.</p>
+        {% endfor %}
+    </div>
+
 </div>
 {% endblock %}

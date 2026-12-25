@@ -128,8 +128,11 @@ class StudentMarkInline(admin.TabularInline):
 # STUDENT PROFILE ADMIN
 # =========================================================
 
+
 @admin.register(StudentProfile)
 class StudentProfileAdmin(admin.ModelAdmin):
+    change_form_template = "admin/accounts/studentprofile/change_form.html"
+
     form = StudentProfileAdminForm
     readonly_fields = ("year",)
 
@@ -162,8 +165,9 @@ class StudentProfileAdmin(admin.ModelAdmin):
     ordering = ("student_id",)
     inlines = []
 
+    # MASTER ADMIN PERMISSIONS
     def has_add_permission(self, request):
-        return is_master_admin(request.user)
+        return False
 
     def has_view_permission(self, request, obj=None):
         return is_master_admin(request.user)
@@ -173,6 +177,216 @@ class StudentProfileAdmin(admin.ModelAdmin):
 
     def has_delete_permission(self, request, obj=None):
         return is_master_admin(request.user)
+
+    # CUSTOM PAGE URLS
+
+    def get_urls(self):
+        custom_urls = [
+            path(
+                "department/<str:department>/",
+                self.admin_site.admin_view(
+                    self.department_years_view
+                ),
+                name="accounts_studentprofile_department_years",
+            ),
+            path(
+                "department/<str:department>/year/<int:year>/",
+                self.admin_site.admin_view(
+                    self.department_year_students_view
+                ),
+                name="accounts_studentprofile_department_year_students",
+            ),
+        ]
+
+        return custom_urls + super().get_urls()
+
+    # FIRST PAGE: DEPARTMENT SELECTION
+
+    def changelist_view(self, request, extra_context=None):
+        if not is_master_admin(request.user):
+            raise PermissionDenied
+
+        departments = []
+
+        for code, label in DEPARTMENT_CHOICES:
+            departments.append({
+                "code": code,
+                "label": label,
+                "count": StudentProfile.objects.filter(
+                    department=code
+                ).count(),
+                "url": reverse(
+                    "admin:accounts_studentprofile_department_years",
+                    args=[code],
+                ),
+            })
+
+        context = {
+            **self.admin_site.each_context(request),
+            "title": "Student Profiles",
+            "opts": self.model._meta,
+            "departments": departments,
+            "has_add_permission": self.has_add_permission(request),
+            "add_url": reverse(
+                "admin:accounts_studentprofile_add"
+            ),
+        }
+
+        return TemplateResponse(
+            request,
+            "admin/accounts/studentprofile/change_list.html",
+            context,
+        )
+
+    # SECOND PAGE: YEAR SELECTION
+
+    def department_years_view(self, request, department):
+        if not is_master_admin(request.user):
+            raise PermissionDenied
+
+        valid_departments = dict(DEPARTMENT_CHOICES)
+
+        if department not in valid_departments:
+            raise Http404("Department not found.")
+
+        years = []
+
+        for value, label in YEAR_CHOICES:
+            year_number = int(value)
+
+            student_count = StudentProfile.objects.filter(
+                department=department,
+                year=year_number,
+            ).count()
+
+            years.append({
+                "number": year_number,
+                "name": label,
+                "count": student_count,
+            })
+
+        context = {
+            **self.admin_site.each_context(request),
+            "title": "Select Academic Year",
+            "opts": self.model._meta,
+            "department": department,
+            "department_name": valid_departments[department],
+            "years": years,
+            "back_url": reverse(
+                "admin:accounts_studentprofile_changelist"
+            ),
+        }
+
+        return TemplateResponse(
+            request,
+            "admin/accounts/studentprofile/years.html",
+            context,
+        )
+
+    # THIRD PAGE: STUDENTS BY DEPARTMENT AND YEAR
+
+    def department_year_students_view(
+        self,
+        request,
+        department,
+        year,
+    ):
+        if not is_master_admin(request.user):
+            raise PermissionDenied
+
+        valid_departments = dict(DEPARTMENT_CHOICES)
+
+        valid_years = {
+            int(value): label
+            for value, label in YEAR_CHOICES
+        }
+
+        if department not in valid_departments:
+            raise Http404("Department not found.")
+
+        if year not in valid_years:
+            raise Http404("Academic year not found.")
+
+        students = (
+            StudentProfile.objects
+            .select_related("user")
+            .filter(
+                department=department,
+                year=year,
+            )
+        )
+
+        search = request.GET.get("q", "").strip()
+
+        if search:
+            students = students.filter(
+                Q(student_id__icontains=search)
+                | Q(user__username__icontains=search)
+                | Q(user__first_name__icontains=search)
+                | Q(user__last_name__icontains=search)
+                | Q(user__email__icontains=search)
+                | Q(phone__icontains=search)
+                | Q(admission_year__icontains=search)
+            )
+
+        students = students.order_by("student_id")
+
+        student_list = list(students)
+
+        academic_records = {
+            record.student_id: record.current_semester
+            for record in StudentAcademicRecord.objects.filter(
+                student_id__in=[
+                    student.pk for student in student_list
+                ]
+            )
+        }
+
+        student_rows = []
+
+        for student in student_list:
+            student_rows.append({
+                "student": student,
+                "name": (
+                    student.user.get_full_name()
+                    or student.user.username
+                ),
+                "username": student.user.username,
+                "email": student.user.email,
+                "current_semester": academic_records.get(
+                    student.pk,
+                    "-",
+                ),
+                "change_url": reverse(
+                    "admin:accounts_studentprofile_change",
+                    args=[student.pk],
+                ),
+            })
+
+        context = {
+            **self.admin_site.each_context(request),
+            "title": f"{valid_departments[department]} - {valid_years[year]} Students",
+            "opts": self.model._meta,
+            "department": department,
+            "department_name": valid_departments[department],
+            "year": year,
+            "year_name": valid_years[year],
+            "students": student_rows,
+            "count": len(student_rows),
+            "search": search,
+            "back_url": reverse(
+                "admin:accounts_studentprofile_department_years",
+                args=[department],
+            ),
+        }
+
+        return TemplateResponse(
+            request,
+            "admin/accounts/studentprofile/department_students.html",
+            context,
+        )
+
+    # SAVE STUDENT AND ACADEMIC SEMESTER
 
     def save_model(self, request, obj, form, change):
         super().save_model(request, obj, form, change)
@@ -194,11 +408,13 @@ class StudentProfileAdmin(admin.ModelAdmin):
                 defaults={"current_semester": semester},
             )
 
-            StudentProfile.objects.filter(pk=obj.pk).update(year=year)
+            StudentProfile.objects.filter(pk=obj.pk).update(
+                year=year
+            )
 
         obj.year = year
 
-    # DELETE STUDENT AND LINKED USER ACCOUNT
+    # DELETE ONE STUDENT AND LINKED USER
 
     def delete_model(self, request, obj):
         if not is_master_admin(request.user):
@@ -214,11 +430,9 @@ class StudentProfileAdmin(admin.ModelAdmin):
                     "A superuser account cannot be deleted through Student Profiles."
                 )
 
-            # Deleting the User also deletes the linked StudentProfile
-            # because StudentProfile.user uses on_delete=models.CASCADE.
             linked_user.delete()
 
-    # SUPPORT BULK DELETE
+    # BULK DELETE STUDENTS
 
     def delete_queryset(self, request, queryset):
         if not is_master_admin(request.user):
@@ -231,7 +445,6 @@ class StudentProfileAdmin(admin.ModelAdmin):
                 queryset.values_list("user_id", flat=True)
             )
 
-            # Protect superuser accounts before deleting anything.
             if User.objects.filter(
                 id__in=user_ids,
                 is_superuser=True,
@@ -240,12 +453,11 @@ class StudentProfileAdmin(admin.ModelAdmin):
                     "A superuser account cannot be deleted through Student Profiles."
                 )
 
-            # Delete linked User accounts. Their StudentProfiles
-            # are automatically deleted by CASCADE.
             User.objects.filter(
                 id__in=user_ids,
                 is_superuser=False,
             ).delete()
+
 
 
 # =========================================================
@@ -534,6 +746,9 @@ class StaffProfileInline(admin.StackedInline):
 class CustomUserAdmin(UserAdmin):
 
     add_form = AdminUserCreationForm
+
+    add_form_template = "admin/auth/user/change_form.html"
+    change_form_template = "admin/auth/user/change_form.html"
 
     list_display = (
         "username",
@@ -1091,10 +1306,9 @@ class FeePaymentInline(admin.TabularInline):
 
 
 # =========================================================
-# FEE RECORD ADMIN
+# FEE RECORD ADMIN - NOT REGISTERED IN DJANGO ADMIN
 # =========================================================
 
-@admin.register(FeeRecord)
 class FeeRecordAdmin(admin.ModelAdmin):
 
     list_display = (
@@ -1573,6 +1787,10 @@ class StudentFeeOverviewAdmin(admin.ModelAdmin):
 @admin.register(FeePayment)
 class FeePaymentAdmin(admin.ModelAdmin):
     change_list_template = "admin/accounts/feepayment/change_list.html"
+
+    change_form_template = (
+        "admin/accounts/feepayment/change_form.html"
+    )
 
     list_display = (
         "fee_record",

@@ -1,0 +1,205 @@
+
+{% extends "admin/change_list.html" %}
+{% load admin_urls %}
+
+{% block object-tools %}{% endblock %}
+
+{% block content_title %}
+<style>
+.event-management {
+    margin: 10px 0 25px;
+}
+
+.event-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 25px 28px;
+    margin-bottom: 24px;
+    border-radius: 15px;
+    background: linear-gradient(120deg, #172554, #1d4ed8);
+    color: white;
+    box-shadow: 0 8px 22px rgba(29, 78, 216, .16);
+}
+
+.event-header h1 {
+    color: white;
+    font-size: 27px;
+    font-weight: 800;
+    margin: 0 0 8px;
+}
+
+.event-header p {
+    color: #dbeafe;
+    font-size: 14px;
+    margin: 0;
+}
+
+.add-event-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-shrink: 0;
+    padding: 12px 20px;
+    background: white;
+    color: #1d4ed8 !important;
+    border-radius: 9px;
+    text-decoration: none !important;
+    font-size: 13px;
+    font-weight: 800;
+    transition: .2s ease;
+}
+
+.add-event-button:hover {
+    background: #dbeafe;
+    transform: translateY(-2px);
+}
+
+.event-statistics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 27px;
+}
+
+.event-stat-card {
+    padding: 21px;
+    border: 1px solid var(--hairline-color);
+    border-radius: 13px;
+    background: var(--body-bg);
+    transition: .2s ease;
+}
+
+.event-stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, .07);
+}
+
+.event-stat-label {
+    display: block;
+    color: var(--body-quiet-color);
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+.event-stat-number {
+    display: block;
+    font-size: 30px;
+    font-weight: 800;
+    color: var(--body-fg);
+}
+
+.event-table-heading {
+    margin: 25px 0 15px;
+    font-size: 19px;
+    font-weight: 750;
+}
+
+#changelist-search {
+    margin-bottom: 20px;
+    padding: 16px;
+    background: var(--darkened-bg);
+    border: 1px solid var(--hairline-color);
+    border-radius: 11px;
+}
+
+#changelist-search input[type="text"] {
+    min-width: 280px;
+    max-width: 500px;
+    padding: 10px 12px;
+    border-radius: 7px;
+}
+
+#changelist-search input[type="submit"] {
+    padding: 10px 20px;
+    border-radius: 7px;
+}
+
+#result_list {
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+#result_list thead th {
+    padding: 14px 12px;
+    font-weight: 750;
+}
+
+#result_list tbody td,
+#result_list tbody th {
+    padding: 14px 12px;
+}
+
+#result_list tbody tr:hover {
+    background: var(--darkened-bg);
+}
+
+@media(max-width: 1000px) {
+    .event-statistics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media(max-width: 600px) {
+    .event-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .event-statistics {
+        grid-template-columns: 1fr;
+    }
+
+    #changelist-search input[type="text"] {
+        min-width: 0;
+        width: 100%;
+    }
+}
+</style>
+
+<div class="event-management">
+
+    <div class="event-header">
+        <div>
+            <h1>Event Management</h1>
+            <p>Create, manage and monitor campus events and student registrations.</p>
+        </div>
+
+        {% if has_add_permission %}
+        <a href="{% url cl.opts|admin_urlname:'add' %}" class="add-event-button">
+            + Add Event
+        </a>
+        {% endif %}
+    </div>
+
+    <div class="event-statistics">
+
+        <div class="event-stat-card">
+            <span class="event-stat-label">Total Events</span>
+            <span class="event-stat-number">{{ total_events }}</span>
+        </div>
+
+        <div class="event-stat-card">
+            <span class="event-stat-label">Total Registrations</span>
+            <span class="event-stat-number">{{ total_registrations }}</span>
+        </div>
+
+        <div class="event-stat-card">
+            <span class="event-stat-label">Department Events</span>
+            <span class="event-stat-number">{{ department_events }}</span>
+        </div>
+
+        <div class="event-stat-card">
+            <span class="event-stat-label">All-Department Events</span>
+            <span class="event-stat-number">{{ all_department_events }}</span>
+        </div>
+
+    </div>
+
+    <h2 class="event-table-heading">All Campus Events</h2>
+
+</div>
+{% endblock %}

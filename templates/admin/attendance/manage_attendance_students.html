@@ -1,0 +1,199 @@
+
+{% extends "admin/base_site.html" %}
+
+{% block title %}Today's Attendance | Manage Attendance{% endblock %}
+{% block content_title %}{% endblock %}
+
+{% block content %}
+<style>
+    #content-main {
+        width: 100%;
+    }
+
+    .attendance-back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin: 5px 0 22px;
+        padding: 10px 17px;
+        color: var(--body-fg) !important;
+        background: var(--darkened-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        text-decoration: none !important;
+        font-size: 14px;
+        font-weight: 600;
+        transition: background 0.2s, transform 0.2s;
+    }
+
+    .attendance-back-link:hover {
+        background: var(--selected-bg);
+        transform: translateX(-3px);
+    }
+
+    .attendance-page-description {
+        color: var(--body-quiet-color);
+        margin-bottom: 18px;
+    }
+
+    .attendance-info {
+        display: inline-block;
+        margin: 8px 0 12px;
+        padding: 8px 15px;
+        background: var(--darkened-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+    }
+
+    .attendance-info strong {
+        font-size: 15px;
+    }
+
+    .attendance-table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+        margin-top: 22px;
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+    }
+
+    .attendance-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .attendance-table th,
+    .attendance-table td {
+        padding: 14px 16px;
+        text-align: left;
+        border-bottom: 1px solid var(--hairline-color);
+    }
+
+    .attendance-table th {
+        background: var(--darkened-bg);
+        font-weight: 600;
+    }
+
+    .attendance-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .attendance-table select {
+        min-width: 130px;
+        padding: 7px 10px;
+        border: 1px solid var(--border-color);
+        border-radius: 6px;
+        background: var(--body-bg);
+        color: var(--body-fg);
+    }
+
+    .attendance-save-button {
+        margin-top: 20px;
+        padding: 11px 22px;
+        border: none;
+        border-radius: 8px;
+        background: var(--button-bg);
+        color: var(--button-fg);
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+
+    .attendance-save-button:hover {
+        background: var(--button-hover-bg);
+    }
+
+    @media (max-width: 600px) {
+        .attendance-table th,
+        .attendance-table td {
+            padding: 10px;
+        }
+    }
+</style>
+
+<div id="content-main">
+
+    <a class="attendance-back-link" href="{{ back_url }}">
+        &#8592; Back to Subjects
+    </a>
+
+    <h1>Manage Today's Attendance</h1>
+
+    <div class="attendance-info">
+        Department: <strong>{{ department_name }}</strong>
+        &nbsp; | &nbsp;
+        Academic Year: <strong>{{ year_name }}</strong>
+        &nbsp; | &nbsp;
+        Semester: <strong>{{ semester }}</strong>
+    </div>
+
+    <br>
+
+    <div class="attendance-info">
+        Subject / Activity: <strong>{{ subject_name }}</strong>
+        &nbsp; | &nbsp;
+        Date: <strong>{{ attendance_date|date:"d M Y" }}</strong>
+    </div>
+
+    <p class="attendance-page-description">
+        Select the attendance status for each student and save your changes.
+    </p>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <div class="attendance-table-wrapper">
+            <table class="attendance-table">
+                <thead>
+                    <tr>
+                        <th>S.No.</th>
+                        <th>Student ID</th>
+                        <th>Student Name</th>
+                        <th>Attendance Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in students %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td>{{ item.student_id }}</td>
+                        <td>{{ item.student_name }}</td>
+                        <td>
+                            <select name="status_{{ item.id }}" required>
+                                <option value="PENDING"
+                                    {% if item.status == "PENDING" %}selected{% endif %}>
+                                    Pending
+                                </option>
+
+                                <option value="PRESENT"
+                                    {% if item.status == "PRESENT" %}selected{% endif %}>
+                                    Present
+                                </option>
+
+                                <option value="ABSENT"
+                                    {% if item.status == "ABSENT" %}selected{% endif %}>
+                                    Absent
+                                </option>
+                            </select>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4">No students available.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if students %}
+            <button type="submit" class="attendance-save-button">
+                Save Attendance
+            </button>
+        {% endif %}
+    </form>
+
+</div>
+{% endblock %}

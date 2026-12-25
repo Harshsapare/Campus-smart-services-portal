@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Event Registrations{% endblock %}
+
+{% block content %}
+<div class="auth-card" style="max-width:1100px; margin:30px auto;">
+
+    <h1>Event Registrations</h1>
+    <p>View student registrations for campus events.</p>
+
+    {% if registrations %}
+    <div style="overflow-x:auto;">
+        <table style="width:100%; border-collapse:collapse; margin-top:20px;">
+            <thead>
+                <tr>
+                    <th style="padding:12px; text-align:left;">Student</th>
+                    <th style="padding:12px; text-align:left;">Username</th>
+                    <th style="padding:12px; text-align:left;">Event</th>
+                    <th style="padding:12px; text-align:left;">Department</th>
+                    <th style="padding:12px; text-align:left;">Registered On</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for registration in registrations %}
+                <tr>
+                    <td style="padding:12px;">
+                        {{ registration.student.get_full_name|default:registration.student.username }}
+                    </td>
+                    <td style="padding:12px;">
+                        {{ registration.student.username }}
+                    </td>
+                    <td style="padding:12px;">
+                        {{ registration.event.title }}
+                    </td>
+                    <td style="padding:12px;">
+                        {% if registration.event.audience == "ALL" %}
+                            All Departments
+                        {% else %}
+                            {{ registration.event.get_department_display }}
+                        {% endif %}
+                    </td>
+                    <td style="padding:12px;">
+                        {{ registration.registered_at|date:"d M Y, h:i A" }}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <p style="margin-top:25px;">No event registrations found.</p>
+    {% endif %}
+
+</div>
+{% endblock %}

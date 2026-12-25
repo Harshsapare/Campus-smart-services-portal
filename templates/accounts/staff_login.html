@@ -1,0 +1,64 @@
+
+{% extends "base.html" %}
+
+{% block title %}Staff Login{% endblock %}
+
+{% block content %}
+
+<div class="auth-card">
+    <h1>Staff Login</h1>
+    <p>Login to your Staff account.</p>
+
+    {% if error %}
+        <div class="error">
+            {{ error }}
+        </div>
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <label for="username">Username or Email</label>
+        <input
+            type="text"
+            id="username"
+            name="username"
+            placeholder="Enter your staff username or email"
+            required
+            autocomplete="username"
+        >
+
+        <label for="password">Password</label>
+        <input
+            type="password"
+            id="password"
+            name="password"
+            placeholder="Enter your password"
+            required
+            autocomplete="current-password"
+        >
+
+        <button type="submit">Staff Login</button>
+    </form>
+
+    <p class="forgot-password-message">
+        Forgot your password? Please contact the administrator
+        to reset your password.
+    </p>
+
+    <p>
+        <a href="{% url 'home' %}">Back to Home</a>
+    </p>
+</div>
+
+<style>
+    .forgot-password-message {
+        margin-top: 18px;
+        font-size: 13px;
+        line-height: 1.6;
+        color: #777;
+        text-align: center;
+    }
+</style>
+
+{% endblock %}

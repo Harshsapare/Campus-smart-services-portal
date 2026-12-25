@@ -1,0 +1,560 @@
+
+{% extends "admin/base_site.html" %}
+
+{% block content_title %}{% endblock %}
+
+{% block content %}
+
+<div class="status-page">
+
+    <div class="page-header">
+        <div>
+            <span class="eyebrow">CAMPUS SMART SERVICES</span>
+            <h1>{{ selected_status }} Complaints</h1>
+            <p>Review student complaints and manage their status.</p>
+        </div>
+
+        <a href="{{ dashboard_url }}" class="back-button">
+            <span>←</span> Back to Dashboard
+        </a>
+    </div>
+
+    <div class="summary-card">
+        <div class="summary-icon">📋</div>
+        <div>
+            <span>{{ selected_status }} Complaints</span>
+            <strong>{{ overall_count }}</strong>
+            <small>Complaints in this status</small>
+        </div>
+    </div>
+
+    <div class="complaints-list">
+
+        {% for row in complaint_rows %}
+        <div class="complaint-card">
+
+            <div class="card-heading">
+                <div class="heading-info">
+                    <span class="complaint-number">
+                        COMPLAINT #{{ row.complaint.id }}
+                    </span>
+                    <h2>{{ row.complaint.title }}</h2>
+                </div>
+
+                <span class="current-status
+                    {% if row.complaint.status == 'Submitted' %}status-submitted
+                    {% elif row.complaint.status == 'In Progress' %}status-progress
+                    {% elif row.complaint.status == 'Resolved' %}status-resolved
+                    {% elif row.complaint.status == 'Rejected' %}status-rejected
+                    {% endif %}">
+                    {{ row.complaint.status }}
+                </span>
+            </div>
+
+            <div class="details-grid">
+
+                <section class="detail-section">
+                    <div class="section-heading">
+                        <span class="section-icon">👤</span>
+                        <h3>Student Information</h3>
+                    </div>
+
+                    <div class="detail-item">
+                        <span>Name</span>
+                        <strong>{{ row.student_name }}</strong>
+                    </div>
+
+                    <div class="detail-item">
+                        <span>Student ID</span>
+                        <strong>{{ row.student_id }}</strong>
+                    </div>
+
+                    <div class="detail-item">
+                        <span>Department</span>
+                        <strong>{{ row.department }}</strong>
+                    </div>
+                </section>
+
+                <section class="detail-section">
+                    <div class="section-heading">
+                        <span class="section-icon">📝</span>
+                        <h3>Complaint Information</h3>
+                    </div>
+
+                    <div class="detail-item">
+                        <span>Category</span>
+                        <strong>{{ row.complaint.category }}</strong>
+                    </div>
+
+                    <div class="detail-item">
+                        <span>Issue</span>
+                        <strong>{{ row.complaint.issue }}</strong>
+                    </div>
+
+                    <div class="detail-item">
+                        <span>Destination</span>
+                        <strong>{{ row.complaint.destination|default:"—" }}</strong>
+                    </div>
+
+                    <div class="detail-item">
+                        <span>Submitted On</span>
+                        <strong>{{ row.complaint.created_at|date:"d M Y, h:i A" }}</strong>
+                    </div>
+                </section>
+
+            </div>
+
+            <div class="description-section">
+                <div class="section-heading">
+                    <span class="section-icon">📄</span>
+                    <h3>Complaint Description</h3>
+                </div>
+
+                <p>{{ row.complaint.description|default:"No description provided."|linebreaksbr }}</p>
+            </div>
+
+            {% if change_permission %}
+            <form method="post" class="status-form">
+                {% csrf_token %}
+
+                <input type="hidden" name="complaint_id"
+                       value="{{ row.complaint.pk }}">
+
+                <label for="status-{{ row.complaint.pk }}">
+                    Update Complaint Status
+                </label>
+
+                <div class="status-controls">
+                    <select
+                        name="new_status"
+                        id="status-{{ row.complaint.pk }}"
+                        required
+                    >
+                        {% for status_option in status_values %}
+                        <option
+                            value="{{ status_option }}"
+                            {% if row.complaint.status == status_option %}selected{% endif %}
+                        >
+                            {{ status_option }}
+                        </option>
+                        {% endfor %}
+                    </select>
+
+                    <button type="submit" class="save-button">
+                        Save Status
+                    </button>
+
+                    <a href="{{ row.change_url }}" class="details-link">
+                        Full Details <span>→</span>
+                    </a>
+                </div>
+            </form>
+
+            {% else %}
+            <div class="action-area">
+                <a href="{{ row.change_url }}" class="details-link">
+                    View Details <span>→</span>
+                </a>
+            </div>
+            {% endif %}
+
+        </div>
+
+        {% empty %}
+        <div class="empty-state">
+            <div class="empty-icon">📭</div>
+            <h2>No {{ selected_status }} Complaints</h2>
+            <p>There are currently no complaints in this status.</p>
+            <a href="{{ dashboard_url }}" class="back-button">
+                Back to Dashboard
+            </a>
+        </div>
+        {% endfor %}
+
+    </div>
+</div>
+
+<style>
+
+/* Main page width */
+#content {
+    width: auto;
+}
+
+#content-main {
+    width: 100%;
+    max-width: none;
+}
+
+.status-page {
+    width: 100%;
+    max-width: none;
+    margin: 10px 0 50px;
+    padding: 0;
+    box-sizing: border-box;
+    color: var(--body-fg);
+}
+
+/* Header */
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 28px;
+}
+
+.eyebrow {
+    display: inline-block;
+    color: var(--body-quiet-color);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.page-header h1 {
+    font-size: 29px;
+    font-weight: 800;
+    margin: 9px 0;
+}
+
+.page-header p {
+    color: var(--body-quiet-color);
+    font-size: 13px;
+    margin: 0;
+}
+
+/* Buttons */
+.back-button,
+.details-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 11px 17px;
+    border: 1px solid var(--hairline-color);
+    border-radius: 9px;
+    color: var(--body-fg) !important;
+    text-decoration: none !important;
+    font-size: 12px;
+    font-weight: 700;
+    transition: 0.2s ease;
+    white-space: nowrap;
+}
+
+.back-button:hover,
+.details-link:hover {
+    border-color: var(--primary);
+    color: var(--primary) !important;
+    transform: translateY(-2px);
+}
+
+/* Summary */
+.summary-card {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 23px 26px;
+    margin-bottom: 25px;
+    background: var(--body-bg);
+    border: 1px solid var(--hairline-color);
+    border-radius: 14px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.035);
+}
+
+.summary-icon {
+    width: 55px;
+    height: 55px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--darkened-bg);
+    border-radius: 12px;
+    font-size: 25px;
+}
+
+.summary-card span,
+.summary-card small {
+    display: block;
+    color: var(--body-quiet-color);
+    font-size: 12px;
+}
+
+.summary-card strong {
+    display: block;
+    font-size: 31px;
+    font-weight: 800;
+    line-height: 1.3;
+    margin: 3px 0;
+}
+
+/* Complaint list */
+.complaints-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    width: 100%;
+}
+
+.complaint-card {
+    width: 100%;
+    box-sizing: border-box;
+    background: var(--body-bg);
+    border: 1px solid var(--hairline-color);
+    border-radius: 15px;
+    padding: 25px;
+    box-shadow: 0 5px 18px rgba(0,0,0,0.035);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.complaint-card:hover {
+    border-color: var(--primary);
+    box-shadow: 0 9px 25px rgba(0,0,0,0.07);
+}
+
+/* Card heading */
+.card-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 18px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--hairline-color);
+}
+
+.complaint-number {
+    color: var(--body-quiet-color);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.card-heading h2 {
+    font-size: 20px;
+    font-weight: 750;
+    margin: 8px 0 0;
+    overflow-wrap: anywhere;
+}
+
+.current-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 13px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.status-submitted {
+    background: #e0f2fe;
+    color: #0369a1;
+}
+
+.status-progress {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.status-resolved {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.status-rejected {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+/* Student and complaint information */
+.details-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 25px;
+    padding: 23px 0;
+}
+
+.detail-section {
+    min-width: 0;
+}
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 13px;
+}
+
+.section-icon {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--darkened-bg);
+    border-radius: 8px;
+    font-size: 15px;
+}
+
+.section-heading h3 {
+    font-size: 14px;
+    font-weight: 750;
+    margin: 0;
+}
+
+.detail-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--hairline-color);
+    font-size: 12px;
+}
+
+.detail-item span {
+    color: var(--body-quiet-color);
+    flex-shrink: 0;
+}
+
+.detail-item strong {
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+/* Description */
+.description-section {
+    padding: 19px 0;
+    border-top: 1px solid var(--hairline-color);
+    border-bottom: 1px solid var(--hairline-color);
+}
+
+.description-section p {
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--body-fg);
+    overflow-wrap: anywhere;
+    margin: 0;
+}
+
+/* Status update */
+.status-form {
+    padding-top: 20px;
+}
+
+.status-form label {
+    display: block;
+    font-size: 12px;
+    font-weight: 750;
+    margin-bottom: 10px;
+}
+
+.status-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.status-controls select {
+    min-width: 190px;
+    padding: 11px 13px;
+    border: 1px solid var(--hairline-color);
+    border-radius: 9px;
+    background: var(--body-bg);
+    color: var(--body-fg);
+    font-size: 12px;
+    outline: none;
+}
+
+.status-controls select:focus {
+    border-color: var(--primary);
+}
+
+.save-button {
+    padding: 12px 19px;
+    border: none;
+    border-radius: 9px;
+    background: var(--button-bg);
+    color: var(--button-fg);
+    font-size: 12px;
+    font-weight: 750;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.save-button:hover {
+    background: var(--button-hover-bg);
+    transform: translateY(-2px);
+}
+
+.details-link {
+    background: var(--darkened-bg);
+}
+
+.action-area {
+    padding-top: 18px;
+}
+
+/* Empty state */
+.empty-state {
+    text-align: center;
+    padding: 65px 20px;
+    background: var(--body-bg);
+    border: 1px solid var(--hairline-color);
+    border-radius: 15px;
+}
+
+.empty-icon {
+    font-size: 42px;
+    margin-bottom: 15px;
+}
+
+.empty-state h2 {
+    font-size: 21px;
+    margin-bottom: 8px;
+}
+
+.empty-state p {
+    color: var(--body-quiet-color);
+    font-size: 13px;
+    margin-bottom: 22px;
+}
+
+/* Responsive layout */
+@media(max-width: 750px) {
+
+    .page-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .details-grid {
+        grid-template-columns: 1fr;
+        gap: 22px;
+    }
+
+    .card-heading {
+        flex-direction: column;
+    }
+
+    .complaint-card {
+        padding: 18px;
+    }
+
+    .status-controls {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .status-controls select,
+    .status-controls button,
+    .status-controls a {
+        width: 100%;
+        box-sizing: border-box;
+    }
+}
+
+</style>
+
+{% endblock %}

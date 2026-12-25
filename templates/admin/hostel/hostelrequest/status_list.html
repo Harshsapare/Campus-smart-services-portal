@@ -1,0 +1,406 @@
+
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+
+<div class="hostel-status-page">
+
+    <!-- Page heading -->
+    <div class="page-heading">
+        <div>
+            <span class="eyebrow">CAMPUS SMART SERVICES</span>
+            <p>Review student hostel requests and manage their status.</p>
+        </div>
+
+        <a href="{{ back_url }}" class="back-button">
+            &#8592; Back to Dashboard
+        </a>
+    </div>
+
+    <!-- Summary card -->
+    <div class="summary-card">
+        <div>
+            <span class="summary-label">{{ status|upper }} REQUESTS</span>
+            <div class="summary-number">{{ request_rows|length }}</div>
+            <p>Requests in this status</p>
+        </div>
+
+        <div class="summary-icon">&#9672;</div>
+    </div>
+
+    <!-- Requests section -->
+    <div class="request-section">
+
+        <div class="section-heading">
+            <div>
+                <h2>{{ status }} Requests</h2>
+                <p>Search and open a request to view complete details.</p>
+            </div>
+        </div>
+
+        <!-- Search -->
+        <form method="get" class="search-form">
+            <input
+                type="text"
+                name="q"
+                value="{{ search_query }}"
+                placeholder="Search by username, room number or description..."
+            >
+
+            <button type="submit">Search</button>
+
+            {% if search_query %}
+                <a href="?" class="clear-button">Clear</a>
+            {% endif %}
+        </form>
+
+        <!-- Requests table -->
+        <div class="table-wrapper">
+            <table class="request-table">
+
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Category</th>
+                        <th>Hostel</th>
+                        <th>Floor</th>
+                        <th>Room</th>
+                        <th>Date</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in request_rows %}
+                    <tr>
+
+                        <td>
+                            <strong>
+                                {{ item.student.get_full_name|default:item.student.username }}
+                            </strong>
+                            <small>@{{ item.student.username }}</small>
+                        </td>
+
+                        <td>{{ item.request_type }}</td>
+
+                        <td>
+                            {% if item.hostel_number %}
+                                <strong>{{ item.hostel_number }}</strong>
+                                <small>{{ item.hostel_name }}</small>
+                            {% else %}
+                                &#8212;
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if item.floor %}
+                                Floor {{ item.floor }}
+                            {% else %}
+                                &#8212;
+                            {% endif %}
+                        </td>
+
+                        <td>{{ item.room_number|default:"—" }}</td>
+
+                        <td>{{ item.created_at|date:"d M Y" }}</td>
+
+                        <td>
+                            <a
+                                href="{% url 'admin:hostel_hostelrequest_detail' item.pk %}"
+                                class="view-button"
+                            >
+                                View Details &#8594;
+                            </a>
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="empty-message">
+                            <div class="empty-icon">&#9672;</div>
+                            <strong>No requests found</strong>
+                            <p>There are no requests under this status.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+
+    </div>
+
+</div>
+
+<style>
+
+/* Main page */
+.hostel-status-page {
+    width: 100%;
+    max-width: none;
+    margin: 15px 0 40px;
+    color: var(--body-fg);
+    box-sizing: border-box;
+}
+
+/* Main page title */
+#content h1 {
+    font-size: 27px !important;
+    font-weight: 800 !important;
+    line-height: 1.35 !important;
+    color: var(--body-fg) !important;
+    margin: 0 0 8px !important;
+}
+
+/* Page heading */
+.page-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    margin-bottom: 25px;
+    padding: 0;
+}
+
+.eyebrow {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.8px;
+    color: var(--body-quiet-color);
+    margin-bottom: 9px;
+}
+
+.page-heading p {
+    font-size: 13px;
+    color: var(--body-quiet-color);
+    margin: 0;
+    line-height: 1.6;
+}
+
+/* Buttons */
+.back-button,
+.view-button {
+    display: inline-block;
+    padding: 11px 16px;
+    border-radius: 9px;
+    background: var(--darkened-bg);
+    border: 1px solid var(--hairline-color);
+    color: var(--body-fg) !important;
+    text-decoration: none !important;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.back-button:hover,
+.view-button:hover {
+    border-color: #3b82f6;
+    color: #3b82f6 !important;
+}
+
+/* Summary card */
+.summary-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 23px 27px;
+    margin-bottom: 25px;
+    border: 1px solid var(--hairline-color);
+    border-radius: 14px;
+    background: linear-gradient(
+        115deg,
+        var(--body-bg),
+        var(--darkened-bg)
+    );
+    box-sizing: border-box;
+}
+
+.summary-label {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.3px;
+    color: var(--body-quiet-color);
+}
+
+.summary-number {
+    font-size: 35px;
+    font-weight: 850;
+    margin: 5px 0;
+    line-height: 1.2;
+}
+
+.summary-card p {
+    font-size: 12px;
+    color: var(--body-quiet-color);
+    margin: 0;
+}
+
+.summary-icon {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    background: rgba(59,130,246,0.12);
+    color: #3b82f6;
+    font-size: 27px;
+    flex-shrink: 0;
+}
+
+/* Requests section */
+.request-section {
+    width: 100%;
+    border: 1px solid var(--hairline-color);
+    border-radius: 14px;
+    padding: 22px;
+    background: var(--body-bg);
+    box-sizing: border-box;
+}
+
+.section-heading {
+    margin-bottom: 18px;
+}
+
+.section-heading h2 {
+    font-size: 18px;
+    font-weight: 800;
+    margin: 0 0 6px;
+}
+
+.section-heading p {
+    font-size: 12px;
+    color: var(--body-quiet-color);
+    margin: 0;
+}
+
+/* Search form */
+.search-form {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+    width: 100%;
+}
+
+.search-form input {
+    flex: 1;
+    min-width: 0;
+    padding: 11px 13px;
+    border: 1px solid var(--hairline-color);
+    border-radius: 8px;
+    background: var(--body-bg);
+    color: var(--body-fg);
+    box-sizing: border-box;
+}
+
+.search-form button {
+    padding: 11px 21px;
+    border: 0;
+    border-radius: 8px;
+    background: #2563eb;
+    color: white;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.clear-button {
+    display: flex;
+    align-items: center;
+    padding: 10px 12px;
+    color: var(--body-quiet-color);
+}
+
+/* Table */
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.request-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 850px;
+}
+
+.request-table th {
+    padding: 14px 13px;
+    text-align: left;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+    color: var(--body-quiet-color);
+    background: var(--darkened-bg);
+    border-bottom: 1px solid var(--hairline-color);
+}
+
+.request-table td {
+    padding: 16px 13px;
+    font-size: 12px;
+    border-bottom: 1px solid var(--hairline-color);
+    vertical-align: middle;
+}
+
+.request-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.request-table td strong {
+    display: block;
+    font-weight: 800;
+}
+
+.request-table td small {
+    display: block;
+    margin-top: 5px;
+    color: var(--body-quiet-color);
+    font-size: 10px;
+}
+
+/* Empty state */
+.empty-message {
+    text-align: center !important;
+    padding: 55px 15px !important;
+}
+
+.empty-message strong {
+    font-size: 15px;
+    margin-top: 12px;
+}
+
+.empty-message p {
+    color: var(--body-quiet-color);
+    margin: 6px 0 0;
+}
+
+.empty-icon {
+    font-size: 30px;
+    color: var(--body-quiet-color);
+}
+
+/* Responsive layout */
+@media (max-width: 700px) {
+    .page-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .request-section {
+        padding: 14px;
+    }
+
+    .search-form {
+        flex-wrap: wrap;
+    }
+
+    .search-form input {
+        flex-basis: 100%;
+    }
+}
+
+</style>
+
+{% endblock %}

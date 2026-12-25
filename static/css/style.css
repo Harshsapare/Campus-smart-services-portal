@@ -1706,6 +1706,128 @@ th {
     height: 44px;
     border-radius: 7px;
 }
+.login-buttons {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 10px;
+    margin-top: 30px;
+}
+
+.login-buttons .hero-button {
+    text-align: center;
+    padding: 12px 15px;
+    flex: 1;
+    white-space: nowrap;
+    font-size: 14px;
+}
+
+.student-register-button {
+    margin-top: 15px;
+}
+
+.student-register-button .hero-button {
+    display: inline-block;
+    text-align: center;
+}
+
+@media (max-width: 850px) {
+    .login-buttons {
+        flex-wrap: wrap;
+    }
+
+    .login-buttons .hero-button {
+        flex: 1 1 45%;
+    }
+}
+
+/* HOMEPAGE LOGIN LAYOUT */
+.hero-buttons {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    max-width: 530px;
+}
+
+.create-account-row {
+    display: block;
+    margin-top: 15px;
+}
+
+.create-account-row .hero-button {
+    display: flex;
+    width: 100%;
+    background: #bfdbfe;
+    color: #172554;
+    border: 1px solid #bfdbfe;
+}
+
+.create-account-row .hero-button:hover {
+    background: #ffffff;
+    color: #1d4ed8;
+}
+
+/* SERVICE CARD CONSISTENCY */
+.landing-card {
+    min-height: 215px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.landing-card p {
+    margin-top: 8px;
+}
+
+/* APP DOWNLOAD BUTTON */
+.app-download-button {
+    text-decoration: none;
+}
+
+/* MOBILE LOGIN BUTTONS */
+@media (max-width: 480px) {
+    .hero-buttons {
+        grid-template-columns: 1fr;
+    }
+
+    .create-account-row .hero-button {
+        width: 100%;
+    }
+}
+.clickable-profile-image {
+    cursor: pointer;
+    transition: transform 0.2s ease;
+}
+
+.clickable-profile-image:hover {
+    transform: scale(1.04);
+}
+
+.profile-image-modal {
+    display: none;
+    position: fixed;
+    z-index: 99999;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.90);
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.profile-image-modal img {
+    max-width: 90%;
+    max-height: 85vh;
+    object-fit: contain;
+    border-radius: 12px;
+}
+
+.close-image-modal {
+    position: absolute;
+    top: 20px;
+    right: 30px;
+    color: white;
+    font-size: 40px;
+    cursor: pointer;
+}
 
 
 

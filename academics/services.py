@@ -5,6 +5,7 @@ from decimal import Decimal
 from django.db import transaction
 from django.db.models import Q, Sum
 from django.utils import timezone
+from django.urls import reverse
 
 from accounts.models import FeeRecord, FeePayment, StudentProfile
 from accounts.academic import ANNUAL_FEE
@@ -186,6 +187,48 @@ def _set_auto_marks(mark):
 
 
 # --------------------------------------------------
+# CONSOLIDATED SEMESTER MARKS NOTIFICATION
+# --------------------------------------------------
+
+def create_semester_marks_notification(student, semester):
+    """
+    Create one automatic marks notification per student
+    per semester.
+
+    Repeated marks generation will not create another
+    notification for the same semester.
+    """
+
+    from notifications.models import Notification
+
+    title = "Automatic Marks Generated"
+
+    message = (
+        f"Your automatically generated marks for Semester "
+        f"{semester} are available. You can view all subject-wise "
+        f"marks on the marks page."
+    )
+
+    already_notified = Notification.objects.filter(
+        recipient_id=student.user_id,
+        category="MARKS",
+        title=title,
+        message=message,
+    ).exists()
+
+    if already_notified:
+        return
+
+    Notification.objects.create(
+        recipient_id=student.user_id,
+        category="MARKS",
+        title=title,
+        message=message,
+        target_url=reverse("academics:student_marks"),
+    )
+
+
+# --------------------------------------------------
 # GENERATE DEMO MARKS FOR ONE STUDENT AND SEMESTER
 # --------------------------------------------------
 
@@ -246,6 +289,16 @@ def generate_demo_marks_for_student(student, semester):
         elif changed:
             updated_count += 1
 
+    # One notification for the entire semester,
+    # not one notification for every subject.
+    if created_count or updated_count:
+        transaction.on_commit(
+            lambda: create_semester_marks_notification(
+                student,
+                semester
+            )
+        )
+
     return {
         "student": student.student_id,
         "semester": semester,
@@ -263,10 +316,12 @@ def generate_demo_marks_for_student(student, semester):
 @transaction.atomic
 def generate_previous_semester_marks_for_student(student):
     """
-    Manual helper to generate marks before the current semester.
+    Automatically generate demo marks for all semesters
+    before the student's current semester.
 
-    Never call this automatically during registration.
-    Never generates current-semester marks.
+    Current-semester marks are never generated.
+    STAFF marks are protected.
+    Existing AUTO marks are preserved.
     """
 
     academic_record = StudentAcademicRecord.objects.filter(
@@ -277,8 +332,6 @@ def generate_previous_semester_marks_for_student(student):
         raise ValueError(
             "This student does not have an academic record."
         )
-
-    update_subject_credits()
 
     total_created = 0
     total_updated = 0
@@ -298,7 +351,8 @@ def generate_previous_semester_marks_for_student(student):
 
         except Exception as error:
             errors.append(
-                f"Semester {semester}: {type(error).__name__}: {error}"
+                f"Semester {semester}: "
+                f"{type(error).__name__}: {error}"
             )
 
     return {
@@ -313,6 +367,7 @@ def generate_previous_semester_marks_for_student(student):
 # GENERATE AUTOMATIC MARKS FOR A GROUP OF STUDENTS
 # --------------------------------------------------
 
+
 @transaction.atomic
 def generate_semester_demo_marks(students, semester):
     """
@@ -320,6 +375,8 @@ def generate_semester_demo_marks(students, semester):
 
     STAFF protection is applied separately to each subject.
     Existing AUTO values are preserved.
+    One consolidated notification is created per student
+    when marks are generated or updated for the semester.
     """
 
     students = list(students)
@@ -353,6 +410,7 @@ def generate_semester_demo_marks(students, semester):
     generated_count = 0
     staff_protected = 0
     subjects_processed = 0
+    students_with_changes = {}
 
     for subject_data in subject_students.values():
         subject = subject_data["subject"]
@@ -372,6 +430,16 @@ def generate_semester_demo_marks(students, semester):
 
             if _set_auto_marks(mark):
                 generated_count += 1
+                students_with_changes[student.pk] = student
+
+    # One consolidated notification per student for this semester.
+    for student in students_with_changes.values():
+        transaction.on_commit(
+            lambda student=student: create_semester_marks_notification(
+                student,
+                semester
+            )
+        )
 
     return {
         "students": len(students),
@@ -385,10 +453,10 @@ def generate_semester_demo_marks(students, semester):
     }
 
 
+
 # --------------------------------------------------
 # GENERATE MISSING MARKS ON SCHEDULED DATES
 # --------------------------------------------------
-
 
 @transaction.atomic
 def run_scheduled_marks_generation(
@@ -401,7 +469,7 @@ def run_scheduled_marks_generation(
     June 30: Generate missing marks for even semesters.
 
     In dry-run mode, all database changes are rolled back.
-    STAFF marks are protected and existing AUTO values are preserved.
+    STAFF marks are protected and existing AUTO marks are preserved.
     """
 
     today = today or timezone.localdate()
@@ -487,13 +555,9 @@ def run_scheduled_marks_generation(
     return message
 
 
-
-
 # --------------------------------------------------
 # AUTOMATIC ANNUAL FEE CLEARANCE - JUNE 30
 # --------------------------------------------------
-
-
 
 @transaction.atomic
 def run_annual_fee_clearance(
@@ -618,7 +682,6 @@ def run_annual_fee_clearance(
 # --------------------------------------------------
 # SEMESTER PROMOTION AND GRADUATION
 # --------------------------------------------------
-
 
 @transaction.atomic
 def run_semester_promotion(
@@ -791,12 +854,9 @@ def run_semester_promotion(
     )
 
 
-
-
 # --------------------------------------------------
 # MANUAL: GENERATE MISSING MARKS FOR ALL CURRENT STUDENTS
 # --------------------------------------------------
-
 
 @transaction.atomic
 def generate_missing_marks_for_all_students():
@@ -813,8 +873,6 @@ def generate_missing_marks_for_all_students():
         .select_related("student")
         .filter(student__graduated=False)
     )
-
-    update_subject_credits()
 
     total_generated = 0
     total_staff_protected = 0

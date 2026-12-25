@@ -1,0 +1,669 @@
+
+{% extends "base.html" %}
+
+{% block title %}Respond to Complaint | Campus Smart Services Portal{% endblock %}
+
+{% block content %}
+
+<style>
+    .complaint-detail-page {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 20px;
+        background: #f5f7fc;
+    }
+
+    /* Back Button */
+    .back-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 11px 20px;
+        margin-bottom: 20px;
+        border: 1px solid #f5d8c5;
+        border-radius: 10px;
+        background: #ffffff;
+        color: #d95b08;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 750;
+        letter-spacing: .2px;
+        box-shadow: 0 4px 12px rgba(100, 55, 20, .06);
+        transition: all .25s ease;
+    }
+
+    .back-arrow {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 25px;
+        height: 25px;
+        border-radius: 7px;
+        background: #fff0e5;
+        color: #ed6b0a;
+        font-size: 18px;
+        line-height: 1;
+    }
+
+    .back-button:hover {
+        background: #ed6b0a;
+        border-color: #ed6b0a;
+        color: #ffffff;
+        transform: translateX(-3px);
+        box-shadow: 0 6px 15px rgba(237, 107, 10, .18);
+    }
+
+    .back-button:hover .back-arrow {
+        background: rgba(255, 255, 255, .18);
+        color: #ffffff;
+    }
+
+    /* Welcome Banner */
+    .detail-welcome {
+        position: relative;
+        overflow: hidden;
+        box-sizing: border-box;
+        padding: 30px 38px;
+        margin-bottom: 24px;
+        border: 1px solid #f5d8c5;
+        border-radius: 16px;
+        background: linear-gradient(120deg, #fff0e5, #ffeadb 65%, #ffe2cc);
+        color: #29354a;
+        box-shadow: 0 8px 24px rgba(100, 55, 20, .07);
+    }
+
+    .detail-welcome::before {
+        content: "";
+        position: absolute;
+        width: 280px;
+        height: 280px;
+        right: -85px;
+        top: -165px;
+        border: 40px solid rgba(237, 107, 10, .07);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+
+    .welcome-content {
+        position: relative;
+        z-index: 1;
+    }
+
+    .welcome-label {
+        display: inline-block;
+        padding: 7px 15px;
+        margin-bottom: 13px;
+        border: 1px solid #f2c9aa;
+        border-radius: 30px;
+        background: rgba(255, 255, 255, .55);
+        color: #b94d08;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1.2px;
+    }
+
+    .detail-welcome h1 {
+        margin: 0 0 10px;
+        color: #29354a;
+        font-size: 31px;
+        font-weight: 800;
+    }
+
+    .detail-welcome p {
+        margin: 0;
+        color: #6d5b50;
+        font-size: 14px;
+        line-height: 1.7;
+    }
+
+    /* Main Layout */
+    .detail-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(320px, .85fr);
+        gap: 20px;
+        align-items: start;
+    }
+
+    .detail-section {
+        min-width: 0;
+        box-sizing: border-box;
+        padding: 22px;
+        border: 1px solid #f0e2d8;
+        border-radius: 15px;
+        background: #ffffff;
+        box-shadow: 0 4px 13px rgba(100, 55, 20, .05);
+    }
+
+    .section-heading {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 0 0 5px;
+        color: #29354a;
+        font-size: 21px;
+        font-weight: 750;
+    }
+
+    .section-heading::before {
+        content: "";
+        width: 6px;
+        height: 30px;
+        flex-shrink: 0;
+        border-radius: 5px;
+        background: #ed6b0a;
+    }
+
+    .section-description {
+        margin: 0 0 21px 18px;
+        color: #777b85;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    /* Messages */
+    .message-list {
+        margin-bottom: 18px;
+    }
+
+    .message-item {
+        padding: 12px 15px;
+        margin-bottom: 9px;
+        border: 1px solid #f5d0b5;
+        border-radius: 9px;
+        background: #fff3e9;
+        color: #b94d08;
+        font-size: 13px;
+    }
+
+    /* Complaint Information */
+    .complaint-id {
+        display: inline-flex;
+        padding: 7px 12px;
+        margin-bottom: 17px;
+        border: 1px solid #f5d0b5;
+        border-radius: 8px;
+        background: #fff1e6;
+        color: #c65308;
+        font-size: 12px;
+        font-weight: 750;
+    }
+
+    .complaint-title {
+        margin: 0 0 20px;
+        color: #29354a;
+        font-size: 22px;
+        font-weight: 800;
+        line-height: 1.4;
+        overflow-wrap: anywhere;
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 13px;
+        margin-bottom: 20px;
+    }
+
+    .info-card {
+        min-width: 0;
+        padding: 13px;
+        border: 1px solid #f0e2d8;
+        border-radius: 10px;
+        background: #fffaf6;
+    }
+
+    .info-label {
+        margin-bottom: 6px;
+        color: #8b786d;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+    }
+
+    .info-value {
+        color: #29354a;
+        font-size: 13px;
+        font-weight: 700;
+        overflow-wrap: anywhere;
+        line-height: 1.5;
+    }
+
+    /* Status */
+    .status-badge {
+        display: inline-block;
+        padding: 6px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 750;
+    }
+
+    .status-submitted {
+        background: #fff0e5;
+        color: #c65308;
+    }
+
+    .status-progress {
+        background: #fff5dc;
+        color: #a66a00;
+    }
+
+    .status-resolved {
+        background: #eaf9f2;
+        color: #078451;
+    }
+
+    .status-rejected {
+        background: #fff0f0;
+        color: #c73535;
+    }
+
+    /* Description */
+    .content-block {
+        margin-top: 19px;
+    }
+
+    .content-block h3 {
+        margin: 0 0 10px;
+        color: #29354a;
+        font-size: 14px;
+        font-weight: 750;
+    }
+
+    .description-box {
+        padding: 16px;
+        border: 1px solid #f0e2d8;
+        border-radius: 10px;
+        background: #fffaf6;
+        color: #5d6470;
+        font-size: 13px;
+        line-height: 1.8;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+    /* Previous Response */
+    .previous-response {
+        padding: 15px;
+        border: 1px solid #f5d0b5;
+        border-radius: 10px;
+        background: #fff3e9;
+        color: #704b35;
+        font-size: 13px;
+        line-height: 1.8;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+    .response-by {
+        margin-top: 10px;
+        color: #8b786d;
+        font-size: 11px;
+    }
+
+    /* Response Form */
+    .form-group {
+        margin-bottom: 19px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        color: #29354a;
+        font-size: 13px;
+        font-weight: 750;
+    }
+
+    .form-control {
+        display: block;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 12px 13px;
+        border: 1px solid #e5cdbd;
+        border-radius: 9px;
+        outline: none;
+        background: #ffffff;
+        color: #29354a;
+        font-family: inherit;
+        font-size: 13px;
+        transition: border-color .2s ease, box-shadow .2s ease;
+    }
+
+    .form-control:focus {
+        border-color: #ed6b0a;
+        box-shadow: 0 0 0 3px rgba(237, 107, 10, .12);
+    }
+
+    textarea.form-control {
+        min-height: 175px;
+        resize: vertical;
+        line-height: 1.7;
+    }
+
+    .form-help {
+        margin-top: 7px;
+        color: #92949b;
+        font-size: 11px;
+        line-height: 1.5;
+    }
+
+    /* Submit Button */
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        margin-top: 22px;
+    }
+
+    .submit-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 155px;
+        padding: 12px 20px;
+        border: 1px solid #ed6b0a;
+        border-radius: 9px;
+        background: #ed6b0a;
+        color: #ffffff;
+        font-size: 13px;
+        font-weight: 750;
+        cursor: pointer;
+        transition: all .2s ease;
+    }
+
+    .submit-button:hover {
+        border-color: #cf5700;
+        background: #cf5700;
+        transform: translateY(-2px);
+    }
+
+    /* Tablet and Mobile */
+    @media (max-width: 900px) {
+        .detail-grid {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    @media (max-width: 700px) {
+        .complaint-detail-page {
+            padding: 14px;
+        }
+
+        .detail-welcome {
+            padding: 25px 20px;
+        }
+
+        .detail-welcome h1 {
+            font-size: 25px;
+        }
+
+        .detail-section {
+            padding: 17px 14px;
+        }
+
+        .section-heading {
+            font-size: 19px;
+        }
+
+        .info-grid {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .back-button {
+            margin-bottom: 15px;
+        }
+
+        .form-actions {
+            justify-content: stretch;
+        }
+
+        .submit-button {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="complaint-detail-page">
+
+    <!-- Back Button -->
+    <a href="{% url 'staff_complaints' %}" class="back-button">
+        <span class="back-arrow">←</span>
+        <span>Back to Complaints</span>
+    </a>
+
+    <!-- Welcome Banner -->
+    <div class="detail-welcome">
+
+        <div class="welcome-content">
+
+            <div class="welcome-label">
+                CAMPUS SMART SERVICES PORTAL
+            </div>
+
+            <h1>Complaint Details</h1>
+
+            <p>
+                Review the student's complaint and provide an appropriate
+                response and status update.
+            </p>
+
+        </div>
+
+    </div>
+
+    <!-- Messages -->
+    {% if messages %}
+        <div class="message-list">
+            {% for message in messages %}
+                <div class="message-item">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <div class="detail-grid">
+
+        <!-- Complaint Information -->
+        <section class="detail-section">
+
+            <h2 class="section-heading">
+                Complaint Information
+            </h2>
+
+            <p class="section-description">
+                Complete details submitted by the student.
+            </p>
+
+            <div class="complaint-id">
+                Complaint #{{ complaint.id }}
+            </div>
+
+            <h2 class="complaint-title">
+                {{ complaint.title }}
+            </h2>
+
+            <div class="info-grid">
+
+                <div class="info-card">
+                    <div class="info-label">Student Name</div>
+                    <div class="info-value">
+                        {{ complaint.student.get_full_name|default:complaint.student.username }}
+                    </div>
+                </div>
+
+                <div class="info-card">
+                    <div class="info-label">Username</div>
+                    <div class="info-value">
+                        {{ complaint.student.username }}
+                    </div>
+                </div>
+
+                <div class="info-card">
+                    <div class="info-label">Category</div>
+                    <div class="info-value">
+                        {{ complaint.get_category_display }}
+                    </div>
+                </div>
+
+                <div class="info-card">
+                    <div class="info-label">Issue</div>
+                    <div class="info-value">
+                        {{ complaint.issue|default:"-" }}
+                    </div>
+                </div>
+
+                <div class="info-card">
+                    <div class="info-label">Location</div>
+                    <div class="info-value">
+                        {{ complaint.location|default:"-" }}
+                    </div>
+                </div>
+
+                <div class="info-card">
+                    <div class="info-label">Department</div>
+                    <div class="info-value">
+                        {{ complaint.department|default:"-" }}
+                    </div>
+                </div>
+
+                <div class="info-card">
+                    <div class="info-label">Submitted Date</div>
+                    <div class="info-value">
+                        {{ complaint.created_at|date:"d M Y, h:i A" }}
+                    </div>
+                </div>
+
+                <div class="info-card">
+                    <div class="info-label">Current Status</div>
+                    <div class="info-value">
+
+                        {% if complaint.status == "Submitted" %}
+                            <span class="status-badge status-submitted">Submitted</span>
+                        {% elif complaint.status == "In Progress" %}
+                            <span class="status-badge status-progress">In Progress</span>
+                        {% elif complaint.status == "Resolved" %}
+                            <span class="status-badge status-resolved">Resolved</span>
+                        {% elif complaint.status == "Rejected" %}
+                            <span class="status-badge status-rejected">Rejected</span>
+                        {% endif %}
+
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="content-block">
+
+                <h3>Complaint Description</h3>
+
+                <div class="description-box">
+                    {{ complaint.description }}
+                </div>
+
+            </div>
+
+            {% if complaint.response %}
+
+                <div class="content-block">
+
+                    <h3>Previous Staff Response</h3>
+
+                    <div class="previous-response">
+                        {{ complaint.response }}
+                    </div>
+
+                    {% if complaint.responded_by %}
+                        <div class="response-by">
+                            Responded by:
+                            {{ complaint.responded_by.get_full_name|default:complaint.responded_by.username }}
+                        </div>
+                    {% endif %}
+
+                </div>
+
+            {% endif %}
+
+        </section>
+
+        <!-- Response Form -->
+        <section class="detail-section">
+
+            <h2 class="section-heading">
+                Respond to Student
+            </h2>
+
+            <p class="section-description">
+                Update the complaint status and provide your response.
+            </p>
+
+            <form method="post">
+
+                {% csrf_token %}
+
+                <div class="form-group">
+
+                    <label for="status">
+                        Complaint Status
+                    </label>
+
+                    <select
+                        name="status"
+                        id="status"
+                        class="form-control"
+                        required
+                    >
+                        {% for value, label in complaint.STATUS_CHOICES %}
+                            <option
+                                value="{{ value }}"
+                                {% if complaint.status == value %}selected{% endif %}
+                            >
+                                {{ label }}
+                            </option>
+                        {% endfor %}
+                    </select>
+
+                    <div class="form-help">
+                        Select the current progress of this complaint.
+                    </div>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="response">
+                        Response to Student
+                    </label>
+
+                    <textarea
+                        name="response"
+                        id="response"
+                        class="form-control"
+                        placeholder="Enter your response or action taken for this complaint..."
+                        required
+                    >{{ complaint.response }}</textarea>
+
+                    <div class="form-help">
+                        Your response will be visible to the student
+                        in their complaint details.
+                    </div>
+
+                </div>
+
+                <div class="form-actions">
+
+                    <button type="submit" class="submit-button">
+                        Save Response →
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    </div>
+
+</div>
+
+{% endblock %}

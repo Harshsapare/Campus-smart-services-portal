@@ -1,0 +1,366 @@
+
+{% extends "base.html" %}
+
+{% block title %}Select Academic Year | Student Marks{% endblock %}
+
+{% block content %}
+
+<style>
+    .marks-dashboard {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 20px;
+        background: #f5f7fc;
+    }
+
+    /* Back Button */
+    .back-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 11px 20px;
+        margin-bottom: 20px;
+        border: 1px solid #d5e3f7;
+        border-radius: 10px;
+        background: #ffffff;
+        color: #20589b;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 750;
+        letter-spacing: .2px;
+        box-shadow: 0 4px 12px rgba(20, 45, 90, .06);
+        transition: all .25s ease;
+    }
+
+    .back-button .back-arrow {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 25px;
+        height: 25px;
+        border-radius: 7px;
+        background: #eaf2ff;
+        color: #2165c5;
+        font-size: 18px;
+        line-height: 1;
+        transition: all .25s ease;
+    }
+
+    .back-button:hover {
+        background: #20589b;
+        border-color: #20589b;
+        color: #ffffff;
+        transform: translateX(-3px);
+        box-shadow: 0 6px 15px rgba(32, 88, 155, .18);
+    }
+
+    .back-button:hover .back-arrow {
+        background: rgba(255, 255, 255, .18);
+        color: #ffffff;
+    }
+
+    .marks-welcome {
+        position: relative;
+        overflow: hidden;
+        padding: 35px 42px;
+        margin-bottom: 24px;
+        border-radius: 16px;
+        background: linear-gradient(120deg, #142e5a, #20589b 65%, #397fc4);
+        color: #fff;
+        box-shadow: 0 8px 24px rgba(20, 45, 90, 0.14);
+    }
+
+    .marks-welcome::before {
+        content: "";
+        position: absolute;
+        width: 300px;
+        height: 300px;
+        right: -90px;
+        top: -180px;
+        border: 40px solid rgba(255,255,255,.07);
+        border-radius: 50%;
+    }
+
+    .welcome-label {
+        display: inline-block;
+        padding: 7px 15px;
+        margin-bottom: 14px;
+        border: 1px solid rgba(255,255,255,.25);
+        border-radius: 30px;
+        background: rgba(255,255,255,.10);
+        color: #e5efff;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1.2px;
+    }
+
+    .marks-welcome h1 {
+        position: relative;
+        margin: 0 0 12px;
+        color: #fff;
+        font-size: 34px;
+        font-weight: 800;
+    }
+
+    .marks-welcome p {
+        position: relative;
+        max-width: 650px;
+        margin: 0;
+        color: #dce9fa;
+        font-size: 14px;
+        line-height: 1.7;
+    }
+
+    .marks-section {
+        padding: 23px;
+        margin-bottom: 20px;
+        border: 1px solid #e0e7f5;
+        border-radius: 15px;
+        background: #fff;
+        box-shadow: 0 4px 13px rgba(30,55,100,.05);
+    }
+
+    .section-heading {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 0 0 6px;
+        color: #1d3157;
+        font-size: 23px;
+        font-weight: 750;
+    }
+
+    .section-heading::before {
+        content: "";
+        width: 6px;
+        height: 32px;
+        border-radius: 5px;
+        background: #2869c5;
+    }
+
+    .section-description {
+        margin: 0 0 22px 18px;
+        color: #68758c;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .year-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 17px;
+    }
+
+    .year-card {
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        min-height: 225px;
+        padding: 22px;
+        border: 1px solid #c8dcff;
+        border-radius: 14px;
+        background: #eaf2ff;
+        box-shadow: 0 3px 9px rgba(30,50,90,.05);
+        transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    .year-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 9px 20px rgba(30,50,90,.12);
+    }
+
+    .year-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 60px;
+        height: 60px;
+        margin-bottom: 17px;
+        border-radius: 50%;
+        background: #c9defd;
+        font-size: 29px;
+    }
+
+    .year-card h3 {
+        margin: 0 0 8px;
+        color: #1d3157;
+        font-size: 20px;
+        font-weight: 800;
+    }
+
+    .year-card p {
+        flex-grow: 1;
+        margin: 0 0 18px;
+        color: #536078;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .year-button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 43px;
+        padding: 10px;
+        border: 1px solid #2165c5;
+        border-radius: 9px;
+        background: #2165c5;
+        color: #fff;
+        text-align: center;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 750;
+        transition: background .2s ease;
+    }
+
+    .year-button:hover {
+        border-color: #174d9b;
+        background: #174d9b;
+        color: #fff;
+    }
+
+    .marks-note {
+        padding: 15px 18px;
+        margin-top: 20px;
+        border: 1px solid #dce6f5;
+        border-radius: 10px;
+        background: #f8faff;
+        color: #536078;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .marks-note strong {
+        color: #1d3157;
+    }
+
+    @media (max-width: 1000px) {
+        .year-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 600px) {
+        .marks-dashboard {
+            padding: 14px;
+        }
+
+        .back-button {
+            margin-bottom: 15px;
+        }
+
+        .marks-welcome {
+            padding: 26px 21px;
+        }
+
+        .marks-welcome h1 {
+            font-size: 27px;
+        }
+
+        .marks-section {
+            padding: 17px 14px;
+        }
+
+        .year-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .section-heading {
+            font-size: 20px;
+        }
+    }
+</style>
+
+<div class="marks-dashboard">
+
+    <!-- Back to Staff Dashboard -->
+    <a href="/staff-dashboard/" class="back-button">
+        <span class="back-arrow">←</span>
+        <span>Back to Dashboard</span>
+    </a>
+
+    <!-- Welcome Banner -->
+    <div class="marks-welcome">
+
+        <div class="welcome-label">
+            CAMPUS SMART SERVICES PORTAL
+        </div>
+
+        <h1>Student Marks Management</h1>
+
+        <p>
+            Select an academic year to access student profiles
+            and manage semester-wise assessment records.
+        </p>
+
+    </div>
+
+    <!-- Academic Year Selection -->
+    <section class="marks-section">
+
+        <h2 class="section-heading">
+            Select Academic Year
+        </h2>
+
+        <p class="section-description">
+            Choose one of the four academic years to view its students.
+        </p>
+
+        <div class="year-grid">
+
+            {% for year in year_options %}
+
+                <div class="year-card">
+
+                    <div class="year-icon">
+                        {% if year.number == 1 %}
+                            🎓
+                        {% elif year.number == 2 %}
+                            📘
+                        {% elif year.number == 3 %}
+                            📚
+                        {% else %}
+                            🏆
+                        {% endif %}
+                    </div>
+
+                    <h3>{{ year.label }}</h3>
+
+                    <p>
+                        {% if year.number == 1 %}
+                            View first-year students and their academic marks.
+                        {% elif year.number == 2 %}
+                            View second-year students and their academic marks.
+                        {% elif year.number == 3 %}
+                            View third-year students and their academic marks.
+                        {% else %}
+                            View final-year students and their academic marks.
+                        {% endif %}
+                    </p>
+
+                    <a
+                        href="{% url 'academics:staff_marks' %}?year={{ year.number }}"
+                        class="year-button"
+                    >
+                        View Students →
+                    </a>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+        <div class="marks-note">
+            <strong>Note:</strong>
+            Students are displayed according to their current semester.
+            You can view marks only for semesters they have reached.
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

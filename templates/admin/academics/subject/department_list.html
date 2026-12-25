@@ -1,17 +1,26 @@
 
 {% extends "admin/base_site.html" %}
 
+{% block title %}Subjects - Select Department{% endblock %}
+{% block content_title %}{% endblock %}
+
 {% block content %}
 <style>
+    #content-main {
+        width: 100%;
+    }
+
     .subject-department-grid {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 20px;
+        gap: 22px;
         margin-top: 25px;
+        width: 100%;
+        align-items: stretch;
     }
 
     .subject-department-card {
-        min-height: 120px;
+        min-height: 145px;
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -23,17 +32,19 @@
         color: var(--body-fg) !important;
         background: var(--darkened-bg);
         border: 1px solid var(--border-color);
-        border-radius: 10px;
-        transition: background 0.2s, transform 0.2s;
+        border-radius: 12px;
+        transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
     }
 
     .subject-department-card:hover {
         background: var(--selected-bg);
-        transform: translateY(-3px);
+        transform: translateY(-4px);
+        box-shadow: 0 5px 14px rgba(0, 0, 0, 0.10);
     }
 
     .subject-department-card strong {
         font-size: 18px;
+        font-weight: 600;
         margin-bottom: 8px;
     }
 
@@ -51,26 +62,27 @@
     @media (max-width: 550px) {
         .subject-department-grid {
             grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        .subject-department-card {
+            min-height: 110px;
         }
     }
 </style>
 
-<h1>Select Department</h1>
+<div id="content-main">
+    <h1>Subjects - Select Department</h1>
 
-{% if has_add_permission %}
-<p>
-    <a href="{% url 'admin:academics_subject_add' %}" class="button">Add Subject</a>
-</p>
-{% endif %}
-
-<div class="subject-department-grid">
-    {% for department in departments %}
-        <a href="{{ department.url }}" class="subject-department-card">
-            <strong>{{ department.code }}</strong>
-            <span>{{ department.name }}</span>
-        </a>
-    {% empty %}
-        <p>No departments available.</p>
-    {% endfor %}
+    <div class="subject-department-grid">
+        {% for department in departments %}
+            <a href="{{ department.url }}" class="subject-department-card">
+                <strong>{{ department.code }}</strong>
+                <span>{{ department.name }}</span>
+            </a>
+        {% empty %}
+            <p>No departments available.</p>
+        {% endfor %}
+    </div>
 </div>
 {% endblock %}

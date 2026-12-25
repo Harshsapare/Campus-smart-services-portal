@@ -1,0 +1,122 @@
+
+{% extends "admin/base_site.html" %}
+
+{% block title %}Select Year | Student Profiles{% endblock %}
+{% block content_title %}{% endblock %}
+
+{% block content %}
+<style>
+.page-heading {
+    margin-bottom: 18px;
+}
+
+.back-link {
+    display: inline-block;
+    margin-bottom: 18px;
+    color: #417690;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.marks-year-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin: 18px 0;
+}
+
+.marks-year-card {
+    min-height: 125px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    text-align: center;
+    text-decoration: none !important;
+    color: var(--body-fg) !important;
+    background: var(--body-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 5px;
+    transition: 0.2s ease;
+}
+
+.marks-year-card:hover {
+    background: var(--darkened-bg);
+    border-color: #417690;
+    transform: translateY(-2px);
+}
+
+.year-name {
+    font-size: 17px;
+    font-weight: 700;
+    color: #417690;
+    margin-bottom: 10px;
+}
+
+.year-count {
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.year-label {
+    font-size: 12px;
+    color: var(--body-quiet-color);
+    margin-top: 4px;
+}
+
+@media(max-width:700px) {
+    .marks-year-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media(max-width:450px) {
+    .marks-year-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<div id="content-main">
+
+    <a class="back-link" href="{{ back_url }}">
+        ← Back to Departments
+    </a>
+
+    <div class="page-heading">
+        <h1>Select Academic Year</h1>
+
+        <p>
+            Department:
+            <strong>{{ department_name }}</strong>
+        </p>
+
+        <p>Select a year to view students.</p>
+    </div>
+
+    <div class="marks-year-grid">
+        {% for year in years %}
+            <a class="marks-year-card"
+               href="{% url 'admin:accounts_studentprofile_department_year_students' department year.number %}">
+
+                <div class="year-name">
+                    {{ year.name }}
+                </div>
+
+                <div class="year-count">
+                    {{ year.count }}
+                </div>
+
+                <div class="year-label">
+                    Students
+                </div>
+
+            </a>
+        {% empty %}
+            <p>No years available.</p>
+        {% endfor %}
+    </div>
+
+</div>
+{% endblock %}

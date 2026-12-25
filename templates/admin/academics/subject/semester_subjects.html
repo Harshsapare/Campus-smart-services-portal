@@ -2,50 +2,341 @@
 {% extends "admin/base_site.html" %}
 
 {% block content %}
-<p>
-    <a href="{% url 'admin:academics_subject_department_list' department %}">
+<style>
+    .subjects-page {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .subjects-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 16px;
+        margin-bottom: 22px;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        color: var(--body-fg) !important;
+        background: var(--darkened-bg);
+        text-decoration: none !important;
+        font-weight: 600;
+        transition: 0.2s;
+    }
+
+    .subjects-back:hover {
+        background: var(--selected-bg);
+        transform: translateX(-3px);
+    }
+
+    .subjects-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 18px;
+        padding: 25px;
+        margin-bottom: 25px;
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        background: var(--darkened-bg);
+    }
+
+    .subjects-title {
+        margin: 0 0 8px;
+        font-size: 25px;
+        font-weight: 700;
+        color: var(--body-fg);
+    }
+
+    .subjects-subtitle {
+        margin: 0;
+        color: var(--body-quiet-color);
+        font-size: 14px;
+    }
+
+    .subjects-count {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 16px;
+        border: 1px solid var(--border-color);
+        border-radius: 9px;
+        background: var(--body-bg);
+        color: var(--body-fg);
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .subjects-count strong {
+        font-size: 20px;
+        color: var(--link-fg);
+    }
+
+    .subjects-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 18px;
+    }
+
+    .subjects-section-title {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--body-fg);
+    }
+
+    .add-subject-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 11px 19px;
+        border-radius: 8px;
+        background: var(--button-bg);
+        color: var(--button-fg) !important;
+        text-decoration: none !important;
+        font-weight: 700;
+        transition: 0.2s;
+    }
+
+    .add-subject-btn:hover {
+        background: var(--button-hover-bg);
+        transform: translateY(-2px);
+    }
+
+    .subjects-table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        background: var(--body-bg);
+    }
+
+    .subjects-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 850px;
+    }
+
+    .subjects-table thead {
+        background: var(--darkened-bg);
+    }
+
+    .subjects-table th {
+        padding: 16px 18px;
+        text-align: left;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: var(--body-quiet-color);
+        border-bottom: 1px solid var(--border-color);
+        white-space: nowrap;
+    }
+
+    .subjects-table td {
+        padding: 16px 18px;
+        color: var(--body-fg);
+        border-bottom: 1px solid var(--hairline-color);
+        font-size: 14px;
+    }
+
+    .subjects-table tbody tr {
+        transition: background 0.2s;
+    }
+
+    .subjects-table tbody tr:hover {
+        background: var(--darkened-bg);
+    }
+
+    .subjects-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .subject-code {
+        font-weight: 700;
+        color: var(--link-fg);
+        white-space: nowrap;
+    }
+
+    .subject-name {
+        font-weight: 600;
+        min-width: 200px;
+    }
+
+    .subject-type {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 6px;
+        border: 1px solid var(--border-color);
+        background: var(--darkened-bg);
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .subject-actions {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        white-space: nowrap;
+    }
+
+    .subject-actions a {
+        display: inline-block;
+        padding: 7px 12px;
+        border: 1px solid var(--border-color);
+        border-radius: 6px;
+        text-decoration: none !important;
+        font-size: 12px;
+        font-weight: 700;
+        transition: 0.2s;
+    }
+
+    .edit-action {
+        color: var(--link-fg) !important;
+        background: var(--darkened-bg);
+    }
+
+    .edit-action:hover {
+        background: var(--selected-bg);
+    }
+
+    .delete-action {
+        color: var(--delete-button-bg) !important;
+        background: var(--darkened-bg);
+    }
+
+    .delete-action:hover {
+        background: var(--selected-bg);
+    }
+
+    .subjects-empty {
+        padding: 45px 20px !important;
+        text-align: center;
+        color: var(--body-quiet-color) !important;
+        font-size: 15px !important;
+    }
+
+    @media (max-width: 700px) {
+        .subjects-header {
+            padding: 18px;
+        }
+
+        .subjects-title {
+            font-size: 21px;
+        }
+
+        .subjects-toolbar {
+            align-items: stretch;
+        }
+
+        .add-subject-btn {
+            width: 100%;
+            box-sizing: border-box;
+        }
+    }
+</style>
+
+<div class="subjects-page">
+
+    <a href="{% url 'admin:academics_subject_department_list' department %}"
+       class="subjects-back">
         ← Back to Semesters
     </a>
-</p>
 
-<h1>{{ department }} - Semester {{ semester }} Subjects</h1>
+    <div class="subjects-header">
+        <div>
+            <h1 class="subjects-title">
+                {{ department }} - Semester {{ semester }} Subjects
+            </h1>
+            <p class="subjects-subtitle">
+                View and manage all subjects assigned to this semester.
+            </p>
+        </div>
 
-{% if has_add_permission %}
-<p>
-    <a href="{{ add_url }}" class="button">Add Subject</a>
-</p>
-{% endif %}
+        <div class="subjects-count">
+            Total Subjects:
+            <strong>{{ subjects|length }}</strong>
+        </div>
+    </div>
 
-<table style="width:100%;border-collapse:collapse;">
-    <thead>
-        <tr>
-            <th style="padding:12px;text-align:left;">Subject Code</th>
-            <th style="padding:12px;text-align:left;">Subject Name</th>
-            <th style="padding:12px;text-align:left;">Regulation</th>
-            <th style="padding:12px;text-align:left;">Credits</th>
-            <th style="padding:12px;text-align:left;">Type</th>
-            <th style="padding:12px;text-align:left;">Actions</th>
-        </tr>
-    </thead>
-    <tbody>
-        {% for subject in subjects %}
-        <tr>
-            <td style="padding:12px;">{{ subject.subject_code }}</td>
-            <td style="padding:12px;">{{ subject.subject_name }}</td>
-            <td style="padding:12px;">{{ subject.regulation }}</td>
-            <td style="padding:12px;">{{ subject.credits }}</td>
-            <td style="padding:12px;">{{ subject.get_subject_type_display }}</td>
-            <td style="padding:12px;">
-                <a href="{% url 'admin:academics_subject_change' subject.pk %}">Edit</a>
-                |
-                <a href="{% url 'admin:academics_subject_delete' subject.pk %}">Delete</a>
-            </td>
-        </tr>
-        {% empty %}
-        <tr>
-            <td colspan="6" style="padding:15px;">No subjects added for this semester.</td>
-        </tr>
-        {% endfor %}
-    </tbody>
-</table>
+    <div class="subjects-toolbar">
+        <h2 class="subjects-section-title">Subject List</h2>
+
+        {% if has_add_permission %}
+        <a href="{{ add_url }}" class="add-subject-btn">
+            <span>＋</span> Add Subject
+        </a>
+        {% endif %}
+    </div>
+
+    <div class="subjects-table-wrapper">
+        <table class="subjects-table">
+            <thead>
+                <tr>
+                    <th>Subject Code</th>
+                    <th>Subject Name</th>
+                    <th>Regulation</th>
+                    <th>Credits</th>
+                    <th>Type</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for subject in subjects %}
+                <tr>
+                    <td>
+                        <span class="subject-code">
+                            {{ subject.subject_code }}
+                        </span>
+                    </td>
+
+                    <td>
+                        <span class="subject-name">
+                            {{ subject.subject_name }}
+                        </span>
+                    </td>
+
+                    <td>{{ subject.regulation }}</td>
+
+                    <td>{{ subject.credits }}</td>
+
+                    <td>
+                        <span class="subject-type">
+                            {{ subject.get_subject_type_display }}
+                        </span>
+                    </td>
+
+                    <td>
+                        <div class="subject-actions">
+                            <a href="{% url 'admin:academics_subject_change' subject.pk %}?return_url={{ return_url|urlencode }}"
+                               class="edit-action">
+                                Edit
+                            </a>
+
+                            <a href="{% url 'admin:academics_subject_delete' subject.pk %}"
+                               class="delete-action">
+                                Delete
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="subjects-empty">
+                        No subjects have been added for this semester yet.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
 {% endblock %}

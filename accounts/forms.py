@@ -7,12 +7,18 @@ from django.contrib.auth.models import User
 
 from .models import (
     StudentProfile,
+    StaffProfile,
+    AdminProfile,
     FeeRecord,
     FeePayment,
     DEPARTMENT_CHOICES,
     YEAR_CHOICES,
 )
 
+
+# --------------------------------------------------
+# REGISTRATION FORM
+# --------------------------------------------------
 
 class RegistrationForm(forms.Form):
     first_name = forms.CharField(max_length=150)
@@ -64,6 +70,38 @@ class RegistrationForm(forms.Form):
         return cleaned_data
 
 
+# --------------------------------------------------
+# COMMON USER INFORMATION FORM
+# --------------------------------------------------
+
+class UserProfileUpdateForm(forms.ModelForm):
+    class Meta:
+        model = User
+        fields = [
+            "first_name",
+            "last_name",
+            "email",
+        ]
+
+    def clean_email(self):
+        email = self.cleaned_data["email"].strip().lower()
+
+        duplicate = User.objects.filter(
+            email__iexact=email
+        ).exclude(pk=self.instance.pk)
+
+        if duplicate.exists():
+            raise forms.ValidationError(
+                "This email address is already registered."
+            )
+
+        return email
+
+
+# --------------------------------------------------
+# STUDENT PROFILE FORM
+# --------------------------------------------------
+
 class ProfileUpdateForm(forms.ModelForm):
     class Meta:
         model = StudentProfile
@@ -88,6 +126,59 @@ class ProfileUpdateForm(forms.ModelForm):
 
         return phone
 
+
+# --------------------------------------------------
+# STAFF PROFILE FORM
+# --------------------------------------------------
+
+class StaffProfileUpdateForm(forms.ModelForm):
+    class Meta:
+        model = StaffProfile
+        fields = [
+            "phone",
+            "profile_image",
+        ]
+
+    def clean_phone(self):
+        phone = self.cleaned_data["phone"].strip()
+
+        if phone and not re.fullmatch(r"[6-9]\d{9}", phone):
+            raise forms.ValidationError(
+                "Enter a valid 10-digit Indian mobile number."
+            )
+
+        return phone
+
+
+# --------------------------------------------------
+# ADMIN PROFILE FORM
+# --------------------------------------------------
+
+class AdminProfileUpdateForm(forms.ModelForm):
+    class Meta:
+        model = AdminProfile
+        fields = [
+            "phone",
+            "profile_image",
+        ]
+        widgets = {
+            "profile_image": forms.FileInput(),
+        }
+
+    def clean_phone(self):
+        phone = self.cleaned_data["phone"].strip()
+
+        if phone and not re.fullmatch(r"[6-9]\d{9}", phone):
+            raise forms.ValidationError(
+                "Enter a valid 10-digit Indian mobile number."
+            )
+
+        return phone
+
+
+# --------------------------------------------------
+# FEE RECORD FORM
+# --------------------------------------------------
 
 class FeeRecordForm(forms.ModelForm):
     class Meta:
@@ -114,6 +205,10 @@ class FeeRecordForm(forms.ModelForm):
 
         return total_fee
 
+
+# --------------------------------------------------
+# FEE PAYMENT FORM
+# --------------------------------------------------
 
 class FeePaymentForm(forms.ModelForm):
     class Meta:
@@ -154,3 +249,30 @@ class FeePaymentForm(forms.ModelForm):
                 )
 
         return amount
+
+
+class StudentProfilePictureForm(forms.ModelForm):
+    class Meta:
+        model = StudentProfile
+        fields = ["profile_image"]
+        widgets = {
+            "profile_image": forms.FileInput(),
+        }
+
+
+class StaffProfilePictureForm(forms.ModelForm):
+    class Meta:
+        model = StaffProfile
+        fields = ["profile_image"]
+        widgets = {
+            "profile_image": forms.FileInput(),
+        }
+
+
+class AdminProfilePictureForm(forms.ModelForm):
+    class Meta:
+        model = AdminProfile
+        fields = ["profile_image"]
+        widgets = {
+            "profile_image": forms.FileInput(),
+        }

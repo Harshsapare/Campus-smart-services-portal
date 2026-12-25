@@ -1,0 +1,559 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+/* MAIN PAGE */
+.timetable-page {
+    width: calc(100% - 80px);
+    max-width: 1500px;
+    min-height: 75vh;
+    box-sizing: border-box;
+    margin: 0 auto;
+    padding: 28px 0 50px;
+    color: #172554;
+}
+
+/* BACK BUTTON */
+.timetable-navigation {
+    margin-bottom: 24px;
+}
+
+.timetable-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 10px 17px;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    background: #ffffff;
+    color: #263b67;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    transition: all 0.2s ease;
+}
+
+.timetable-back:hover {
+    background: #f1f5fb;
+    border-color: #cbd5e1;
+    color: #1e3a8a;
+}
+
+/* PAGE HEADING */
+.timetable-header {
+    margin-bottom: 25px;
+}
+
+.timetable-header h1 {
+    margin: 0;
+    color: #172554;
+    font-size: 30px;
+    font-weight: 750;
+    letter-spacing: -0.5px;
+}
+
+.timetable-header p {
+    margin: 7px 0 0;
+    color: #718096;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* STUDENT INFORMATION */
+.timetable-info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 45px;
+    padding: 21px 26px;
+    margin-bottom: 34px;
+    background: #ffffff;
+    border: 1px solid #e7edf5;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(30, 50, 90, 0.04);
+}
+
+.timetable-info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.timetable-info-label {
+    color: #8491a5;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+}
+
+.timetable-info-value {
+    color: #1e3a8a;
+    font-size: 16px;
+    font-weight: 750;
+}
+
+/* SECTION */
+.timetable-section {
+    margin-bottom: 34px;
+}
+
+.timetable-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+}
+
+.timetable-section-heading h2 {
+    margin: 0;
+    color: #172554;
+    font-size: 21px;
+    font-weight: 750;
+    letter-spacing: -0.2px;
+}
+
+/* TABLE WRAPPER */
+.timetable-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 5px 18px rgba(30, 50, 90, 0.05);
+}
+
+.timetable-table {
+    width: 100%;
+    min-width: 950px;
+    margin: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+    text-align: center;
+}
+
+/* TABLE HEADER */
+.timetable-table thead th {
+    padding: 17px 12px;
+    background: #1e3a8a;
+    color: #ffffff;
+    border-right: 1px solid rgba(255, 255, 255, 0.13);
+    border-bottom: 0;
+    font-size: 12px;
+    font-weight: 750;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+}
+
+.timetable-table thead th:first-child {
+    border-top-left-radius: 11px;
+}
+
+.timetable-table thead th:last-child {
+    border-top-right-radius: 11px;
+    border-right: 0;
+}
+
+/* TABLE BODY */
+.timetable-table tbody th,
+.timetable-table tbody td {
+    height: 88px;
+    padding: 13px 10px;
+    vertical-align: middle;
+    border-right: 1px solid #e8edf5;
+    border-bottom: 1px solid #e8edf5;
+}
+
+.timetable-table tbody tr:last-child th,
+.timetable-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.timetable-table tbody td:last-child {
+    border-right: 0;
+}
+
+.timetable-table tbody th {
+    min-width: 120px;
+    background: #f1f5fb;
+    color: #1e3a8a;
+    font-size: 13px;
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+.timetable-table tbody td {
+    min-width: 115px;
+    background: #ffffff;
+    color: #334155;
+    font-size: 13px;
+    line-height: 1.5;
+    transition: background 0.2s ease;
+}
+
+.timetable-table tbody tr:hover td {
+    background: #f7f9ff;
+}
+
+/* SUBJECT DETAILS */
+.timetable-subject-code {
+    display: inline-block;
+    margin-bottom: 6px;
+    padding: 4px 9px;
+    border-radius: 5px;
+    background: #edf3ff;
+    color: #1e3a8a;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.2px;
+}
+
+.timetable-subject-name {
+    display: block;
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* FREE PERIOD */
+.timetable-free {
+    display: inline-block;
+    padding: 5px 13px;
+    border: 1px solid #e8edf5;
+    border-radius: 20px;
+    background: #f8fafc;
+    color: #94a3b8;
+    font-size: 11px;
+    font-weight: 650;
+}
+
+/* LUNCH BREAK */
+.timetable-lunch {
+    min-width: 100px;
+    background: #fff8e7 !important;
+    color: #95630a !important;
+    font-weight: 750;
+}
+
+.timetable-lunch-header {
+    background: #f5d98c !important;
+    color: #684400 !important;
+}
+
+.timetable-lunch small {
+    display: block;
+    margin-top: 5px;
+    color: #a17b36;
+    font-size: 11px;
+    font-weight: 550;
+}
+
+/* ACTIVITY TABLE */
+.activity-table {
+    min-width: 950px;
+}
+
+.activity-table tbody td {
+    height: auto;
+    padding: 17px 13px;
+    line-height: 1.6;
+}
+
+.activity-day {
+    color: #1e3a8a;
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+.activity-title {
+    color: #1e3a8a;
+    font-weight: 700;
+}
+
+.activity-type {
+    display: inline-block;
+    padding: 5px 11px;
+    border: 1px solid #dce7ff;
+    border-radius: 20px;
+    background: #eff4ff;
+    color: #3156a3;
+    font-size: 11px;
+    font-weight: 750;
+}
+
+/* EMPTY STATE */
+.timetable-empty {
+    padding: 24px 26px;
+    border: 1px solid #dbeafe;
+    border-radius: 10px;
+    background: #f0f7ff;
+    color: #3156a3;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+/* RESPONSIVE DESIGN */
+@media (max-width: 900px) {
+    .timetable-page {
+        width: calc(100% - 40px);
+    }
+
+    .timetable-info {
+        gap: 30px;
+    }
+}
+
+@media (max-width: 600px) {
+    .timetable-page {
+        width: calc(100% - 28px);
+        padding: 22px 0 35px;
+    }
+
+    .timetable-header h1 {
+        font-size: 25px;
+    }
+
+    .timetable-info {
+        gap: 22px;
+        padding: 18px;
+    }
+
+    .timetable-info-item {
+        min-width: 120px;
+    }
+
+    .timetable-section-heading h2 {
+        font-size: 19px;
+    }
+
+    .timetable-table thead th {
+        padding: 14px 10px;
+    }
+
+    .timetable-table tbody th,
+    .timetable-table tbody td {
+        height: 78px;
+        padding: 10px 8px;
+    }
+
+    .timetable-empty {
+        padding: 19px;
+    }
+}
+</style>
+
+<div class="timetable-page">
+
+    <!-- BACK TO DASHBOARD -->
+    <div class="timetable-navigation">
+        <a href="{% url 'dashboard' %}" class="timetable-back">
+            <span>←</span>
+            <span>Back to Dashboard</span>
+        </a>
+    </div>
+
+    <!-- PAGE HEADING -->
+    <div class="timetable-header">
+        <h1>My Timetable</h1>
+        <p>View your current semester class schedule and activities.</p>
+    </div>
+
+    <!-- STUDENT INFORMATION -->
+    <div class="timetable-info">
+
+        <div class="timetable-info-item">
+            <span class="timetable-info-label">Department</span>
+            <span class="timetable-info-value">{{ department }}</span>
+        </div>
+
+        <div class="timetable-info-item">
+            <span class="timetable-info-label">Current Semester</span>
+            <span class="timetable-info-value">{{ current_semester }}</span>
+        </div>
+
+    </div>
+
+    {% if show_normal_timetable %}
+
+        <!-- WEEKLY CLASS TIMETABLE -->
+        <section class="timetable-section">
+
+            <div class="timetable-section-heading">
+                <h2>Weekly Class Timetable</h2>
+            </div>
+
+            {% if has_timetable %}
+
+                <div class="timetable-table-wrapper">
+                    <table class="timetable-table">
+
+                        <thead>
+                            <tr>
+                                <th style="min-width: 120px;">DAY</th>
+                                <th>9–10 AM</th>
+                                <th>10–11 AM</th>
+                                <th>11 AM–12 PM</th>
+                                <th>12–1 PM</th>
+                                <th class="timetable-lunch-header">
+                                    1–2 PM
+                                    <br>
+                                    LUNCH
+                                </th>
+                                <th>2–3 PM</th>
+                                <th>3–4 PM</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for day in days %}
+                                <tr>
+
+                                    <th>
+                                        {{ day.name }}
+                                    </th>
+
+                                    {% for subject in day.periods %}
+
+                                        <td>
+                                            {% if subject %}
+                                                <span class="timetable-subject-code">
+                                                    {{ subject.subject_code }}
+                                                </span>
+
+                                                <span class="timetable-subject-name">
+                                                    {{ subject.subject_name }}
+                                                </span>
+                                            {% else %}
+                                                <span class="timetable-free">
+                                                    Free
+                                                </span>
+                                            {% endif %}
+                                        </td>
+
+                                        {% if forloop.counter == 4 %}
+                                            <td class="timetable-lunch">
+                                                <span>🍽️</span>
+                                                <br>
+                                                LUNCH
+                                                <small>Break Time</small>
+                                            </td>
+                                        {% endif %}
+
+                                    {% endfor %}
+
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+
+                    </table>
+                </div>
+
+            {% else %}
+
+                <div class="timetable-empty">
+                    No normal timetable is available for your current semester yet.
+                    Please contact the college administration.
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    {% endif %}
+
+    {% if current_semester >= 7 %}
+
+        <!-- PROJECT / INTERNSHIP ACTIVITIES -->
+        <section class="timetable-section">
+
+            <div class="timetable-section-heading">
+                <h2>
+                    {% if is_activity_only %}
+                        Project / Internship Schedule
+                    {% else %}
+                        Project / Internship Activities
+                    {% endif %}
+                </h2>
+            </div>
+
+            {% if has_activities %}
+
+                <div class="timetable-table-wrapper">
+                    <table class="timetable-table activity-table">
+
+                        <thead>
+                            <tr>
+                                <th>DAY</th>
+                                <th>ACTIVITY</th>
+                                <th>TYPE</th>
+                                <th>SUBJECT</th>
+                                <th>TIME</th>
+                                <th>DESCRIPTION</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for day in activity_days %}
+                                {% for activity in day.activities %}
+
+                                    <tr>
+
+                                        <td class="activity-day">
+                                            {{ day.name }}
+                                        </td>
+
+                                        <td class="activity-title">
+                                            {{ activity.title|default:activity.get_timetable_type_display }}
+                                        </td>
+
+                                        <td>
+                                            <span class="activity-type">
+                                                {{ activity.get_timetable_type_display }}
+                                            </span>
+                                        </td>
+
+                                        <td>
+                                            {% if activity.subject %}
+                                                {{ activity.subject.subject_code }}
+                                                - {{ activity.subject.subject_name }}
+                                            {% else %}
+                                                —
+                                            {% endif %}
+                                        </td>
+
+                                        <td>
+                                            <strong>All Day</strong>
+                                        </td>
+
+                                        <td>
+                                            {% if activity.description %}
+                                                {{ activity.description }}
+                                            {% else %}
+                                                —
+                                            {% endif %}
+                                        </td>
+
+                                    </tr>
+
+                                {% endfor %}
+                            {% endfor %}
+                        </tbody>
+
+                    </table>
+                </div>
+
+            {% else %}
+
+                <div class="timetable-empty">
+                    No project or internship activities are available yet.
+                    Please contact the college administration.
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    {% endif %}
+
+</div>
+{% endblock %}

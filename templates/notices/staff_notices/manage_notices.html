@@ -1,0 +1,628 @@
+
+{% extends "base.html" %}
+
+{% block title %}Notices Management | Campus Smart Services Portal{% endblock %}
+
+{% block content %}
+
+<style>
+    .notices-container {
+        width: 100%;
+        max-width: 1100px;
+        box-sizing: border-box;
+        margin: 30px auto;
+        padding: 20px;
+    }
+
+    /* Back button */
+    .back-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 40px;
+        box-sizing: border-box;
+        padding: 0 17px;
+        margin-bottom: 20px;
+        border: 1px solid #d8e2ef;
+        border-radius: 9px;
+        background: #ffffff;
+        color: #31577f;
+        font-size: 13px;
+        font-weight: 650;
+        text-decoration: none;
+        transition: 0.2s ease;
+    }
+
+    .back-button:hover {
+        background: #eaf2ff;
+        border-color: #b9d1f2;
+        color: #1758a5;
+    }
+
+    /* Header */
+    .notices-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 25px 27px;
+        margin-bottom: 20px;
+        border: 1px solid #e0e8f3;
+        border-radius: 15px;
+        background: #ffffff;
+        box-shadow: 0 4px 15px rgba(30, 55, 90, 0.05);
+    }
+
+    .header-content {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+
+    .header-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 58px;
+        height: 58px;
+        flex-shrink: 0;
+        border-radius: 13px;
+        background: #e8f1ff;
+        font-size: 29px;
+    }
+
+    .notices-header h2 {
+        margin: 0;
+        color: #19375e;
+        font-size: 23px;
+        font-weight: 800;
+    }
+
+    .notices-header p {
+        margin: 6px 0 0;
+        color: #718096;
+        font-size: 13px;
+    }
+
+    .create-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 43px;
+        box-sizing: border-box;
+        padding: 0 19px;
+        border: 1px solid #2165c5;
+        border-radius: 9px;
+        background: #2165c5;
+        color: #ffffff;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: 0.2s ease;
+    }
+
+    .create-button:hover {
+        background: #174d9b;
+        border-color: #174d9b;
+        color: #ffffff;
+    }
+
+    /* Summary */
+    .notice-summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 20px;
+        margin-bottom: 20px;
+        border: 1px solid #d9e7fa;
+        border-radius: 11px;
+        background: #eaf2ff;
+        color: #31577f;
+    }
+
+    .summary-label {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        font-size: 13px;
+        font-weight: 650;
+    }
+
+    .summary-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        background: #d5e6ff;
+        font-size: 17px;
+    }
+
+    .summary-count {
+        color: #1d559e;
+        font-size: 25px;
+        font-weight: 800;
+    }
+
+    /* Notice card */
+    .notice-card {
+        overflow: hidden;
+        margin-bottom: 20px;
+        border: 1px solid #dfe7f1;
+        border-left: 5px solid #4b86ce;
+        border-radius: 13px;
+        background: #ffffff;
+        box-shadow: 0 4px 15px rgba(30, 55, 90, 0.055);
+        transition: box-shadow 0.2s ease, transform 0.2s ease;
+    }
+
+    .notice-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 22px rgba(30, 55, 90, 0.09);
+    }
+
+    .notice-card-body {
+        padding: 22px 24px;
+    }
+
+    /* Notice heading */
+    .notice-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        padding-bottom: 17px;
+        border-bottom: 1px solid #edf1f6;
+    }
+
+    .notice-title-group {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+    }
+
+    .notice-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 39px;
+        height: 39px;
+        flex-shrink: 0;
+        border-radius: 9px;
+        background: #edf4ff;
+        font-size: 19px;
+    }
+
+    .notice-heading h3 {
+        margin: 0;
+        color: #203b60;
+        font-size: 16px;
+        font-weight: 750;
+        overflow-wrap: anywhere;
+    }
+
+    /* Status */
+    .notice-status {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        flex-shrink: 0;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 750;
+    }
+
+    .notice-status::before {
+        content: "";
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: currentColor;
+    }
+
+    .published {
+        background: #e7f7ee;
+        color: #218354;
+    }
+
+    .draft {
+        background: #fff5df;
+        color: #a66a0b;
+    }
+
+    /* Description */
+    .description-label {
+        margin: 17px 0 8px;
+        color: #738198;
+        font-size: 10px;
+        font-weight: 750;
+        letter-spacing: 0.7px;
+        text-transform: uppercase;
+    }
+
+    .notice-content {
+        box-sizing: border-box;
+        min-height: 62px;
+        padding: 15px;
+        margin: 0;
+        border: 1px solid #e7edf5;
+        border-radius: 9px;
+        background: #f8faff;
+        color: #52647d;
+        font-size: 13px;
+        line-height: 1.7;
+        white-space: pre-line;
+        overflow-wrap: anywhere;
+    }
+
+    /* Notice details */
+    .notice-details {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        margin-top: 14px;
+    }
+
+    .detail-item {
+        min-width: 0;
+        padding: 12px 13px;
+        border: 1px solid #e5ebf3;
+        border-radius: 9px;
+        background: #ffffff;
+    }
+
+    .detail-label {
+        display: block;
+        margin-bottom: 5px;
+        color: #8995a5;
+        font-size: 10px;
+        font-weight: 750;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+    }
+
+    .detail-value {
+        display: block;
+        color: #344b68;
+        font-size: 12px;
+        font-weight: 650;
+        overflow-wrap: anywhere;
+    }
+
+    /* Action bar */
+    .notice-actions {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: flex-end !important;
+        gap: 12px !important;
+        width: 100%;
+        min-height: 74px;
+        box-sizing: border-box;
+        padding: 15px 24px;
+        margin: 0 !important;
+        border-top: 1px solid #edf1f6;
+        background: #fbfcfe;
+    }
+
+    .notice-actions form {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: center !important;
+        flex: 0 0 135px !important;
+        width: 135px !important;
+        height: 42px !important;
+        min-height: 42px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        background: transparent !important;
+        line-height: normal !important;
+    }
+
+    .notice-actions .edit-button,
+    .notice-actions .delete-button {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        flex: 0 0 135px !important;
+        width: 135px !important;
+        height: 42px !important;
+        min-height: 42px !important;
+        max-height: 42px !important;
+        box-sizing: border-box !important;
+        margin: 0 !important;
+        padding: 0 12px !important;
+        border-radius: 8px;
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 1 !important;
+        vertical-align: middle !important;
+        white-space: nowrap;
+        cursor: pointer;
+        text-decoration: none;
+        transform: none !important;
+    }
+
+    .notice-actions .edit-button {
+        border: 1px solid #c9dcfa;
+        background: #edf4ff;
+        color: #2165c5;
+    }
+
+    .notice-actions .edit-button:hover {
+        border-color: #8bb5ef;
+        background: #dceaff;
+        color: #174d9b;
+    }
+
+    .notice-actions .delete-button {
+        border: 1px solid #f1cccc;
+        background: #fff1f1;
+        color: #d43d48;
+        appearance: none;
+        -webkit-appearance: none;
+    }
+
+    .notice-actions .delete-button:hover {
+        border-color: #e8a5a5;
+        background: #ffe2e2;
+        color: #b42332;
+    }
+
+    /* Empty state */
+    .empty-notices {
+        padding: 55px 20px;
+        border: 1px dashed #cbd8e8;
+        border-radius: 13px;
+        background: #ffffff;
+        text-align: center;
+    }
+
+    .empty-icon {
+        margin-bottom: 13px;
+        font-size: 40px;
+    }
+
+    .empty-notices h3 {
+        margin: 0 0 8px;
+        color: #294568;
+        font-size: 18px;
+    }
+
+    .empty-notices p {
+        margin: 0 0 20px;
+        color: #7b899d;
+        font-size: 13px;
+    }
+
+    /* Tablet */
+    @media (max-width: 700px) {
+        .notices-container {
+            padding: 14px;
+            margin: 18px auto;
+        }
+
+        .notices-header {
+            align-items: flex-start;
+            flex-direction: column;
+            padding: 20px;
+        }
+
+        .create-button {
+            width: 100%;
+        }
+
+        .notice-details {
+            grid-template-columns: 1fr;
+        }
+
+        .notice-card-body {
+            padding: 17px;
+        }
+
+        .notice-actions {
+            padding: 15px 17px;
+        }
+    }
+
+    /* Mobile */
+    @media (max-width: 460px) {
+        .notices-header h2 {
+            font-size: 19px;
+        }
+
+        .header-icon {
+            width: 48px;
+            height: 48px;
+            font-size: 24px;
+        }
+
+        .notice-heading {
+            align-items: flex-start;
+        }
+
+        .notice-heading h3 {
+            font-size: 14px;
+        }
+
+        .notice-actions {
+            justify-content: stretch !important;
+            gap: 9px !important;
+        }
+
+        .notice-actions > a,
+        .notice-actions > form {
+            flex: 1 1 0 !important;
+            width: 50% !important;
+            min-width: 0 !important;
+        }
+
+        .notice-actions .edit-button,
+        .notice-actions .delete-button {
+            flex: 1 1 auto !important;
+            width: 100% !important;
+            min-width: 0 !important;
+        }
+    }
+</style>
+
+<div class="notices-container">
+
+    <!-- Back button -->
+    <a href="{% url 'staff_dashboard' %}" class="back-button">
+        ← Back to Staff Dashboard
+    </a>
+
+    <!-- Page header -->
+    <div class="notices-header">
+
+        <div class="header-content">
+            <div class="header-icon">📢</div>
+
+            <div>
+                <h2>Notices Management</h2>
+                <p>Publish, update and manage campus announcements.</p>
+            </div>
+        </div>
+
+        <a href="{% url 'create_notice' %}" class="create-button">
+            + &nbsp; Create New Notice
+        </a>
+
+    </div>
+
+    <!-- Notice summary -->
+    <div class="notice-summary">
+
+        <div class="summary-label">
+            <div class="summary-icon">📋</div>
+            <span>Total Notices</span>
+        </div>
+
+        <div class="summary-count">
+            {{ notices|length }}
+        </div>
+
+    </div>
+
+    <!-- Notice list -->
+    {% for notice in notices %}
+
+        <div class="notice-card">
+
+            <div class="notice-card-body">
+
+                <!-- Notice heading -->
+                <div class="notice-heading">
+
+                    <div class="notice-title-group">
+                        <div class="notice-icon">📄</div>
+                        <h3>{{ notice.title }}</h3>
+                    </div>
+
+                    {% if notice.is_active %}
+                        <span class="notice-status published">
+                            Published
+                        </span>
+                    {% else %}
+                        <span class="notice-status draft">
+                            Draft
+                        </span>
+                    {% endif %}
+
+                </div>
+
+                <!-- Description -->
+                <div class="description-label">
+                    Notice Description
+                </div>
+
+                <p class="notice-content">{{ notice.content|truncatewords:40 }}</p>
+
+                <!-- Notice information -->
+                <div class="notice-details">
+
+                    <div class="detail-item">
+                        <span class="detail-label">Audience</span>
+                        <span class="detail-value">
+                            {% if notice.audience == "ALL" %}
+                                All Students
+                            {% else %}
+                                {{ notice.department }}
+                            {% endif %}
+                        </span>
+                    </div>
+
+                    <div class="detail-item">
+                        <span class="detail-label">Created By</span>
+                        <span class="detail-value">
+                            {{ notice.created_by }}
+                        </span>
+                    </div>
+
+                    <div class="detail-item">
+                        <span class="detail-label">Created On</span>
+                        <span class="detail-value">
+                            {{ notice.created_at|date:"d M Y, h:i A" }}
+                        </span>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Action buttons -->
+            <div class="notice-actions">
+
+                <a href="{% url 'edit_notice' notice.id %}"
+                   class="edit-button">
+                    ✏️ Edit Notice
+                </a>
+
+                <form method="POST"
+                      action="{% url 'delete_notice' notice.id %}"
+                      onsubmit="return confirm('Are you sure you want to delete this notice?');">
+
+                    {% csrf_token %}
+
+                    <button type="submit" class="delete-button">
+                        🗑 Delete Notice
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    {% empty %}
+
+        <!-- Empty state -->
+        <div class="empty-notices">
+
+            <div class="empty-icon">📢</div>
+
+            <h3>No Notices Available</h3>
+
+            <p>You have not created any notices yet.</p>
+
+            <a href="{% url 'create_notice' %}" class="create-button">
+                + Create Your First Notice
+            </a>
+
+        </div>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

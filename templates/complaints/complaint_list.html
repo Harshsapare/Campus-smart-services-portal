@@ -23,7 +23,12 @@
             <div class="complaint-meta">
                 <span>
                     <strong>Category:</strong>
-                    {{ complaint.category }}
+                    {{ complaint.get_category_display }}
+                </span>
+
+                <span>
+                    <strong>Specific Issue:</strong>
+                    {{ complaint.issue|default:"Not specified" }}
                 </span>
 
                 <span>

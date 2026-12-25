@@ -1,0 +1,585 @@
+
+{% extends "base.html" %}
+
+{% block title %}Select Student | Student Marks{% endblock %}
+
+{% block content %}
+
+<style>
+    .marks-dashboard {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 20px;
+        background: #f5f7fc;
+    }
+
+    /* Back Button */
+    .back-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 11px 20px;
+        margin-bottom: 20px;
+        border: 1px solid #d5e3f7;
+        border-radius: 10px;
+        background: #ffffff;
+        color: #20589b;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 750;
+        letter-spacing: .2px;
+        box-shadow: 0 4px 12px rgba(20, 45, 90, .06);
+        transition: all .25s ease;
+    }
+
+    .back-button .back-arrow {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 25px;
+        height: 25px;
+        border-radius: 7px;
+        background: #eaf2ff;
+        color: #2165c5;
+        font-size: 18px;
+        line-height: 1;
+        transition: all .25s ease;
+    }
+
+    .back-button:hover {
+        background: #20589b;
+        border-color: #20589b;
+        color: #ffffff;
+        transform: translateX(-3px);
+        box-shadow: 0 6px 15px rgba(32, 88, 155, .18);
+    }
+
+    .back-button:hover .back-arrow {
+        background: rgba(255, 255, 255, .18);
+        color: #ffffff;
+    }
+
+    .marks-welcome {
+        position: relative;
+        overflow: hidden;
+        padding: 32px 40px;
+        margin-bottom: 22px;
+        border-radius: 16px;
+        background: linear-gradient(120deg, #142e5a, #20589b 65%, #397fc4);
+        color: #fff;
+        box-shadow: 0 8px 24px rgba(20,45,90,.14);
+    }
+
+    .welcome-label {
+        display: inline-block;
+        padding: 7px 15px;
+        margin-bottom: 12px;
+        border: 1px solid rgba(255,255,255,.25);
+        border-radius: 30px;
+        background: rgba(255,255,255,.10);
+        color: #e5efff;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1.2px;
+    }
+
+    .marks-welcome h1 {
+        margin: 0 0 10px;
+        color: #fff;
+        font-size: 32px;
+        font-weight: 800;
+    }
+
+    .marks-welcome p {
+        margin: 0;
+        color: #dce9fa;
+        font-size: 14px;
+        line-height: 1.7;
+    }
+
+    .marks-section {
+        padding: 22px;
+        margin-bottom: 20px;
+        border: 1px solid #e0e7f5;
+        border-radius: 15px;
+        background: #fff;
+        box-shadow: 0 4px 13px rgba(30,55,100,.05);
+    }
+
+    .section-heading {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 0 0 5px;
+        color: #1d3157;
+        font-size: 22px;
+        font-weight: 750;
+    }
+
+    .section-heading::before {
+        content: "";
+        width: 6px;
+        height: 32px;
+        border-radius: 5px;
+        background: #2869c5;
+    }
+
+    .section-description {
+        margin: 0 0 20px 18px;
+        color: #68758c;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .selection-form {
+        display: flex;
+        align-items: flex-end;
+        flex-wrap: wrap;
+        gap: 14px;
+        padding: 17px;
+        margin-bottom: 21px;
+        border: 1px solid #dce6f5;
+        border-radius: 12px;
+        background: #f8faff;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        flex: 1;
+        min-width: 200px;
+    }
+
+    .form-group label {
+        color: #1d3157;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .form-group select {
+        width: 100%;
+        box-sizing: border-box;
+        min-height: 43px;
+        padding: 10px 12px;
+        border: 1px solid #cbd8eb;
+        border-radius: 8px;
+        background: #fff;
+        color: #1d3157;
+        font-size: 13px;
+        outline: none;
+    }
+
+    .form-group select:focus {
+        border-color: #2869c5;
+        box-shadow: 0 0 0 3px rgba(40,105,197,.10);
+    }
+
+    .primary-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 43px;
+        padding: 10px 20px;
+        border: 1px solid #2165c5;
+        border-radius: 8px;
+        background: #2165c5;
+        color: #fff;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 750;
+        cursor: pointer;
+    }
+
+    .primary-button:hover {
+        border-color: #174d9b;
+        background: #174d9b;
+        color: #fff;
+    }
+
+    .secondary-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 40px;
+        padding: 9px 15px;
+        border: 1px solid #c8dcff;
+        border-radius: 8px;
+        background: #eaf2ff;
+        color: #2165c5;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .secondary-button:hover {
+        background: #dceaff;
+        color: #174d9b;
+    }
+
+    .student-count {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 15px;
+        color: #1d3157;
+        font-size: 14px;
+        font-weight: 750;
+    }
+
+    .count-tag {
+        padding: 6px 12px;
+        border: 1px solid #c8dcff;
+        border-radius: 20px;
+        background: #eaf2ff;
+        color: #2165c5;
+        font-size: 12px;
+    }
+
+    .student-table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+        border: 1px solid #dce6f5;
+        border-radius: 11px;
+    }
+
+    .student-table {
+        width: 100%;
+        min-width: 700px;
+        border-collapse: collapse;
+        background: #fff;
+    }
+
+    .student-table th {
+        padding: 14px 15px;
+        background: #eaf2ff;
+        color: #1d3157;
+        text-align: left;
+        font-size: 12px;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .student-table td {
+        padding: 14px 15px;
+        border-top: 1px solid #e6edf7;
+        color: #536078;
+        font-size: 13px;
+        vertical-align: middle;
+    }
+
+    .student-table tbody tr:hover {
+        background: #f8faff;
+    }
+
+    .student-name {
+        color: #1d3157;
+        font-weight: 750;
+    }
+
+    .student-id {
+        color: #2165c5;
+        font-weight: 700;
+    }
+
+    .semester-tag {
+        display: inline-block;
+        padding: 6px 10px;
+        border: 1px solid #c8dcff;
+        border-radius: 20px;
+        background: #eaf2ff;
+        color: #2165c5;
+        font-size: 11px;
+        font-weight: 750;
+        white-space: nowrap;
+    }
+
+    .empty-state {
+        padding: 35px 15px;
+        border: 1px dashed #cbd5e1;
+        border-radius: 10px;
+        background: #f8faff;
+        color: #64748b;
+        text-align: center;
+        font-size: 13px;
+        line-height: 1.7;
+    }
+
+    .empty-state-icon {
+        display: block;
+        margin-bottom: 10px;
+        font-size: 35px;
+    }
+
+    .page-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 19px;
+    }
+
+    @media (max-width: 650px) {
+        .marks-dashboard {
+            padding: 14px;
+        }
+
+        .back-button {
+            margin-bottom: 15px;
+        }
+
+        .marks-welcome {
+            padding: 25px 20px;
+        }
+
+        .marks-welcome h1 {
+            font-size: 26px;
+        }
+
+        .marks-section {
+            padding: 17px 13px;
+        }
+
+        .selection-form {
+            align-items: stretch;
+            flex-direction: column;
+        }
+
+        .form-group {
+            min-width: 100%;
+        }
+
+        .primary-button {
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .section-heading {
+            font-size: 19px;
+        }
+    }
+</style>
+
+<div class="marks-dashboard">
+
+    <!-- Back to Academic Year Selection -->
+    <a
+        href="{% url 'academics:staff_marks' %}"
+        class="back-button"
+    >
+        <span class="back-arrow">←</span>
+        <span>Back to Academic Years</span>
+    </a>
+
+    <!-- Welcome Banner -->
+    <div class="marks-welcome">
+
+        <div class="welcome-label">
+            CAMPUS SMART SERVICES PORTAL
+        </div>
+
+        <h1>{{ selected_year_label }} Students</h1>
+
+        <p>
+            Select a student to view their semester-wise marks
+            and manage current-semester assessment records.
+        </p>
+
+    </div>
+
+    <!-- Student Selection -->
+    <section class="marks-section">
+
+        <h2 class="section-heading">
+            Student Selection
+        </h2>
+
+        <p class="section-description">
+            {% if is_admin %}
+                Select a department and choose a student from the list.
+            {% else %}
+                Students from your department are displayed below.
+            {% endif %}
+        </p>
+
+        {% if is_admin %}
+
+            <form method="GET" class="selection-form">
+
+                <input
+                    type="hidden"
+                    name="year"
+                    value="{{ selected_year }}"
+                >
+
+                <div class="form-group">
+
+                    <label for="department">
+                        Select Department
+                    </label>
+
+                    <select
+                        name="department"
+                        id="department"
+                        required
+                    >
+
+                        <option value="">
+                            -- Choose Department --
+                        </option>
+
+                        {% for department in departments %}
+
+                            <option
+                                value="{{ department }}"
+                                {% if selected_department == department %}selected{% endif %}
+                            >
+                                {{ department }}
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+                <button type="submit" class="primary-button">
+                    View Students →
+                </button>
+
+            </form>
+
+        {% else %}
+
+            <div class="selection-form">
+
+                <div class="form-group">
+
+                    <label>Your Department</label>
+
+                    <select disabled>
+                        <option selected>
+                            {{ selected_department }}
+                        </option>
+                    </select>
+
+                </div>
+
+            </div>
+
+        {% endif %}
+
+        {% if selected_department %}
+
+            <div class="student-count">
+
+                <span>Student Records</span>
+
+                <span class="count-tag">
+                    {{ students|length }} Students
+                </span>
+
+            </div>
+
+            {% if students %}
+
+                <div class="student-table-wrapper">
+
+                    <table class="student-table">
+
+                        <thead>
+                            <tr>
+                                <th>S.No.</th>
+                                <th>Student ID</th>
+                                <th>Student Name</th>
+                                <th>Department</th>
+                                <th>Current Semester</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for student in students %}
+
+                                <tr>
+
+                                    <td>{{ forloop.counter }}</td>
+
+                                    <td class="student-id">
+                                        {{ student.student_id }}
+                                    </td>
+
+                                    <td class="student-name">
+                                        {{ student.user.get_full_name|default:student.user.username }}
+                                    </td>
+
+                                    <td>
+                                        {{ student.get_department_display }}
+                                    </td>
+
+                                    <td>
+                                        <span class="semester-tag">
+                                            Semester {{ student.academic_record.current_semester }}
+                                        </span>
+                                    </td>
+
+                                    <td>
+
+                                        <a
+                                            href="{% url 'academics:staff_marks' %}?year={{ selected_year }}&department={{ selected_department }}&student_id={{ student.student_id }}"
+                                            class="primary-button"
+                                        >
+                                            View Marks →
+                                        </a>
+
+                                    </td>
+
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            {% else %}
+
+                <div class="empty-state">
+
+                    <span class="empty-state-icon">🎓</span>
+
+                    <strong>No Students Found</strong>
+
+                    <p>
+                        There are no active students with academic records
+                        in this department and academic year.
+                    </p>
+
+                </div>
+
+            {% endif %}
+
+        {% else %}
+
+            {% if is_admin %}
+
+                <div class="empty-state">
+                    <span class="empty-state-icon">🏛️</span>
+                    Please select a department to view students.
+                </div>
+
+            {% endif %}
+
+        {% endif %}
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

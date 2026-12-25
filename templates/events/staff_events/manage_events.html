@@ -1,0 +1,345 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+.events-page {
+    background: #f5f6fc;
+    min-height: 80vh;
+    padding: 28px;
+    color: #29354a;
+}
+
+.events-back-button {
+    display: inline-block;
+    margin-bottom: 20px;
+    padding: 10px 18px;
+    background: #ede9fe;
+    color: #6d28d9;
+    text-decoration: none;
+    border-radius: 10px;
+    font-weight: 600;
+    transition: 0.2s ease;
+}
+
+.events-back-button:hover {
+    background: #ddd6fe;
+    color: #5b21b6;
+}
+
+.events-header {
+    background: linear-gradient(120deg, #f1eaff, #e8dcff);
+    border: 1px solid #e1d3fa;
+    border-radius: 20px;
+    padding: 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 25px;
+}
+
+.events-header h1 {
+    margin: 0 0 7px;
+    color: #443263;
+}
+
+.events-header p {
+    margin: 0;
+    color: #74678a;
+}
+
+.create-event-btn {
+    background: #7651b5;
+    color: white;
+    padding: 12px 20px;
+    border-radius: 11px;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.create-event-btn:hover {
+    background: #603b9d;
+    color: white;
+}
+
+.events-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+}
+
+.event-card {
+    background: white;
+    border: 1px solid #e8e0f2;
+    border-radius: 17px;
+    padding: 21px;
+    box-shadow: 0 4px 14px rgba(65, 44, 100, .06);
+    transition: .2s ease;
+}
+
+.event-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(65, 44, 100, .10);
+}
+
+.event-card h2 {
+    color: #49366a;
+    font-size: 20px;
+    margin: 0 0 12px;
+}
+
+.event-description {
+    color: #777b85;
+    line-height: 1.6;
+    margin-bottom: 18px;
+}
+
+.event-info {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.info-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 14px;
+    border-bottom: 1px solid #f0ebf6;
+    padding-bottom: 8px;
+}
+
+.info-row span:first-child {
+    color: #85808e;
+}
+
+.info-row span:last-child {
+    color: #443b55;
+    font-weight: 600;
+    text-align: right;
+}
+
+.event-actions {
+    display: flex;
+    gap: 9px;
+    flex-wrap: wrap;
+}
+
+.action-btn {
+    border: none;
+    border-radius: 9px;
+    padding: 9px 15px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.edit-btn {
+    background: #eee7fb;
+    color: #6844a5;
+}
+
+.delete-btn {
+    background: #fff0f0;
+    color: #c34242;
+}
+
+.delete-form {
+    margin: 0;
+}
+
+.empty-card {
+    background: white;
+    border: 1px dashed #cdbce8;
+    border-radius: 17px;
+    padding: 45px 20px;
+    text-align: center;
+    grid-column: 1 / -1;
+}
+
+.empty-card h2 {
+    color: #49366a;
+}
+
+.empty-card p {
+    color: #85808e;
+}
+
+.event-message {
+    padding: 13px 17px;
+    border-radius: 10px;
+    margin-bottom: 12px;
+}
+
+.event-message.success {
+    background: #e8f7ee;
+    color: #267346;
+}
+
+.event-message.error {
+    background: #fff0f0;
+    color: #b43c3c;
+}
+
+.event-message.warning {
+    background: #fff7e5;
+    color: #93650b;
+}
+
+.event-message.info {
+    background: #eeeaff;
+    color: #6545a0;
+}
+
+@media (max-width: 600px) {
+    .events-page {
+        padding: 14px;
+    }
+
+    .events-header {
+        padding: 20px;
+    }
+
+    .create-event-btn {
+        width: 100%;
+        text-align: center;
+        box-sizing: border-box;
+    }
+}
+</style>
+
+<div class="events-page">
+
+    <!-- Back Button at Top -->
+    <a href="{% url 'staff_dashboard' %}" class="events-back-button">
+        ← Back to Dashboard
+    </a>
+
+    <div class="events-header">
+        <div>
+            <h1>Campus Events</h1>
+            <p>View and manage campus events in one place.</p>
+        </div>
+
+        <a href="{% url 'create_event' %}" class="create-event-btn">
+            + Create New Event
+        </a>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="event-message {{ message.tags }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="events-grid">
+
+        {% for event in events %}
+            <div class="event-card">
+
+                <h2>{{ event.title }}</h2>
+
+                <p class="event-description">
+                    {{ event.description|truncatewords:25 }}
+                </p>
+
+                <div class="event-info">
+
+                    <div class="info-row">
+                        <span>Date</span>
+                        <span>{{ event.event_date|date:"d M Y, h:i A" }}</span>
+                    </div>
+
+                    <div class="info-row">
+                        <span>Location</span>
+                        <span>{{ event.get_location_display }}</span>
+                    </div>
+
+                    <div class="info-row">
+                        <span>Audience</span>
+                        <span>{{ event.get_audience_display }}</span>
+                    </div>
+
+                    {% if event.department %}
+                        <div class="info-row">
+                            <span>Department</span>
+                            <span>{{ event.get_department_display }}</span>
+                        </div>
+                    {% endif %}
+
+                    <div class="info-row">
+                        <span>Created by</span>
+                        <span>{{ event.created_by.username|default:"Unknown" }}</span>
+                    </div>
+
+                    <div class="info-row">
+                        <span>Registrations</span>
+                        <span>{{ event.registered_count }} / {{ event.capacity }}</span>
+                    </div>
+
+                    <div class="info-row">
+                        <span>Seats remaining</span>
+                        <span>{{ event.available_seats }}</span>
+                    </div>
+
+                    <div class="info-row">
+                        <span>Status</span>
+                        <span>
+                            {% if event.is_past %}
+                                Completed
+                            {% elif event.is_full %}
+                                Full
+                            {% else %}
+                                Upcoming
+                            {% endif %}
+                        </span>
+                    </div>
+
+                </div>
+
+                {% if publisher_role == "admin" or event.created_by_id == request.user.id %}
+                    <div class="event-actions">
+
+                        <a href="{% url 'edit_event' event.id %}"
+                           class="action-btn edit-btn">
+                            Edit Event
+                        </a>
+
+                        <form method="POST"
+                              action="{% url 'delete_event' event.id %}"
+                              class="delete-form"
+                              onsubmit="return confirm('Delete this event and its registrations?');">
+                            {% csrf_token %}
+
+                            <button type="submit" class="action-btn delete-btn">
+                                Delete Event
+                            </button>
+                        </form>
+
+                    </div>
+                {% endif %}
+
+            </div>
+
+        {% empty %}
+            <div class="empty-card">
+                <h2>No Events Found</h2>
+                <p>There are no events to display right now.</p>
+
+                <a href="{% url 'create_event' %}" class="create-event-btn">
+                    Create Your First Event
+                </a>
+            </div>
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

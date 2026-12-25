@@ -1,0 +1,607 @@
+
+{% extends "base.html" %}
+
+{% block title %}Take Student Attendance{% endblock %}
+
+{% block content %}
+
+<style>
+    .take-attendance-page {
+        background: #f5f8f6;
+        color: #263b32;
+        min-height: 100%;
+        padding: 35px 22px 45px;
+        font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+    .take-attendance-page * {
+        box-sizing: border-box;
+    }
+
+    .take-container {
+        max-width: 1150px;
+        width: 100%;
+        margin: auto;
+    }
+
+    .take-card {
+        background: #ffffff;
+        border: 1px solid #e1ebe4;
+        border-radius: 12px;
+        padding: 25px;
+        margin-bottom: 22px;
+        box-shadow: 0 3px 12px rgba(30, 70, 45, 0.035);
+    }
+
+    .take-back {
+        display: inline-block;
+        margin-bottom: 25px;
+        padding: 11px 19px;
+        color: #078344;
+        background: #ffffff;
+        border: 1px solid #078344;
+        border-radius: 7px;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+        transition: 0.2s ease;
+    }
+
+    .take-back:hover {
+        background: #eaf6ee;
+        transform: translateX(-2px);
+    }
+
+    .take-attendance-page h1 {
+        color: #173c2b;
+        font-size: 28px;
+        font-weight: 700;
+        margin: 0 0 9px;
+    }
+
+    .take-subtitle {
+        color: #78877e;
+        font-size: 14px;
+        line-height: 1.6;
+        margin: 0 0 25px;
+    }
+
+    .course-details {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .detail-box {
+        background: #f5f9f6;
+        border: 1px solid #e1ebe4;
+        border-left: 4px solid #078344;
+        border-radius: 9px;
+        padding: 18px;
+        min-height: 88px;
+    }
+
+    .detail-label {
+        color: #829087;
+        font-size: 13px;
+        font-weight: 500;
+        margin-bottom: 9px;
+    }
+
+    .detail-value {
+        color: #244a35;
+        font-weight: 700;
+        font-size: 15px;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+    }
+
+    .student-section-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+    }
+
+    .student-section-heading h2 {
+        color: #244a35;
+        font-size: 19px;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+        border: 1px solid #e5ede7;
+        border-radius: 9px;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 700px;
+    }
+
+    thead {
+        background: #edf6f0;
+    }
+
+    th, td {
+        padding: 16px 15px;
+        text-align: left;
+        border-bottom: 1px solid #e8eee9;
+        font-size: 14px;
+    }
+
+    th {
+        color: #45604e;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    td {
+        color: #526258;
+    }
+
+    tbody tr {
+        background: #ffffff;
+        transition: background 0.15s ease;
+    }
+
+    tbody tr:hover {
+        background: #f8fbf9;
+    }
+
+    tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .student-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 190px;
+    }
+
+    .student-photo {
+        width: 43px;
+        height: 43px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid #e1ebe4;
+        background: #edf5ef;
+        flex-shrink: 0;
+    }
+
+    .student-name {
+        color: #244a35;
+        font-weight: 650;
+        line-height: 1.4;
+    }
+
+    /* Present and Absent options */
+
+    .attendance-options {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        flex-wrap: wrap;
+    }
+
+    .attendance-option {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 8px 12px;
+        border: 1px solid #dce7df;
+        border-radius: 7px;
+        background: #f8fbf9;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: 0.2s ease;
+    }
+
+    .attendance-option input {
+        width: 15px;
+        height: 15px;
+        margin: 0;
+        cursor: pointer;
+    }
+
+    .present-option {
+        color: #078344;
+    }
+
+    .present-option input {
+        accent-color: #078344;
+    }
+
+    .absent-option {
+        color: #d94343;
+    }
+
+    .absent-option input {
+        accent-color: #d94343;
+    }
+
+    .present-option:has(input:checked) {
+        background: #e8f6ed;
+        border-color: #078344;
+    }
+
+    .absent-option:has(input:checked) {
+        background: #fff0f0;
+        border-color: #d94343;
+    }
+
+    .attendance-option:hover {
+        border-color: #9bb9a4;
+    }
+
+    .status-text {
+        display: inline-block;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 6px 11px;
+        border-radius: 20px;
+        white-space: nowrap;
+    }
+
+    .status-present {
+        color: #078344;
+        background: #e8f6ed;
+    }
+
+    .status-absent {
+        color: #d94343;
+        background: #fff0f0;
+    }
+
+    .status-unmarked {
+        color: #78877e;
+        background: #f0f3f1;
+    }
+
+    .take-actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+        margin-top: 22px;
+        padding-top: 18px;
+        border-top: 1px solid #e8eee9;
+    }
+
+    .total-students {
+        color: #78877e;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    /* Compact Submit button */
+
+    .submit-button {
+        width: auto;
+        min-width: 155px;
+        padding: 10px 20px;
+        background: #078344;
+        border: 1px solid #078344;
+        border-radius: 7px;
+        color: #ffffff;
+        font-size: 14px;
+        font-weight: 650;
+        cursor: pointer;
+        transition: 0.2s ease;
+    }
+
+    .submit-button:hover {
+        background: #056b37;
+        border-color: #056b37;
+        transform: translateY(-1px);
+    }
+
+    .attendance-instruction {
+        color: #78877e;
+        font-size: 12px;
+        line-height: 1.6;
+        margin: 15px 0 0;
+    }
+
+    .empty-message {
+        text-align: center;
+        padding: 45px 20px;
+        color: #849087;
+        background: #f8fbf9;
+        border: 1px dashed #d6e2da;
+        border-radius: 9px;
+    }
+
+    .empty-message h3 {
+        color: #244a35;
+        font-size: 19px;
+        margin: 0 0 10px;
+    }
+
+    .empty-message p {
+        font-size: 14px;
+        line-height: 1.7;
+        margin: 0;
+    }
+
+    @media (max-width: 750px) {
+        .take-attendance-page {
+            padding: 25px 14px 35px;
+        }
+
+        .course-details {
+            grid-template-columns: 1fr;
+        }
+
+        .take-card {
+            padding: 18px;
+        }
+
+        .take-attendance-page h1 {
+            font-size: 24px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .take-actions {
+            align-items: stretch;
+            flex-direction: column;
+        }
+
+        .submit-button {
+            width: auto;
+            align-self: flex-start;
+        }
+
+        .take-back {
+            margin-bottom: 20px;
+        }
+    }
+</style>
+
+<div class="take-attendance-page">
+
+    <main class="take-container">
+
+        <a href="{% url 'attendance:staff_mark' %}?year={{ selected_year }}&semester={{ selected_semester }}"
+           class="take-back">
+            ← Back to Course Selection
+        </a>
+
+        <h1>📋 Give Student Attendance</h1>
+
+        <p class="take-subtitle">
+            Review the student list and mark today's attendance.
+        </p>
+
+        <section class="take-card">
+
+            <div class="course-details">
+
+                <div class="detail-box">
+                    <div class="detail-label">Course</div>
+                    <div class="detail-value">
+                        {% if selected_timetable.timetable_type == "CLASS" %}
+                            {{ selected_timetable.subject.subject_name }}
+                        {% else %}
+                            {{ selected_timetable.title|default:selected_timetable.subject.subject_name }}
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="detail-box">
+                    <div class="detail-label">Department</div>
+                    <div class="detail-value">
+                        {{ selected_timetable.department }}
+                    </div>
+                </div>
+
+                <div class="detail-box">
+                    <div class="detail-label">Semester / Date</div>
+                    <div class="detail-value">
+                        Semester {{ selected_semester }} |
+                        {{ selected_date|date:"d M Y" }}
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+        <section class="take-card">
+
+            <div class="student-section-heading">
+                <h2>Student Attendance List</h2>
+            </div>
+
+            {% if session_cancelled %}
+
+                <div class="empty-message">
+                    <h3>Attendance Session Cancelled</h3>
+                    <p>
+                        This attendance session has been cancelled.
+                        Attendance cannot be submitted.
+                    </p>
+                </div>
+
+            {% elif no_students_available %}
+
+                <div class="empty-message">
+                    <h3>No Students Available</h3>
+                    <p>
+                        There are no eligible students in this course
+                        for the selected semester today.
+                    </p>
+                </div>
+
+            {% elif student_rows %}
+
+                <form method="POST"
+                      action="{% url 'attendance:staff_mark' %}?year={{ selected_year }}&semester={{ selected_semester }}&timetable_id={{ selected_timetable.pk }}">
+
+                    {% csrf_token %}
+
+                    <input type="hidden"
+                           name="year"
+                           value="{{ selected_year }}">
+
+                    <input type="hidden"
+                           name="semester"
+                           value="{{ selected_semester }}">
+
+                    <input type="hidden"
+                           name="timetable_id"
+                           value="{{ selected_timetable.pk }}">
+
+                    <div class="table-wrapper">
+
+                        <table>
+
+                            <thead>
+                                <tr>
+                                    <th>Student</th>
+                                    <th>Student ID</th>
+                                    <th>Current Status</th>
+                                    <th>Attendance</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                {% for row in student_rows %}
+
+                                    <tr>
+
+                                        <td>
+                                            <div class="student-info">
+
+                                                {% if row.student.profile_image %}
+                                                    <img
+                                                        src="{{ row.student.profile_image.url }}"
+                                                        alt="Student Photo"
+                                                        class="student-photo">
+                                                {% else %}
+                                                    <div class="student-photo"></div>
+                                                {% endif %}
+
+                                                <span class="student-name">
+                                                    {{ row.student.user.get_full_name|default:row.student.user.username }}
+                                                </span>
+
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            {{ row.student.student_id }}
+                                        </td>
+
+                                        <td>
+
+                                            {% if row.record %}
+
+                                                <span class="status-text
+                                                    {% if row.record.status == 'PRESENT' %}
+                                                        status-present
+                                                    {% elif row.record.status == 'ABSENT' %}
+                                                        status-absent
+                                                    {% else %}
+                                                        status-unmarked
+                                                    {% endif %}">
+                                                    {{ row.status_display }}
+                                                </span>
+
+                                            {% else %}
+
+                                                <span class="status-text status-unmarked">
+                                                    Not marked
+                                                </span>
+
+                                            {% endif %}
+
+                                        </td>
+
+                                        <td>
+                                            <div class="attendance-options">
+
+                                                <label class="attendance-option present-option">
+                                                    <input
+                                                        type="radio"
+                                                        name="attendance_{{ row.student.pk }}"
+                                                        value="PRESENT"
+                                                        {% if row.record and row.record.status == 'PRESENT' %}checked{% endif %}
+                                                        required>
+                                                    <span>Present</span>
+                                                </label>
+
+                                                <label class="attendance-option absent-option">
+                                                    <input
+                                                        type="radio"
+                                                        name="attendance_{{ row.student.pk }}"
+                                                        value="ABSENT"
+                                                        {% if row.record and row.record.status == 'ABSENT' %}checked{% endif %}
+                                                        required>
+                                                    <span>Absent</span>
+                                                </label>
+
+                                            </div>
+                                        </td>
+
+                                    </tr>
+
+                                {% endfor %}
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                    <div class="take-actions">
+
+                        <span class="total-students">
+                            Total Students: {{ student_rows|length }}
+                        </span>
+
+                        <button type="submit" class="submit-button">
+                            Submit Attendance
+                        </button>
+
+                    </div>
+
+                    <p class="attendance-instruction">
+                        Select Present or Absent for every student before submitting.
+                        You can update attendance later if permitted.
+                    </p>
+
+                </form>
+
+            {% else %}
+
+                <div class="empty-message">
+                    <h3>No Students Available</h3>
+                    <p>
+                        No students are available for this course
+                        and semester.
+                    </p>
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    </main>
+
+</div>
+
+{% endblock %}
