@@ -26,6 +26,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 from notifications.models import Notification
 from academics.models import Subject, Timetable
+from attendance.models import StudentAttendanceGenerationTask
 from .forms import (
     RegistrationForm,
     UserProfileUpdateForm,
@@ -49,7 +50,6 @@ from .models import (
 from .decorators import student_required
 from .student_id import generate_student_id
 from .academic import get_academic_session_year
-from attendance.services import generate_historical_attendance_for_student
 from complaints.models import Complaint
 from food.models import FoodOrder
 from events.models import EventRegistration
@@ -300,6 +300,8 @@ def get_student_fee_records(profile):
     )
 
 
+
+
 def register_view(request):
     if request.user.is_authenticated:
         if request.user.is_superuser:
@@ -380,11 +382,11 @@ def register_view(request):
                         registration_date = timezone.localdate()
 
                         is_odd_semester = (
-                                7 <= registration_date.month <= 11
-                                or (
-                                        registration_date.month == 12
-                                        and registration_date.day <= 15
-                                )
+                            7 <= registration_date.month <= 11
+                            or (
+                                registration_date.month == 12
+                                and registration_date.day <= 15
+                            )
                         )
 
                         if is_odd_semester:
@@ -419,32 +421,13 @@ def register_view(request):
                             direct_entry=(selected_year > 1)
                         )
 
-                    # Generate attendance after registration
-                    # has successfully committed.
-                    try:
-                        attendance_result = (
-                            generate_historical_attendance_for_student(
-                                profile,
-                                today=registration_date,
-                            )
-                        )
-
-                        print(
-                            "REGISTRATION ATTENDANCE:",
-                            attendance_result
-                        )
-
-                    except Exception as attendance_error:
-                        print(
-                            "ATTENDANCE GENERATION ERROR:",
-                            repr(attendance_error)
-                        )
-
-                        messages.warning(
-                            request,
-                            "Your registration was successful, "
-                            "but attendance generation could not "
-                            "be completed. Please contact the administrator."
+                        # Create the attendance generation task.
+                        # This is saved in the same transaction as
+                        # registration, so it cannot be left behind
+                        # if registration rolls back.
+                        StudentAttendanceGenerationTask.objects.create(
+                            student=profile,
+                            status="PENDING",
                         )
 
                     return render(
@@ -474,6 +457,8 @@ def register_view(request):
         "accounts/register.html",
         {"form": form}
     )
+
+
 
 
 

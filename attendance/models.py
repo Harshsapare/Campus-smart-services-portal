@@ -393,3 +393,64 @@ class ManageAttendanceLink(AttendanceRecord):
         proxy = True
         verbose_name = "Manage Attendance"
         verbose_name_plural = "Manage Attendance"
+
+
+
+# --------------------------------------------------
+# STUDENT HISTORICAL ATTENDANCE GENERATION QUEUE
+# --------------------------------------------------
+
+class StudentAttendanceGenerationTask(models.Model):
+
+    STATUS_CHOICES = [
+        ("PENDING", "Pending"),
+        ("PROCESSING", "Processing"),
+        ("COMPLETED", "Completed"),
+        ("FAILED", "Failed"),
+    ]
+
+    student = models.OneToOneField(
+        StudentProfile,
+        on_delete=models.CASCADE,
+        related_name="attendance_generation_task",
+    )
+
+    status = models.CharField(
+        max_length=15,
+        choices=STATUS_CHOICES,
+        default="PENDING",
+        db_index=True,
+    )
+
+    attempts = models.PositiveIntegerField(default=0)
+
+    last_error = models.TextField(
+        blank=True,
+        default="",
+    )
+
+    requested_at = models.DateTimeField(
+        default=timezone.now,
+        db_index=True,
+    )
+
+    started_at = models.DateTimeField(
+        null=True,
+        blank=True,
+    )
+
+    completed_at = models.DateTimeField(
+        null=True,
+        blank=True,
+    )
+
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["requested_at"]
+
+    def __str__(self):
+        return (
+            f"{self.student.student_id} - "
+            f"Attendance Generation - {self.status}"
+        )
