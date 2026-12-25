@@ -6,12 +6,13 @@ from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
 
+from academics.services import generate_previous_semester_marks_for_student
 from attendance.models import StudentAttendanceGenerationTask
 from attendance.services import generate_historical_attendance_for_student
 
 
 class Command(BaseCommand):
-    help = "Process pending historical attendance generation tasks."
+    help = "Process pending registration marks and attendance tasks."
 
     def handle(self, *args, **options):
         processed = 0
@@ -21,7 +22,7 @@ class Command(BaseCommand):
 
         self.stdout.write(
             self.style.NOTICE(
-                "Checking pending registration attendance tasks..."
+                "Checking pending registration tasks..."
             )
         )
 
@@ -55,6 +56,7 @@ class Command(BaseCommand):
                 task.attempts += 1
                 task.started_at = now
                 task.last_error = ""
+
                 task.save(
                     update_fields=[
                         "status",
@@ -72,10 +74,54 @@ class Command(BaseCommand):
             try:
                 student = task.student
 
-                result = generate_historical_attendance_for_student(
-                    student,
-                    today=today,
+                # ------------------------------------------
+                # 1. Generate previous-semester marks
+                # ------------------------------------------
+
+                marks_result = (
+                    generate_previous_semester_marks_for_student(
+                        student
+                    )
                 )
+
+                self.stdout.write(
+                    self.style.NOTICE(
+                        f"Marks generated for {student.student_id}: "
+                        f"{marks_result}"
+                    )
+                )
+
+                # ------------------------------------------
+                # 2. Generate historical attendance
+                # ------------------------------------------
+
+                attendance_result = (
+                    generate_historical_attendance_for_student(
+                        student,
+                        today=today,
+                    )
+                )
+
+                self.stdout.write(
+                    self.style.NOTICE(
+                        f"Attendance generated for "
+                        f"{student.student_id}: {attendance_result}"
+                    )
+                )
+
+                # The marks service may report errors without
+                # raising an exception. Check them explicitly.
+                marks_errors = marks_result.get("errors", [])
+
+                if marks_errors:
+                    raise RuntimeError(
+                        "Previous-semester marks generation errors: "
+                        f"{marks_errors}"
+                    )
+
+                # ------------------------------------------
+                # 3. Mark task completed
+                # ------------------------------------------
 
                 StudentAttendanceGenerationTask.objects.filter(
                     pk=task_id,
@@ -90,8 +136,8 @@ class Command(BaseCommand):
 
                 self.stdout.write(
                     self.style.SUCCESS(
-                        f"Completed attendance for "
-                        f"{student.student_id}: {result}"
+                        f"Completed registration processing for "
+                        f"{student.student_id}."
                     )
                 )
 
@@ -110,7 +156,7 @@ class Command(BaseCommand):
 
                 self.stderr.write(
                     self.style.ERROR(
-                        f"Attendance generation failed for "
+                        f"Registration processing failed for "
                         f"student ID {student_id}: {error_message}"
                     )
                 )
@@ -118,7 +164,7 @@ class Command(BaseCommand):
         self.stdout.write("")
         self.stdout.write(
             self.style.SUCCESS(
-                f"Attendance queue finished. "
+                f"Registration queue finished. "
                 f"Completed: {processed}, Failed: {failed}"
             )
         )
