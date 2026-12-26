@@ -16,6 +16,7 @@ concurrency:
 jobs:
   process-attendance:
     runs-on: ubuntu-latest
+    timeout-minutes: 360
 
     steps:
       - name: Checkout repository
@@ -45,5 +46,6 @@ jobs:
           SECRET_KEY: ${{ secrets.DJANGO_SECRET_KEY }}
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           DEBUG: "False"
+          PYTHONUNBUFFERED: "1"
         run: |
-          python manage.py process_registration_attendance
+          python -u manage.py process_registration_attendance

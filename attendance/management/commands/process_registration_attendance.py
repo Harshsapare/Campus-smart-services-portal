@@ -1,5 +1,6 @@
 
 from datetime import timedelta
+from time import monotonic
 
 from django.core.management.base import BaseCommand
 from django.db import transaction
@@ -14,21 +15,28 @@ from attendance.services import generate_historical_attendance_for_student
 class Command(BaseCommand):
     help = "Process pending registration marks and attendance tasks."
 
+    def log(self, message, style=None):
+        timestamp = timezone.localtime().strftime("%H:%M:%S")
+        output = f"[{timestamp}] {message}"
+
+        if style:
+            self.stdout.write(style(output))
+        else:
+            self.stdout.write(output)
+
+        self.stdout.flush()
+
     def handle(self, *args, **options):
         processed = 0
         failed = 0
         attempted_task_ids = set()
         today = timezone.localdate()
 
-        self.stdout.write(
-            self.style.NOTICE(
-                "Checking pending registration tasks..."
-            )
-        )
+        self.log("Checking pending registration tasks...")
 
         while True:
             now = timezone.now()
-            stale_time = now - timedelta(minutes=30)
+            stale_time = now - timedelta(hours=7)
 
             with transaction.atomic():
                 queryset = (
@@ -72,56 +80,50 @@ class Command(BaseCommand):
                 attempted_task_ids.add(task_id)
 
             try:
+                total_start = monotonic()
+
+                self.log(
+                    f"Starting task {task_id}, "
+                    f"student profile ID {student_id}"
+                )
+
                 student = task.student
 
-                # ------------------------------------------
-                # 1. Generate previous-semester marks
-                # ------------------------------------------
+                stage_start = monotonic()
+                self.log("Starting previous-semester marks generation...")
 
-                marks_result = (
-                    generate_previous_semester_marks_for_student(
-                        student
-                    )
+                marks_result = generate_previous_semester_marks_for_student(
+                    student
                 )
 
-                self.stdout.write(
-                    self.style.NOTICE(
-                        f"Marks generated for {student.student_id}: "
-                        f"{marks_result}"
-                    )
+                self.log(
+                    f"Marks generation finished in "
+                    f"{monotonic() - stage_start:.2f} seconds: "
+                    f"{marks_result}"
                 )
 
-                # ------------------------------------------
-                # 2. Generate historical attendance
-                # ------------------------------------------
+                stage_start = monotonic()
+                self.log("Starting historical attendance generation...")
 
-                attendance_result = (
-                    generate_historical_attendance_for_student(
-                        student,
-                        today=today,
-                    )
+                attendance_result = generate_historical_attendance_for_student(
+                    student,
+                    today=today,
                 )
 
-                self.stdout.write(
-                    self.style.NOTICE(
-                        f"Attendance generated for "
-                        f"{student.student_id}: {attendance_result}"
-                    )
+                self.log(
+                    f"Attendance generation finished in "
+                    f"{monotonic() - stage_start:.2f} seconds: "
+                    f"{attendance_result}"
                 )
 
-                # The marks service may report errors without
-                # raising an exception. Check them explicitly.
                 marks_errors = marks_result.get("errors", [])
-
                 if marks_errors:
                     raise RuntimeError(
                         "Previous-semester marks generation errors: "
                         f"{marks_errors}"
                     )
 
-                # ------------------------------------------
-                # 3. Mark task completed
-                # ------------------------------------------
+                self.log("Updating task status to COMPLETED...")
 
                 StudentAttendanceGenerationTask.objects.filter(
                     pk=task_id,
@@ -134,11 +136,10 @@ class Command(BaseCommand):
 
                 processed += 1
 
-                self.stdout.write(
-                    self.style.SUCCESS(
-                        f"Completed registration processing for "
-                        f"{student.student_id}."
-                    )
+                self.log(
+                    f"Task {task_id} completed in "
+                    f"{monotonic() - total_start:.2f} seconds.",
+                    self.style.SUCCESS,
                 )
 
             except Exception as error:
@@ -154,17 +155,14 @@ class Command(BaseCommand):
 
                 failed += 1
 
-                self.stderr.write(
-                    self.style.ERROR(
-                        f"Registration processing failed for "
-                        f"student ID {student_id}: {error_message}"
-                    )
+                self.log(
+                    f"Task {task_id} failed: {error_message}",
+                    self.style.ERROR,
                 )
 
-        self.stdout.write("")
-        self.stdout.write(
-            self.style.SUCCESS(
-                f"Registration queue finished. "
-                f"Completed: {processed}, Failed: {failed}"
-            )
+        self.log("")
+        self.log(
+            f"Registration queue finished. "
+            f"Completed: {processed}, Failed: {failed}",
+            self.style.SUCCESS,
         )
