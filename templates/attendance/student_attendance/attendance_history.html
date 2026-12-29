@@ -3,175 +3,576 @@
 {% load static %}
 
 {% block content %}
+
 <style>
-    .attendance-container {
-        max-width: 1200px;
-        margin: 30px auto;
-        padding: 25px;
+    .history-container {
+        max-width: 1250px;
+        margin: 25px auto 45px;
+        padding: 20px;
+        color: #1e293b;
     }
 
-    .attendance-header {
-        background: linear-gradient(135deg, #172554, #2563eb);
-        color: white;
-        padding: 28px;
-        border-radius: 16px;
+    /* Back to Dashboard */
+    .history-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        padding: 11px 18px;
+        margin-bottom: 20px;
+        background: #ffffff;
+        color: #334155;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 650;
+        box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+        transition: 0.25s ease;
+    }
+
+    .history-back:hover {
+        background: #eff6ff;
+        color: #2563eb;
+        border-color: #bfdbfe;
+        transform: translateX(-3px);
+    }
+
+    /* Header */
+    .history-header {
+        position: relative;
+        overflow: hidden;
+        padding: 30px;
         margin-bottom: 25px;
+        border-radius: 17px;
+        color: #ffffff;
+        background: linear-gradient(120deg, #172554, #1d4ed8, #3b82f6);
+        box-shadow: 0 8px 24px rgba(37, 99, 235, 0.17);
     }
 
-    .attendance-header h2 {
+    .history-header::after {
+        content: "";
+        position: absolute;
+        width: 210px;
+        height: 210px;
+        top: -95px;
+        right: -55px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.08);
+        pointer-events: none;
+    }
+
+    .history-header h2 {
         margin: 0 0 10px;
+        font-size: 28px;
+        font-weight: 750;
     }
 
-    .attendance-section {
-        background: white;
-        padding: 24px;
-        border-radius: 14px;
-        margin-bottom: 22px;
-        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    .history-header p {
+        margin: 7px 0;
+        color: #dbeafe;
+        font-size: 14px;
     }
 
-    .attendance-section h3 {
-        color: #1e3a8a;
-        margin-top: 0;
-    }
-
-    .filter-form {
+    .history-details {
         display: flex;
         flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 17px;
+    }
+
+    .history-detail {
+        padding: 9px 14px;
+        border-radius: 9px;
+        background: rgba(255, 255, 255, 0.13);
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    /* Sections */
+    .history-section {
+        padding: 24px;
+        margin-bottom: 23px;
+        background: #ffffff;
+        border: 1px solid #e8edf5;
+        border-radius: 15px;
+        box-shadow: 0 4px 15px rgba(15, 23, 42, 0.045);
+    }
+
+    .section-heading {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        margin-bottom: 21px;
+    }
+
+    .section-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 39px;
+        height: 39px;
+        flex-shrink: 0;
+        border-radius: 11px;
+        background: #eff6ff;
+        color: #2563eb;
+        font-size: 19px;
+    }
+
+    .section-heading h3 {
+        margin: 0;
+        color: #172554;
+        font-size: 18px;
+        font-weight: 750;
+    }
+
+    /* Date Filter */
+    .filter-form {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto;
         align-items: end;
-        gap: 15px;
+        gap: 14px;
     }
 
     .filter-group {
-        flex: 1;
-        min-width: 180px;
+        min-width: 0;
     }
 
     .filter-group label {
         display: block;
-        margin-bottom: 7px;
-        font-weight: 600;
+        margin-bottom: 8px;
         color: #334155;
+        font-size: 13px;
+        font-weight: 650;
     }
 
     .filter-group input {
+        display: block;
         width: 100%;
-        padding: 11px;
-        border: 1px solid #cbd5e1;
-        border-radius: 8px;
+        height: 44px;
+        padding: 10px 12px;
         box-sizing: border-box;
-    }
-
-    .attendance-btn {
-        display: inline-block;
-        padding: 12px 20px;
-        background: #2563eb;
-        color: white;
-        text-decoration: none;
-        border: none;
+        border: 1px solid #dbe3ef;
         border-radius: 9px;
-        font-weight: 600;
+        background: #f8fafc;
+        color: #334155;
+        font-size: 13px;
+        outline: none;
+        transition: 0.2s ease;
+    }
+
+    .filter-group input:hover {
+        border-color: #93c5fd;
+        background: #ffffff;
+    }
+
+    .filter-group input:focus {
+        border-color: #3b82f6;
+        background: #ffffff;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+    }
+
+    .history-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        padding: 0 19px;
+        border: 1px solid transparent;
+        border-radius: 9px;
+        background: #2563eb;
+        color: #ffffff;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 700;
+        white-space: nowrap;
         cursor: pointer;
+        transition: 0.2s ease;
     }
 
-    .attendance-btn:hover {
+    .history-btn:hover {
         background: #1d4ed8;
-        color: white;
+        color: #ffffff;
+        transform: translateY(-2px);
     }
 
-    .attendance-table {
+    .clear-btn {
+        background: #f1f5f9;
+        color: #475569;
+        border-color: #e2e8f0;
+    }
+
+    .clear-btn:hover {
+        background: #e2e8f0;
+        color: #1e293b;
+    }
+
+    /* Error */
+    .error-message {
+        padding: 13px 16px;
+        margin-bottom: 17px;
+        border: 1px solid #fecaca;
+        border-radius: 9px;
+        background: #fef2f2;
+        color: #991b1b;
+        font-size: 13px;
+    }
+
+    /* Records Heading */
+    .records-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 19px;
+    }
+
+    .records-title {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+    }
+
+    .records-title h3 {
+        margin: 0;
+        color: #172554;
+        font-size: 18px;
+        font-weight: 750;
+    }
+
+    .records-count {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 25px;
+        height: 25px;
+        padding: 0 7px;
+        border-radius: 20px;
+        background: #eff6ff;
+        color: #2563eb;
+        font-size: 12px;
+        font-weight: 750;
+    }
+
+    /* Records per page */
+    .page-size-form {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        margin: 0;
+    }
+
+    .page-size-form label {
+        color: #64748b;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .page-size-select {
+        padding: 6px 25px 6px 9px;
+        border: 1px solid #dbe3ef;
+        border-radius: 7px;
+        background: #ffffff;
+        color: #1e40af;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        outline: none;
+    }
+
+    .page-size-select:focus {
+        border-color: #3b82f6;
+    }
+
+    /* Table */
+    .table-wrapper {
         width: 100%;
+        overflow-x: auto;
+        border: 1px solid #e8edf5;
+        border-radius: 11px;
+    }
+
+    .history-table {
+        width: 100%;
+        min-width: 620px;
         border-collapse: collapse;
     }
 
-    .attendance-table th,
-    .attendance-table td {
-        padding: 13px;
-        text-align: left;
-        border-bottom: 1px solid #e5e7eb;
-    }
-
-    .attendance-table th {
+    .history-table th {
+        padding: 15px 16px;
         background: #eff6ff;
-        color: #1e3a8a;
+        color: #1e40af;
+        font-size: 12px;
+        font-weight: 750;
+        text-align: left;
+        text-transform: uppercase;
+        letter-spacing: 0.35px;
+        white-space: nowrap;
     }
 
-    .present {
+    .history-table td {
+        padding: 15px 16px;
+        border-bottom: 1px solid #edf1f7;
+        color: #475569;
+        font-size: 13px;
+    }
+
+    .history-table tbody tr {
+        transition: background 0.2s ease;
+    }
+
+    .history-table tbody tr:hover {
+        background: #f8fafc;
+    }
+
+    .history-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .history-date {
+        color: #334155;
+        font-weight: 650;
+        white-space: nowrap;
+    }
+
+    .history-subject {
+        color: #1e293b;
+        font-weight: 650;
+    }
+
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 11px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 750;
+        white-space: nowrap;
+    }
+
+    .status-present {
+        background: #dcfce7;
         color: #15803d;
-        font-weight: 700;
     }
 
-    .absent {
-        color: #dc2626;
-        font-weight: 700;
+    .status-absent {
+        background: #ffe4e6;
+        color: #be123c;
     }
 
-    .attendance-empty {
+    /* Pagination */
+    .pagination-area {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-top: 20px;
+    }
+
+    .pagination-info {
+        color: #64748b;
+        font-size: 12px;
+    }
+
+    .pagination-info strong {
+        color: #334155;
+    }
+
+    .pagination {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .page-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 34px;
+        height: 34px;
+        padding: 0 10px;
+        border: 1px solid #e2e8f0;
+        border-radius: 7px;
+        background: #ffffff;
+        color: #475569;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 650;
+        transition: 0.2s ease;
+        box-sizing: border-box;
+    }
+
+    .page-link:hover {
+        background: #eff6ff;
+        color: #2563eb;
+        border-color: #bfdbfe;
+    }
+
+    .page-link.active {
+        background: #2563eb;
+        border-color: #2563eb;
+        color: #ffffff;
+    }
+
+    .page-link.disabled {
+        color: #cbd5e1;
+        background: #f8fafc;
+        pointer-events: none;
+    }
+
+    /* Empty State */
+    .history-empty {
+        padding: 38px 20px;
         text-align: center;
-        padding: 25px;
+        border: 1px dashed #cbd5e1;
+        border-radius: 11px;
+        background: #f8fafc;
         color: #64748b;
     }
 
-    .error-message {
-        background: #fee2e2;
-        color: #991b1b;
-        padding: 12px;
-        border-radius: 8px;
-        margin-bottom: 15px;
+    .history-empty .empty-icon {
+        margin-bottom: 10px;
+        font-size: 34px;
     }
 
-    .back-link {
-        display: inline-block;
-        margin-top: 18px;
-        color: #2563eb;
-        text-decoration: none;
-        font-weight: 600;
+    .history-empty strong {
+        display: block;
+        margin-bottom: 7px;
+        color: #334155;
+        font-size: 15px;
     }
 
-    @media (max-width: 600px) {
-        .attendance-container {
-            padding: 14px;
+    .history-empty p {
+        margin: 0;
+        font-size: 13px;
+    }
+
+    /* Responsive */
+    @media (max-width: 750px) {
+        .filter-form {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
         }
 
-        .attendance-table {
-            font-size: 13px;
+        .filter-form .history-btn {
+            width: 100%;
+        }
+    }
+
+    @media (max-width: 650px) {
+        .history-container {
+            padding: 12px;
+            margin-top: 15px;
         }
 
-        .attendance-table th,
-        .attendance-table td {
-            padding: 9px;
+        .history-header {
+            padding: 23px 18px;
+        }
+
+        .history-header h2 {
+            font-size: 23px;
+        }
+
+        .history-section {
+            padding: 18px 14px;
+        }
+
+        .records-toolbar {
+            align-items: flex-start;
+        }
+
+        .page-size-form {
+            width: 100%;
+            justify-content: flex-end;
+        }
+
+        .pagination-area {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .pagination {
+            width: 100%;
+        }
+    }
+
+    @media (max-width: 450px) {
+        .filter-form {
+            grid-template-columns: 1fr;
         }
     }
 </style>
 
-<div class="attendance-container">
+<div class="history-container">
 
-    <div class="attendance-header">
+    {% if request.GET.back == "semesters" %}
+        <a href="/attendance/my-attendance/semesters/" class="history-back">
+            <span>←</span>
+            Back to Semester Attendance
+        </a>
+    {% else %}
+        <a href="{% url 'attendance:my_attendance' %}" class="history-back">
+            <span>←</span>
+            Back to My Attendance
+        </a>
+    {% endif %}
+
+    <!-- Header -->
+    <div class="history-header">
         <h2>Attendance History</h2>
-        <p>Student: {{ student }}</p>
-        <p>Semester: {{ semester }}</p>
+        <p>View your attendance records and track your academic progress.</p>
+
+        <div class="history-details">
+            <div class="history-detail">
+                Student: {{ student }}
+            </div>
+
+            <div class="history-detail">
+                Semester: {{ semester }}
+            </div>
+        </div>
     </div>
 
     {% if attendance_available %}
 
-        <div class="attendance-section">
-            <h3>Filter Attendance by Date</h3>
+        <!-- Date Filter -->
+        <div class="history-section">
+
+            <div class="section-heading">
+                <div class="section-icon">📅</div>
+
+                <div>
+                    <h3>Filter Attendance by Date</h3>
+                    <p style="margin:5px 0 0;color:#64748b;font-size:12px;">
+                        Select a date range to find your attendance records.
+                    </p>
+                </div>
+            </div>
 
             {% if date_filter_error %}
                 <div class="error-message">
                     Please enter valid dates.
-                    The From Date cannot be after the To Date.
+                    From Date cannot be after To Date.
                 </div>
             {% endif %}
 
-            <form method="get" class="filter-form">
+            <form method="get"
+                  class="filter-form"
+                  id="attendanceDateFilter">
 
                 <input type="hidden"
                        name="semester"
                        value="{{ semester }}">
 
+                <input type="hidden"
+                       name="per_page"
+                       value="{{ per_page|default:10 }}">
+
                 <div class="filter-group">
                     <label for="from_date">From Date</label>
+
                     <input type="date"
                            id="from_date"
                            name="from_date"
@@ -180,30 +581,89 @@
 
                 <div class="filter-group">
                     <label for="to_date">To Date</label>
+
                     <input type="date"
                            id="to_date"
                            name="to_date"
                            value="{{ to_date }}">
                 </div>
 
-                <button type="submit" class="attendance-btn">
+                <button type="submit" class="history-btn">
                     Apply Filter
                 </button>
 
-                <a href="{% url 'attendance:attendance_history' %}?semester={{ semester }}"
-                   class="attendance-btn">
+                <a href="{% url 'attendance:attendance_history' %}?semester={{ semester }}&per_page={{ per_page|default:10 }}"
+                   class="history-btn clear-btn">
                     Clear Filter
                 </a>
 
             </form>
         </div>
 
-        <div class="attendance-section">
-            <h3>Attendance Records</h3>
+        <!-- Attendance Records -->
+        <div class="history-section">
+
+            <div class="records-toolbar">
+
+                <div class="records-title">
+                    <div class="section-icon">📋</div>
+
+                    <h3>Attendance Records</h3>
+
+                    <span class="records-count">
+                        {{ page_obj.paginator.count }}
+                    </span>
+                </div>
+
+                <!-- Records per page -->
+                <form method="get" class="page-size-form">
+
+                    <input type="hidden"
+                           name="semester"
+                           value="{{ semester }}">
+
+                    <input type="hidden"
+                           name="from_date"
+                           value="{{ from_date }}">
+
+                    <input type="hidden"
+                           name="to_date"
+                           value="{{ to_date }}">
+
+                    <label for="per_page">Show:</label>
+
+                    <select name="per_page"
+                            id="per_page"
+                            class="page-size-select"
+                            onchange="this.form.submit()">
+
+                        <option value="10"
+                                {% if per_page == 10 %}selected{% endif %}>
+                            10
+                        </option>
+
+                        <option value="50"
+                                {% if per_page == 50 %}selected{% endif %}>
+                            50
+                        </option>
+
+                        <option value="100"
+                                {% if per_page == 100 %}selected{% endif %}>
+                            100
+                        </option>
+
+                    </select>
+
+                </form>
+
+            </div>
 
             {% if records %}
-                <div style="overflow-x: auto;">
-                    <table class="attendance-table">
+
+                <div class="table-wrapper">
+
+                    <table class="history-table">
+
                         <thead>
                             <tr>
                                 <th>Date</th>
@@ -214,17 +674,20 @@
                         </thead>
 
                         <tbody>
+
                             {% for record in records %}
+
                                 <tr>
-                                    <td>
+
+                                    <td class="history-date">
                                         {{ record.session.session_date|date:"d M Y" }}
                                     </td>
 
-                                    <td>
+                                    <td class="history-subject">
                                         {% if record.session.timetable.timetable_type == "CLASS" %}
-                                            {{ record.session.timetable.subject.subject_name }}
+                                            {{ record.session.timetable.subject.subject_name|default:"Regular Class" }}
                                         {% else %}
-                                            {{ record.session.timetable.title|default:record.session.timetable.subject.subject_name }}
+                                            {{ record.session.timetable.title|default:record.session.timetable.subject.subject_name|default:"Academic Activity" }}
                                         {% endif %}
                                     </td>
 
@@ -234,37 +697,182 @@
 
                                     <td>
                                         {% if record.status == "PRESENT" %}
-                                            <span class="present">Present</span>
-                                        {% else %}
-                                            <span class="absent">Absent</span>
+                                            <span class="status-badge status-present">
+                                                ✓ Present
+                                            </span>
+
+                                        {% elif record.status == "ABSENT" %}
+                                            <span class="status-badge status-absent">
+                                                ✕ Absent
+                                            </span>
                                         {% endif %}
                                     </td>
+
                                 </tr>
+
                             {% endfor %}
+
                         </tbody>
+
                     </table>
+
                 </div>
+
+                <!-- Pagination -->
+                {% if page_obj.paginator.num_pages > 1 %}
+
+                    <div class="pagination-area">
+
+                        <div class="pagination-info">
+                            Showing
+                            <strong>{{ page_obj.start_index }}</strong>
+                            to
+                            <strong>{{ page_obj.end_index }}</strong>
+                            of
+                            <strong>{{ page_obj.paginator.count }}</strong>
+                            records
+                        </div>
+
+                        <div class="pagination">
+
+                            {% if page_obj.has_previous %}
+
+                                <a class="page-link"
+                                   href="?semester={{ semester }}&from_date={{ from_date|urlencode }}&to_date={{ to_date|urlencode }}&per_page={{ per_page }}&page={{ page_obj.previous_page_number }}">
+                                    ← Previous
+                                </a>
+
+                            {% else %}
+
+                                <span class="page-link disabled">
+                                    ← Previous
+                                </span>
+
+                            {% endif %}
+
+                            {% for page_number in page_obj.paginator.page_range %}
+
+                                {% if page_number == page_obj.number %}
+
+                                    <span class="page-link active">
+                                        {{ page_number }}
+                                    </span>
+
+                                {% elif page_number >= page_obj.number|add:"-2" and page_number <= page_obj.number|add:"2" %}
+
+                                    <a class="page-link"
+                                       href="?semester={{ semester }}&from_date={{ from_date|urlencode }}&to_date={{ to_date|urlencode }}&per_page={{ per_page }}&page={{ page_number }}">
+                                        {{ page_number }}
+                                    </a>
+
+                                {% endif %}
+
+                            {% endfor %}
+
+                            {% if page_obj.has_next %}
+
+                                <a class="page-link"
+                                   href="?semester={{ semester }}&from_date={{ from_date|urlencode }}&to_date={{ to_date|urlencode }}&per_page={{ per_page }}&page={{ page_obj.next_page_number }}">
+                                    Next →
+                                </a>
+
+                            {% else %}
+
+                                <span class="page-link disabled">
+                                    Next →
+                                </span>
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                {% else %}
+
+                    <div class="pagination-area">
+                        <div class="pagination-info">
+                            Showing
+                            <strong>{{ page_obj.paginator.count }}</strong>
+                            attendance records
+                        </div>
+                    </div>
+
+                {% endif %}
+
             {% else %}
-                <div class="attendance-empty">
-                    No attendance records found for the selected dates.
+
+                <div class="history-empty">
+                    <div class="empty-icon">📋</div>
+                    <strong>No Attendance Records Found</strong>
+                    <p>
+                        No attendance records were found for the selected
+                        semester or dates.
+                    </p>
                 </div>
+
             {% endif %}
+
         </div>
 
     {% else %}
 
-        <div class="attendance-section">
-            <div class="attendance-empty">
-                Attendance history is not available yet.
+        <div class="history-section">
+
+            <div class="history-empty">
+                <div class="empty-icon">📊</div>
+
+                <strong>Attendance History Not Available</strong>
+
+                <p>
+                    Your attendance history is not available yet.
+                    Please check again later.
+                </p>
             </div>
+
         </div>
 
     {% endif %}
 
-    <a href="{% url 'attendance:my_attendance' %}"
-       class="back-link">
-        ← Back to My Attendance
-    </a>
-
 </div>
+
+<!-- Date Validation -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const fromDate = document.getElementById("from_date");
+    const toDate = document.getElementById("to_date");
+    const filterForm = document.getElementById("attendanceDateFilter");
+
+    if (!fromDate || !toDate || !filterForm) {
+        return;
+    }
+
+    function updateDateLimits() {
+        toDate.min = fromDate.value || "";
+        fromDate.max = toDate.value || "";
+    }
+
+    fromDate.addEventListener("change", updateDateLimits);
+    toDate.addEventListener("change", updateDateLimits);
+
+    updateDateLimits();
+
+    filterForm.addEventListener("submit", function (event) {
+
+        if (
+            fromDate.value &&
+            toDate.value &&
+            fromDate.value > toDate.value
+        ) {
+            event.preventDefault();
+            alert("From Date cannot be later than To Date.");
+            return;
+        }
+
+    });
+
+});
+</script>
+
 {% endblock %}

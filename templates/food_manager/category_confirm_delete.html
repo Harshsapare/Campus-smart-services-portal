@@ -1,24 +1,379 @@
 
 {% extends "base.html" %}
 
+{% block title %}Delete Food Category | Hotel Manager{% endblock %}
+
 {% block content %}
-<div class="container">
-    <h2>Delete Food Category</h2>
 
-    <p>
-        Are you sure you want to delete
-        <strong>{{ category.name }}</strong>?
-    </p>
+<style>
+.category-delete-page {
+    display: block;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 25px 35px 45px;
+    background: #F8FAFC;
+    color: #14213D;
+    box-sizing: border-box;
+}
 
-    <p>
-        Food items inside this category will be kept,
-        but they will become uncategorized.
-    </p>
+.category-delete-page * {
+    box-sizing: border-box;
+}
 
-    <form method="POST">
-        {% csrf_token %}
-        <button type="submit" class="btn">Confirm Delete</button>
-        <a href="{% url 'hotel_manager_dashboard' %}">Cancel</a>
-    </form>
+/* BACK TO DASHBOARD */
+.category-back {
+    margin-bottom: 20px;
+}
+
+.category-back a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 9px 15px;
+    border: 1px solid #BFDBFE;
+    border-radius: 8px;
+    background: white;
+    color: #2563EB !important;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none !important;
+    transition: .2s;
+}
+
+.category-back a:hover {
+    background: #EFF6FF;
+    border-color: #93C5FD;
+}
+
+/* PAGE HEADER */
+.category-header {
+    display: block;
+    width: 100%;
+    max-width: none;
+    padding: 25px 30px;
+    margin: 0 0 25px;
+    border-radius: 12px;
+    background: linear-gradient(110deg, #14213D, #1E3A68);
+}
+
+.category-header small {
+    display: block;
+    margin-bottom: 8px;
+    color: #93C5FD;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.6px;
+}
+
+.category-header h1 {
+    margin: 0 0 7px;
+    color: #FFFFFF;
+    font-size: 26px;
+    font-weight: 800;
+}
+
+.category-header p {
+    margin: 0;
+    color: #DBEAFE;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* CONFIRMATION CARD */
+.category-confirm-card {
+    display: block;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 30px 32px;
+    border: 1px solid #E2E8F0;
+    border-radius: 13px;
+    background: #FFFFFF;
+    box-shadow: 0 5px 20px rgba(20,33,61,.05);
+}
+
+/* CARD HEADING */
+.category-card-heading {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid #EAF0F6;
+}
+
+.category-warning-symbol {
+    flex: 0 0 46px;
+    width: 46px;
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 11px;
+    background: #FEF2F2;
+    color: #DC2626;
+    font-size: 22px;
+    font-weight: 800;
+}
+
+.category-card-heading h2 {
+    margin: 0 0 5px;
+    color: #14213D;
+    font-size: 19px;
+    font-weight: 800;
+}
+
+.category-card-heading p {
+    margin: 0;
+    color: #64748B;
+    font-size: 12px;
+}
+
+/* CATEGORY DETAILS */
+.category-details {
+    padding: 22px 0;
+}
+
+.category-details-label {
+    display: block;
+    margin-bottom: 9px;
+    color: #64748B;
+    font-size: 11px;
+    font-weight: 750;
+    text-transform: uppercase;
+    letter-spacing: .6px;
+}
+
+.category-name-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    width: 100%;
+    padding: 15px 17px;
+    border: 1px solid #DBEAFE;
+    border-radius: 9px;
+    background: #F8FBFF;
+}
+
+.category-name-box strong {
+    color: #1E3A68;
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.category-name-box span {
+    color: #64748B;
+    font-size: 11px;
+}
+
+/* IMPORTANT NOTICE */
+.category-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    width: 100%;
+    padding: 16px 18px;
+    margin-bottom: 25px;
+    border: 1px solid #FDE0B5;
+    border-left: 4px solid #F59E0B;
+    border-radius: 8px;
+    background: #FFFBEB;
+}
+
+.category-notice-icon {
+    color: #D97706;
+    font-size: 18px;
+    font-weight: 800;
+}
+
+.category-notice strong {
+    display: block;
+    margin-bottom: 5px;
+    color: #92400E;
+    font-size: 12px;
+}
+
+.category-notice p {
+    margin: 0;
+    color: #92400E;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* ACTION BUTTONS */
+#categoryDeleteForm .category-actions {
+    display: flex !important;
+    flex-direction: row !important;
+    justify-content: flex-end !important;
+    align-items: center !important;
+    gap: 11px;
+    width: 100%;
+    padding-top: 20px;
+    border-top: 1px solid #EAF0F6;
+}
+
+#categoryDeleteForm .category-cancel,
+#categoryDeleteForm .category-confirm {
+    display: inline-flex !important;
+    flex: 0 0 auto !important;
+    width: auto !important;
+    min-width: 115px;
+    max-width: max-content;
+    height: 38px;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 0 17px !important;
+    margin: 0 !important;
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 750;
+    line-height: 1;
+    text-decoration: none !important;
+    cursor: pointer;
+    transition: .2s;
+}
+
+#categoryDeleteForm .category-cancel {
+    border: 1px solid #CBD5E1 !important;
+    background: #FFFFFF !important;
+    color: #475569 !important;
+}
+
+#categoryDeleteForm .category-cancel:hover {
+    background: #F1F5F9 !important;
+}
+
+#categoryDeleteForm .category-confirm {
+    border: 1px solid #DC2626 !important;
+    background: #DC2626 !important;
+    color: #FFFFFF !important;
+}
+
+#categoryDeleteForm .category-confirm:hover {
+    background: #B91C1C !important;
+    border-color: #B91C1C !important;
+}
+
+/* RESPONSIVE DESIGN */
+@media (max-width: 768px) {
+    .category-delete-page {
+        padding: 20px 16px 30px;
+    }
+
+    .category-header {
+        padding: 22px 20px;
+    }
+
+    .category-confirm-card {
+        padding: 23px 20px;
+    }
+}
+
+@media (max-width: 480px) {
+    .category-delete-page {
+        padding: 16px 12px 25px;
+    }
+
+    .category-header h1 {
+        font-size: 22px;
+    }
+
+    .category-card-heading {
+        gap: 12px;
+    }
+
+    .category-name-box {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    #categoryDeleteForm .category-actions {
+        justify-content: space-between !important;
+    }
+
+    #categoryDeleteForm .category-cancel,
+    #categoryDeleteForm .category-confirm {
+        min-width: 0;
+        padding: 0 13px !important;
+    }
+}
+</style>
+
+<div class="category-delete-page">
+
+    <!-- BACK TO DASHBOARD -->
+    <div class="category-back">
+        <a href="{% url 'hotel_manager_dashboard' %}">
+            ← Back to Dashboard
+        </a>
+    </div>
+
+    <!-- PAGE HEADER -->
+    <section class="category-header">
+        <small>HOTEL MANAGEMENT / FOOD CATEGORIES</small>
+        <h1>Delete Food Category</h1>
+        <p>Review the category details before confirming deletion.</p>
+    </section>
+
+    <!-- CONFIRMATION CARD -->
+    <section class="category-confirm-card">
+
+        <div class="category-card-heading">
+            <div class="category-warning-symbol">!</div>
+
+            <div>
+                <h2>Confirm Category Deletion</h2>
+                <p>Are you sure you want to delete this category?</p>
+            </div>
+        </div>
+
+        <!-- CATEGORY NAME -->
+        <div class="category-details">
+            <span class="category-details-label">Selected Category</span>
+
+            <div class="category-name-box">
+                <strong>{{ category.name }}</strong>
+                <span>Food Category</span>
+            </div>
+        </div>
+
+        <!-- IMPORTANT NOTICE -->
+        <div class="category-notice">
+            <div class="category-notice-icon">!</div>
+
+            <div>
+                <strong>Important: Food items will be preserved</strong>
+                <p>
+                    Food items inside this category will not be deleted.
+                    They will simply become uncategorized.
+                    Only this category will be removed.
+                </p>
+            </div>
+        </div>
+
+        <!-- ACTION BUTTONS -->
+        <form id="categoryDeleteForm" method="POST">
+            {% csrf_token %}
+
+            <div class="category-actions">
+
+                <a href="{% url 'hotel_manager_dashboard' %}"
+                   class="category-cancel">
+                    Cancel
+                </a>
+
+                <button type="submit" class="category-confirm">
+                    Delete Category
+                </button>
+
+            </div>
+        </form>
+
+    </section>
+
 </div>
+
 {% endblock %}

@@ -1,68 +1,914 @@
+
 {% extends "base.html" %}
+
 {% block content %}
-<div class="page-header">
-<div>
-<h1>My Food Orders</h1>
-<p>View your previous food orders and their status.</p>
+
+<style>
+
+/* Back to Dashboard */
+.food-back-wrapper {
+    margin-bottom: 22px;
+}
+
+.food-back-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 11px 19px;
+    background: #ffffff;
+    color: #14213d;
+    border: 1px solid #dbeafe;
+    border-radius: 10px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 700;
+    box-shadow: 0 3px 12px rgba(20, 33, 61, 0.06);
+    transition: all 0.25s ease;
+}
+
+.food-back-button:hover {
+    background: #14213d;
+    color: #ffffff;
+    transform: translateX(-3px);
+}
+
+.my-orders-page {
+    max-width: 1100px;
+    width: calc(100% - 40px);
+    margin: 30px auto 45px;
+    color: #1e293b;
+}
+
+/* Header */
+.my-orders-page .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding: 27px 30px;
+    margin-bottom: 22px;
+    background: linear-gradient(120deg, #14213d, #1e3a68, #2563eb);
+    border-radius: 17px;
+    box-shadow: 0 7px 20px rgba(20,33,61,.12);
+}
+
+.page-header h1 {
+    color: white;
+    font-size: 27px;
+    font-weight: 800;
+    margin: 0 0 8px;
+}
+
+.page-header p {
+    color: #dbeafe;
+    font-size: 14px;
+    margin: 0;
+}
+
+.my-orders-page .button-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    padding: 12px 19px;
+    background: white;
+    color: #1e3a68;
+    border: 1px solid #dbeafe;
+    border-radius: 9px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 800;
+    transition: .25s;
+}
+
+.my-orders-page .button-link:hover {
+    background: #dbeafe;
+    color: #14213d;
+    transform: translateY(-2px);
+}
+
+/* Navigation */
+.order-navigation {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 23px;
+    padding: 15px 18px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+}
+
+.order-navigation p {
+    color: #64748b;
+    font-size: 13px;
+    margin: 0;
+}
+
+.order-navigation a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 11px 17px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 800;
+    transition: .2s;
+}
+
+.previous-orders-link {
+    background: #2563eb;
+    color: white;
+}
+
+.previous-orders-link:hover {
+    background: #1e3a8a;
+    color: white;
+}
+
+.current-orders-link {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.current-orders-link:hover {
+    background: #bbf7d0;
+    color: #14532d;
+}
+
+/* Order cards */
+.food-order-card {
+    padding: 26px;
+    margin-bottom: 22px;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 17px;
+    box-shadow: 0 5px 20px rgba(15,23,42,.055);
+    transition: .25s;
+    scroll-margin-top: 25px;
+}
+
+.food-order-card:hover {
+    border-color: #bfdbfe;
+    box-shadow: 0 8px 25px rgba(30,58,104,.09);
+    transform: translateY(-2px);
+}
+
+.order-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 17px;
+    border-bottom: 1px solid #e8eef6;
+}
+
+.order-header h2 {
+    color: #14213d;
+    font-size: 20px;
+    font-weight: 800;
+    margin: 0;
+}
+
+.food-order-card > p {
+    color: #64748b;
+    font-size: 13px;
+    margin: 17px 0 20px;
+}
+
+.food-order-card > p strong {
+    color: #334155;
+}
+
+/* Status */
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 7px 13px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.status-placed {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.status-preparing {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.status-ready {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.status-completed {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+.status-cancelled {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+/* Progress */
+.order-progress {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    width: 100%;
+    padding: 23px 15px;
+    margin: 20px 0 25px;
+    background: #f8fbff;
+    border: 1px solid #e8eef6;
+    border-radius: 13px;
+}
+
+.progress-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 0 0 auto;
+    min-width: 65px;
+    text-align: center;
+}
+
+.progress-step span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    background: #e2e8f0;
+    color: #64748b;
+    border: 2px solid #e2e8f0;
+    border-radius: 50%;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.progress-step.active span {
+    background: #2563eb;
+    color: white;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 4px rgba(37,99,235,.12);
+}
+
+.progress-step p {
+    color: #94a3b8;
+    font-size: 11px;
+    font-weight: 700;
+    margin: 9px 0 0;
+    white-space: nowrap;
+}
+
+.progress-step.active p {
+    color: #1e3a68;
+}
+
+.progress-line {
+    flex: 1;
+    height: 3px;
+    min-width: 10px;
+    margin: 16px 5px 0;
+    background: #e2e8f0;
+    border-radius: 5px;
+}
+
+/* Items */
+.food-order-card h3 {
+    color: #14213d;
+    font-size: 16px;
+    font-weight: 800;
+    margin: 25px 0 13px;
+}
+
+.food-order-card ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.food-order-card ul li {
+    display: flex;
+    align-items: center;
+    padding: 12px 15px;
+    margin-bottom: 8px;
+    background: #f8fafc;
+    border: 1px solid #edf2f7;
+    border-radius: 9px;
+    color: #475569;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.food-order-card ul li::before {
+    content: "🍴";
+    margin-right: 11px;
+    font-size: 15px;
+}
+
+/* Total */
+.order-total {
+    display: flex;
+    justify-content: flex-end;
+    padding: 17px 19px;
+    margin-top: 18px;
+    background: linear-gradient(120deg, #eff6ff, #dbeafe);
+    border: 1px solid #bfdbfe;
+    border-radius: 11px;
+}
+
+.order-total strong {
+    color: #2563eb;
+    font-size: 19px;
+    font-weight: 900;
+}
+
+/* Cancel */
+.cancel-form {
+    display: flex;
+    justify-content: flex-end;
+    margin: 17px 0 0;
+}
+
+.my-orders-page button.cancel-button {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    width: auto !important;
+    min-width: 125px;
+    height: 40px;
+    margin: 0 !important;
+    padding: 0 16px;
+    background: #fff1f2;
+    color: #dc2626;
+    border: 1px solid #fecdd3;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.my-orders-page button.cancel-button:hover {
+    background: #dc2626;
+    color: white;
+    border-color: #dc2626;
+}
+
+/* Cancelled */
+.cancelled-message {
+    padding: 19px;
+    margin: 20px 0;
+    background: #fff1f2;
+    border: 1px solid #fecdd3;
+    border-left: 4px solid #dc2626;
+    border-radius: 11px;
+}
+
+.cancelled-message strong {
+    color: #b91c1c;
+    font-size: 15px;
+}
+
+.cancelled-message p {
+    color: #9f1239;
+    font-size: 13px;
+    margin: 6px 0 0;
+}
+
+/* Empty */
+.empty-card {
+    padding: 55px 20px;
+    background: linear-gradient(145deg, #f8fafc, #eff6ff);
+    border: 1px dashed #bfdbfe;
+    border-radius: 17px;
+    text-align: center;
+}
+
+.empty-card h2 {
+    color: #14213d;
+    font-size: 23px;
+    font-weight: 800;
+    margin: 0 0 10px;
+}
+
+.empty-card p {
+    color: #64748b;
+    font-size: 14px;
+    margin: 0 0 22px;
+}
+
+.empty-card .button-link {
+    background: #2563eb;
+    color: white;
+    border-color: #2563eb;
+}
+
+/* Payment success popup */
+.payment-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(15,23,42,.72);
+    backdrop-filter: blur(5px);
+}
+
+.payment-modal-content {
+    width: 100%;
+    max-width: 440px;
+    padding: 36px 30px;
+    background: white;
+    border-radius: 22px;
+    text-align: center;
+    box-shadow: 0 20px 70px rgba(0,0,0,.25);
+    animation: popupShow .35s ease;
+}
+
+@keyframes popupShow {
+    from {
+        opacity: 0;
+        transform: translateY(20px) scale(.95);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.success-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 76px;
+    height: 76px;
+    margin: 0 auto 20px;
+    background: #dcfce7;
+    color: #16a34a;
+    border-radius: 50%;
+    font-size: 39px;
+    font-weight: 900;
+}
+
+.payment-modal-content h2 {
+    color: #166534;
+    font-size: 25px;
+    font-weight: 900;
+    margin: 0 0 12px;
+}
+
+.payment-modal-content > p {
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.7;
+    margin: 0 0 18px;
+}
+
+.success-order-number {
+    display: inline-block;
+    padding: 9px 16px;
+    margin-bottom: 22px;
+    background: #f0fdf4;
+    color: #166534;
+    border: 1px solid #bbf7d0;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.payment-modal-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+}
+
+.payment-modal-actions a,
+.payment-modal-actions button {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 13px 18px;
+    border-radius: 9px;
+    text-decoration: none;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    transition: .2s;
+    cursor: pointer;
+}
+
+.payment-modal-actions button.view-order-button {
+    background: #16a34a;
+    color: white;
+    border: none;
+}
+
+.payment-modal-actions button.view-order-button:hover {
+    background: #15803d;
+    color: white;
+}
+
+.continue-shopping-button {
+    background: #f1f5f9;
+    color: #334155;
+    border: none;
+}
+
+.continue-shopping-button:hover {
+    background: #e2e8f0;
+    color: #14213d;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .my-orders-page {
+        width: calc(100% - 26px);
+        margin: 20px auto 35px;
+    }
+
+    .page-header {
+        padding: 23px 20px;
+    }
+
+    .page-header h1 {
+        font-size: 23px;
+    }
+
+    .food-order-card {
+        padding: 21px;
+    }
+
+    .order-progress {
+        padding: 20px 8px;
+    }
+
+    .progress-step {
+        min-width: 55px;
+    }
+}
+
+@media (max-width: 480px) {
+    .my-orders-page {
+        width: calc(100% - 20px);
+        margin: 14px auto 30px;
+    }
+
+    .page-header {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 21px 17px;
+        gap: 16px;
+    }
+
+    .page-header h1 {
+        font-size: 21px;
+    }
+
+    .page-header p {
+        font-size: 12px;
+    }
+
+    .order-navigation {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .order-navigation a {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .food-order-card {
+        padding: 16px;
+        border-radius: 13px;
+    }
+
+    .order-header h2 {
+        font-size: 17px;
+    }
+
+    .status-badge {
+        padding: 6px 10px;
+        font-size: 10px;
+    }
+
+    .order-progress {
+        padding: 17px 4px;
+        margin: 16px 0 20px;
+    }
+
+    .progress-step {
+        min-width: 0;
+        flex: 0 1 65px;
+    }
+
+    .progress-step span {
+        width: 29px;
+        height: 29px;
+        font-size: 11px;
+    }
+
+    .progress-step p {
+        font-size: 9px;
+    }
+
+    .progress-line {
+        margin: 14px 2px 0;
+    }
+
+    .food-order-card ul li {
+        padding: 10px;
+        font-size: 12px;
+    }
+
+    .order-total {
+        padding: 15px 12px;
+    }
+
+    .order-total strong {
+        font-size: 16px;
+    }
+
+    .cancel-form {
+        justify-content: stretch;
+    }
+
+    .my-orders-page button.cancel-button {
+        width: 100% !important;
+    }
+
+    .empty-card {
+        padding: 40px 16px;
+    }
+
+    .empty-card h2 {
+        font-size: 20px;
+    }
+
+    .payment-modal-content {
+        padding: 30px 20px;
+    }
+
+    .payment-modal-content h2 {
+        font-size: 22px;
+    }
+}
+</style>
+
+<div class="my-orders-page">
+
+    <!-- Back to Dashboard -->
+    <div class="food-back-wrapper">
+        <a href="{% url 'dashboard' %}" class="food-back-button">
+            ← Back to Dashboard
+        </a>
+    </div>
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h1>🍽️ My Food Orders</h1>
+            <p>
+                {% if show_previous_orders %}
+                    View your complete food order history.
+                {% else %}
+                    Track your current food orders.
+                {% endif %}
+            </p>
+        </div>
+
+        <a href="{% url 'food_menu' %}" class="button-link">
+            + Order Food
+        </a>
+    </div>
+
+    <!-- Current / Previous Navigation -->
+    <div class="order-navigation">
+
+        {% if show_previous_orders %}
+            <p>Showing all your previous and current orders.</p>
+
+            <a href="{% url 'food_orders' %}" class="current-orders-link">
+                ← Current Orders
+            </a>
+        {% else %}
+            <p>Showing only your active food orders.</p>
+
+            <a href="{% url 'food_orders' %}?history=1"
+               class="previous-orders-link">
+                View Previous Orders →
+            </a>
+        {% endif %}
+
+    </div>
+
+    <!-- Orders -->
+    {% for order in orders %}
+
+        <div class="food-order-card" id="order-{{ order.id }}">
+
+            <!-- Order Header -->
+            <div class="order-header">
+                <h2>Order #{{ order.id }}</h2>
+
+                <span class="status-badge status-{{ order.status|lower|cut:' ' }}">
+                    {{ order.status }}
+                </span>
+            </div>
+
+            <!-- Order Date -->
+            <p>
+                <strong>Ordered:</strong>
+                {{ order.ordered_at|date:"d M Y, h:i A" }}
+            </p>
+
+            <!-- Order Progress -->
+            {% if order.status != "Cancelled" %}
+
+                <div class="order-progress">
+
+                    <div class="progress-step {% if order.status == 'Placed' or order.status == 'Preparing' or order.status == 'Ready' or order.status == 'Completed' %}active{% endif %}">
+                        <span>1</span>
+                        <p>Placed</p>
+                    </div>
+
+                    <div class="progress-line"></div>
+
+                    <div class="progress-step {% if order.status == 'Preparing' or order.status == 'Ready' or order.status == 'Completed' %}active{% endif %}">
+                        <span>2</span>
+                        <p>Preparing</p>
+                    </div>
+
+                    <div class="progress-line"></div>
+
+                    <div class="progress-step {% if order.status == 'Ready' or order.status == 'Completed' %}active{% endif %}">
+                        <span>3</span>
+                        <p>Ready</p>
+                    </div>
+
+                    <div class="progress-line"></div>
+
+                    <div class="progress-step {% if order.status == 'Completed' %}active{% endif %}">
+                        <span>4</span>
+                        <p>Completed</p>
+                    </div>
+
+                </div>
+
+            {% else %}
+
+                <div class="cancelled-message">
+                    <strong>Order Cancelled</strong>
+                    <p>This order has been cancelled.</p>
+                </div>
+
+            {% endif %}
+
+            <!-- Items -->
+            <h3>Order Items</h3>
+
+            <ul>
+                {% for item in order.items.all %}
+                    <li>
+                        {{ item.food_item.name }}
+                        × {{ item.quantity }}
+                        — ₹{{ item.food_item.price|floatformat:2 }} each
+                    </li>
+                {% endfor %}
+            </ul>
+
+            <!-- Total -->
+            <div class="order-total">
+                <strong>
+                    Total Amount: ₹{{ order.total_price|floatformat:2 }}
+                </strong>
+            </div>
+
+            <!-- Cancel Order -->
+            {% if order.status == "Placed" %}
+                <form method="POST"
+                      action="{% url 'cancel_order' order.id %}"
+                      class="cancel-form">
+
+                    {% csrf_token %}
+
+                    <button type="submit" class="cancel-button">
+                        ✕ Cancel Order
+                    </button>
+
+                </form>
+            {% endif %}
+
+        </div>
+
+    {% empty %}
+
+        <!-- Empty Current Orders -->
+        <div class="empty-card">
+
+            {% if show_previous_orders %}
+                <h2>📋 No Food Orders Yet</h2>
+                <p>You have not placed any food orders yet.</p>
+            {% else %}
+                <h2>🍽️ No Active Orders</h2>
+                <p>
+                    You don't have any current food orders.
+                    Check your previous orders or order something delicious!
+                </p>
+            {% endif %}
+
+            <a href="{% url 'food_menu' %}" class="button-link">
+                View Food Menu →
+            </a>
+
+        </div>
+
+    {% endfor %}
+
 </div>
-<a href="{% url 'food_menu' %}" class="button-link">Order Food</a>
+
+<!-- Payment Success Popup -->
+{% if success_order %}
+<div class="payment-modal" id="paymentSuccessModal">
+
+    <div class="payment-modal-content">
+
+        <div class="success-icon">✓</div>
+
+        <h2>Payment Successful!</h2>
+
+        <p>
+            Your payment has been confirmed and your food order
+            has been received successfully.
+            Thank you for ordering with us!
+        </p>
+
+        <div class="success-order-number">
+            Order #{{ success_order.id }} Received
+        </div>
+
+        <div class="payment-modal-actions">
+
+            <button type="button"
+                    class="view-order-button"
+                    onclick="viewSuccessfulOrder('order-{{ success_order.id }}')">
+                View My Order →
+            </button>
+
+            <a href="{% url 'food_menu' %}"
+               class="continue-shopping-button">
+                Continue Shopping
+            </a>
+
+        </div>
+
+    </div>
+
 </div>
-{% for order in orders %}
-<div class="food-order-card">
-<div class="order-header">
-<h2>Order #{{ order.id }}</h2>
-<span class="status-badge status-{{ order.status|lower|cut:' ' }}">{{ order.status }}</span>
-</div>
-<p><strong>Ordered:</strong> {{ order.ordered_at|date:"d M Y, h:i A" }}</p>
-{% if order.status != "Cancelled" %}
-<div class="order-progress">
-<div class="progress-step {% if order.status == 'Placed' or order.status == 'Preparing' or order.status == 'Ready' or order.status == 'Completed' %}active{% endif %}">
-<span>1</span>
-<p>Placed</p>
-</div>
-<div class="progress-line"></div>
-<div class="progress-step {% if order.status == 'Preparing' or order.status == 'Ready' or order.status == 'Completed' %}active{% endif %}">
-<span>2</span>
-<p>Preparing</p>
-</div>
-<div class="progress-line"></div>
-<div class="progress-step {% if order.status == 'Ready' or order.status == 'Completed' %}active{% endif %}">
-<span>3</span>
-<p>Ready</p>
-</div>
-<div class="progress-line"></div>
-<div class="progress-step {% if order.status == 'Completed' %}active{% endif %}">
-<span>4</span>
-<p>Completed</p>
-</div>
-</div>
-{% else %}
-<div class="cancelled-message">
-<strong>Order Cancelled</strong>
-<p>This order has been cancelled.</p>
-</div>
+
+<script>
+function viewSuccessfulOrder(orderId) {
+    const modal = document.getElementById("paymentSuccessModal");
+    const orderCard = document.getElementById(orderId);
+
+    // Close the payment success popup
+    if (modal) {
+        modal.style.display = "none";
+    }
+
+    // Scroll to the newly placed order
+    if (orderCard) {
+        orderCard.scrollIntoView({
+            behavior: "smooth",
+            block: "center"
+        });
+
+        // Highlight the order temporarily
+        orderCard.style.outline = "3px solid #22c55e";
+        orderCard.style.outlineOffset = "4px";
+
+        setTimeout(function () {
+            orderCard.style.outline = "";
+            orderCard.style.outlineOffset = "";
+        }, 2500);
+    }
+}
+</script>
 {% endif %}
-<h3>Items</h3>
-<ul>
-{% for item in order.items.all %}
-<li>{{ item.food_item.name }} × {{ item.quantity }} — ₹{{ item.food_item.price|floatformat:2 }} each</li>
-{% endfor %}
-</ul>
-<div class="order-total">
-<strong>Total Amount: ₹{{ order.total_price|floatformat:2 }}</strong>
-</div>
-{% if order.status == "Placed" %}
-<form method="POST" action="{% url 'cancel_order' order.id %}" class="cancel-form">
-{% csrf_token %}
-<button type="submit" class="cancel-button">Cancel Order</button>
-</form>
-{% endif %}
-</div>
-{% empty %}
-<div class="empty-card">
-<h2>No food orders yet</h2>
-<p>You have not placed any food orders.</p>
-<a href="{% url 'food_menu' %}" class="button-link">View Food Menu</a>
-</div>
-{% endfor %}
+
 {% endblock %}

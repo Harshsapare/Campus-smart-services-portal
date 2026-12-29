@@ -1,0 +1,378 @@
+
+{% extends "base.html" %}
+
+{% block title %}Payment History | Campus Portal{% endblock %}
+
+{% block content %}
+
+<style>
+    .history-page {
+        max-width: 1200px;
+        margin: 25px auto;
+        padding: 20px;
+        color: #29364c;
+    }
+
+    .history-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        padding: 11px 19px;
+        background: #ffffff;
+        color: #7046a8;
+        border: 1px solid #e7def3;
+        border-radius: 11px;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 700;
+        margin-bottom: 22px;
+        box-shadow: 0 3px 12px rgba(75, 45, 110, .06);
+        transition: .25s;
+    }
+
+    .history-back:hover {
+        background: #f2ebfb;
+        color: #563487;
+        transform: translateX(-3px);
+    }
+
+    .history-hero {
+        position: relative;
+        overflow: hidden;
+        padding: 38px;
+        border-radius: 22px;
+        color: white;
+        background: linear-gradient(125deg, #4c2c7e, #7550aa, #a17bd0);
+        box-shadow: 0 12px 30px rgba(88, 55, 135, .18);
+        margin-bottom: 25px;
+    }
+
+    .history-hero::after {
+        content: "";
+        position: absolute;
+        width: 230px;
+        height: 230px;
+        right: -55px;
+        top: -95px;
+        background: rgba(255,255,255,.09);
+        border-radius: 50%;
+    }
+
+    .history-hero::before {
+        content: "";
+        position: absolute;
+        width: 145px;
+        height: 145px;
+        right: 125px;
+        bottom: -110px;
+        background: rgba(255,255,255,.08);
+        border-radius: 50%;
+    }
+
+    .history-hero-content {
+        position: relative;
+        z-index: 1;
+    }
+
+    .history-hero h1 {
+        margin: 0 0 10px;
+        font-size: 32px;
+        font-weight: 800;
+        letter-spacing: -.5px;
+    }
+
+    .history-hero p {
+        color: #eee6fa;
+        font-size: 15px;
+        margin: 0;
+        line-height: 1.7;
+    }
+
+    .history-student {
+        display: inline-flex;
+        margin-top: 20px;
+        padding: 9px 16px;
+        border-radius: 30px;
+        background: rgba(255,255,255,.17);
+        border: 1px solid rgba(255,255,255,.23);
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .history-panel {
+        padding: 26px;
+        border-radius: 19px;
+        background: white;
+        border: 1px solid #ece6f3;
+        box-shadow: 0 5px 22px rgba(60, 40, 90, .055);
+        margin-bottom: 23px;
+    }
+
+    .history-heading {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 22px;
+    }
+
+    .history-icon {
+        width: 43px;
+        height: 43px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        background: #f1eafa;
+        color: #7650a8;
+        border-radius: 13px;
+        font-size: 20px;
+    }
+
+    .history-heading h2 {
+        color: #553c7d;
+        font-size: 20px;
+        font-weight: 800;
+        margin: 0;
+    }
+
+    .history-heading p {
+        color: #8c8499;
+        font-size: 12px;
+        margin: 4px 0 0;
+    }
+
+    .history-table-wrap {
+        width: 100%;
+        overflow-x: auto;
+        border: 1px solid #eee8f4;
+        border-radius: 13px;
+    }
+
+    .history-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+    }
+
+    .history-table th {
+        padding: 16px 12px;
+        background: #f2ecfa;
+        color: #5b4380;
+        text-align: left;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .history-table td {
+        padding: 16px 12px;
+        color: #596477;
+        border-bottom: 1px solid #f0edf4;
+        vertical-align: middle;
+    }
+
+    .history-table tbody tr {
+        transition: .2s;
+    }
+
+    .history-table tbody tr:hover {
+        background: #fbf9fe;
+    }
+
+    .history-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .history-table td:nth-child(3) {
+        color: #16834b;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .history-status {
+        display: inline-block;
+        padding: 7px 12px;
+        border-radius: 30px;
+        background: #eaf8ef;
+        color: #16834b;
+        font-size: 11px;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .history-empty {
+        text-align: center;
+        padding: 45px 15px !important;
+        color: #8490a2 !important;
+    }
+
+    .history-empty-icon {
+        display: block;
+        font-size: 35px;
+        margin-bottom: 12px;
+    }
+
+    .history-empty strong {
+        display: block;
+        font-size: 17px;
+        color: #52617a;
+        margin-bottom: 7px;
+    }
+
+    .history-empty p {
+        margin: 0;
+        font-size: 13px;
+    }
+
+    .history-note {
+        color: #929bab;
+        font-size: 12px;
+        line-height: 1.7;
+        margin-top: 18px;
+    }
+
+    .history-message {
+        padding: 13px 16px;
+        border-radius: 11px;
+        margin-bottom: 12px;
+        background: #f3edfb;
+        color: #68499a;
+    }
+
+    @media (max-width: 600px) {
+        .history-page {
+            padding: 12px;
+            margin: 12px auto;
+        }
+
+        .history-hero {
+            padding: 25px 21px;
+            border-radius: 17px;
+        }
+
+        .history-hero h1 {
+            font-size: 26px;
+        }
+
+        .history-panel {
+            padding: 18px;
+            border-radius: 15px;
+        }
+
+        .history-heading h2 {
+            font-size: 17px;
+        }
+
+        .history-table {
+            min-width: 720px;
+        }
+    }
+</style>
+
+<div class="history-page">
+
+    <a href="{% url 'my_fees' %}" class="history-back">
+        <span>←</span> Back to My Fees
+    </a>
+
+    <div class="history-hero">
+        <div class="history-hero-content">
+            <h1>Payment History</h1>
+            <p>View and track all your recorded academic fee transactions.</p>
+
+            <div class="history-student">
+                Student ID: {{ profile.student_id }}
+            </div>
+        </div>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="history-message {{ message.tags }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <section class="history-panel">
+
+        <div class="history-heading">
+            <div class="history-icon">▤</div>
+            <div>
+                <h2>All Payment Transactions</h2>
+                <p>Your recorded fee payment details</p>
+            </div>
+        </div>
+
+        <div class="history-table-wrap">
+            <table class="history-table">
+
+                <thead>
+                    <tr>
+                        <th>Payment Date</th>
+                        <th>Academic Year</th>
+                        <th>Amount</th>
+                        <th>Payment Method</th>
+                        <th>Reference</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for payment in payments %}
+                        <tr>
+                            <td>
+                                {{ payment.payment_date|date:"d M Y" }}
+                            </td>
+
+                            <td>
+                                {{ payment.fee_record.academic_year_name }}
+                            </td>
+
+                            <td>
+                                ₹{{ payment.amount|floatformat:2 }}
+                            </td>
+
+                            <td>
+                                {% if payment.payment_method == "ONLINE_DEMO" or payment.notes == "Demo online payment" %}
+                                    Online (Demo)
+                                {% else %}
+                                    Cash (Management)
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {{ payment.reference|default:"—" }}
+                            </td>
+
+                            <td>
+                                <span class="history-status">
+                                    {{ payment.get_status_display }}
+                                </span>
+                            </td>
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+                            <td colspan="6" class="history-empty">
+                                <span class="history-empty-icon">▤</span>
+                                <strong>No Payment Records Found</strong>
+                                <p>Your payment transactions will appear here once recorded.</p>
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+
+        <p class="history-note">
+            This page displays payment transactions recorded in your student fee account.
+        </p>
+
+    </section>
+
+</div>
+
+{% endblock %}

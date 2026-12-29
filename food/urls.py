@@ -13,9 +13,47 @@ urlpatterns = [
         name="food_category_detail",
     ),
 
-    path("order/", views.place_order, name="place_order"),
+    path(
+        "cart/",
+        views.view_cart,
+        name="view_cart",
+    ),
 
-    path("orders/", views.food_orders, name="food_orders"),
+    path(
+        "cart/add/<int:item_id>/",
+        views.add_to_cart,
+        name="add_to_cart",
+    ),
+
+    path(
+        "cart/update/<int:item_id>/",
+        views.update_cart,
+        name="update_cart",
+    ),
+
+    path(
+        "cart/remove/<int:item_id>/",
+        views.remove_from_cart,
+        name="remove_from_cart",
+    ),
+
+    path(
+        "order/",
+        views.view_cart,
+        name="place_order",
+    ),
+
+    path(
+        "payment/",
+        views.demo_payment,
+        name="demo_payment",
+    ),
+
+    path(
+        "orders/",
+        views.food_orders,
+        name="food_orders",
+    ),
 
     path(
         "orders/<int:order_id>/cancel/",

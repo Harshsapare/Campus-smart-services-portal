@@ -4,120 +4,504 @@
 {% block title %}Notification History{% endblock %}
 
 {% block content %}
+
 <style>
-    .notification-history {
-        max-width: 950px;
-        margin: 25px auto;
+/* =====================================================
+   CAMPUS SMART SERVICES - NOTIFICATION HISTORY
+   ===================================================== */
+
+.notification-history-page {
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 30px clamp(15px, 3vw, 35px) 55px;
+    color: #26344d;
+    box-sizing: border-box;
+    font-family: inherit;
+}
+
+.notification-history-page *,
+.notification-history-page *::before,
+.notification-history-page *::after {
+    box-sizing: border-box;
+}
+
+/* BACK TO DASHBOARD */
+
+.notification-back-wrapper {
+    margin-bottom: 25px;
+}
+
+.notification-back-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 11px 19px;
+    color: #14213d !important;
+    background: #ffffff;
+    border: 1px solid #dbeafe;
+    border-radius: 10px;
+    text-decoration: none !important;
+    font-size: 13px;
+    font-weight: 800;
+    box-shadow: 0 3px 12px rgba(20, 33, 61, 0.06);
+    transition: all .25s ease;
+}
+
+.notification-back-button:hover {
+    color: #ffffff !important;
+    background: #14213d;
+    border-color: #14213d;
+    transform: translateX(-3px);
+}
+
+/* PAGE HEADER */
+
+.notification-history-header {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 32px 35px;
+    margin-bottom: 27px;
+    overflow: hidden;
+    color: #ffffff;
+    background: linear-gradient(115deg, #14234b 0%, #1e40af 55%, #3b82f6 100%);
+    border-radius: 20px;
+    box-shadow: 0 12px 30px rgba(30, 64, 175, .14);
+}
+
+.notification-history-header::before {
+    content: "";
+    position: absolute;
+    width: 220px;
+    height: 220px;
+    top: -135px;
+    right: 7%;
+    border: 1px solid rgba(255,255,255,.15);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.notification-header-content {
+    position: relative;
+    z-index: 1;
+}
+
+.notification-header-label {
+    margin: 0 0 10px;
+    color: #bfdbfe;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.notification-history-header h2 {
+    margin: 0 0 9px;
+    color: #ffffff;
+    font-size: clamp(23px, 3vw, 30px);
+    font-weight: 850;
+    letter-spacing: -.5px;
+}
+
+.notification-history-header p {
+    margin: 0;
+    color: #dbeafe;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.notification-header-icon {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 65px;
+    height: 65px;
+    flex-shrink: 0;
+    color: #ffffff;
+    background: rgba(255,255,255,.16);
+    border: 1px solid rgba(255,255,255,.22);
+    border-radius: 18px;
+    font-size: 30px;
+}
+
+/* NOTIFICATION LIST HEADING */
+
+.notification-list-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 17px;
+}
+
+.notification-list-heading h3 {
+    position: relative;
+    margin: 0;
+    padding-left: 13px;
+    color: #172554;
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.notification-list-heading h3::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 2px;
+    bottom: 2px;
+    width: 4px;
+    background: #3b82f6;
+    border-radius: 5px;
+}
+
+/* NOTIFICATION CARD */
+
+.notification-card {
+    position: relative;
+    padding: 23px 25px;
+    margin-bottom: 15px;
+    overflow: hidden;
+    background: #ffffff;
+    border: 1px solid #e8edf5;
+    border-radius: 16px;
+    box-shadow: 0 4px 15px rgba(31,45,75,.045);
+    transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+}
+
+.notification-card:hover {
+    transform: translateY(-3px);
+    border-color: #bfdbfe;
+    box-shadow: 0 10px 25px rgba(31,45,75,.09);
+}
+
+.notification-card::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: #3b82f6;
+    opacity: .8;
+}
+
+.notification-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.notification-category {
+    display: inline-flex;
+    align-items: center;
+    padding: 7px 13px;
+    color: #344b9b;
+    background: #edf1ff;
+    border: 1px solid #e0e7ff;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 850;
+    letter-spacing: .3px;
+}
+
+.notification-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 850;
+}
+
+.notification-status.read {
+    color: #047857;
+    background: #ecfdf5;
+}
+
+.notification-status.unread {
+    color: #b45309;
+    background: #fff7ed;
+}
+
+.notification-status::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    background: currentColor;
+    border-radius: 50%;
+}
+
+.notification-card h3 {
+    margin: 0 0 9px;
+    color: #1e293b;
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.notification-message {
+    margin: 0 0 15px;
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+.notification-card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 13px;
+    border-top: 1px solid #edf0f5;
+}
+
+.notification-date {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #94a3b8;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.notification-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #2563eb !important;
+    font-size: 11px;
+    font-weight: 850;
+    text-decoration: none !important;
+    transition: gap .2s ease, color .2s ease;
+}
+
+.notification-link:hover {
+    gap: 11px;
+    color: #1e40af !important;
+}
+
+/* VIEW MORE NOTIFICATIONS */
+
+.notification-view-more {
+    display: flex;
+    justify-content: center;
+    margin: 30px 0 10px;
+}
+
+.notification-view-more-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 13px 28px;
+    color: #ffffff !important;
+    background: #14213d;
+    border: 1px solid #14213d;
+    border-radius: 11px;
+    font-size: 13px;
+    font-weight: 800;
+    box-shadow: 0 5px 15px rgba(20, 33, 61, .12);
+    transition: all .25s ease;
+    cursor: pointer;
+}
+
+.notification-view-more-button:hover {
+    color: #ffffff !important;
+    background: #2563eb;
+    border-color: #2563eb;
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(37, 99, 235, .2);
+}
+
+.notification-view-more-button span {
+    font-size: 17px;
+    transition: transform .25s ease;
+}
+
+.notification-view-more-button:hover span {
+    transform: translateY(3px);
+}
+
+.notification-view-more-button:disabled {
+    opacity: .65;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* EMPTY STATE */
+
+.notification-empty {
+    padding: 55px 20px;
+    text-align: center;
+    background: #ffffff;
+    border: 1px dashed #cbd5e1;
+    border-radius: 17px;
+    box-shadow: 0 4px 15px rgba(31,45,75,.035);
+}
+
+.notification-empty-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 75px;
+    height: 75px;
+    margin: 0 auto 19px;
+    color: #2563eb;
+    background: #eff6ff;
+    border-radius: 22px;
+    font-size: 34px;
+}
+
+.notification-empty h3 {
+    margin: 0 0 9px;
+    color: #263653;
+    font-size: 19px;
+    font-weight: 850;
+}
+
+.notification-empty p {
+    max-width: 380px;
+    margin: 0 auto;
+    color: #8791a1;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 700px) {
+    .notification-history-page {
+        padding: 20px 14px 35px;
     }
 
     .notification-history-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 15px;
-        margin-bottom: 25px;
+        padding: 25px 21px;
+        border-radius: 16px;
+    }
+
+    .notification-header-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 14px;
+        font-size: 23px;
     }
 
     .notification-history-header h2 {
-        margin-bottom: 6px;
+        font-size: 23px;
     }
 
     .notification-history-header p {
-        color: #778092;
-        margin: 0;
+        font-size: 11px;
     }
 
     .notification-card {
-        background: white;
-        padding: 20px;
-        margin-bottom: 15px;
-        border-radius: 12px;
-        border: 1px solid #e5e7eb;
-        box-shadow: 0 3px 10px rgba(0,0,0,0.04);
-    }
-
-    .notification-top {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 10px;
-        margin-bottom: 12px;
-    }
-
-    .notification-category {
-        background: #edf1ff;
-        color: #344b9b;
-        padding: 6px 12px;
-        border-radius: 20px;
-        font-size: 12px;
-        font-weight: bold;
-    }
-
-    .notification-status {
-        font-size: 12px;
-        font-weight: bold;
-    }
-
-    .notification-status.read {
-        color: #16834a;
-    }
-
-    .notification-status.unread {
-        color: #d97706;
+        padding: 19px 17px;
     }
 
     .notification-card h3 {
-        margin: 8px 0;
-        font-size: 18px;
+        font-size: 15px;
     }
 
     .notification-message {
-        color: #586477;
-        line-height: 1.6;
-        margin-bottom: 12px;
-    }
-
-    .notification-date {
         font-size: 12px;
-        color: #8791a1;
     }
 
-    .notification-link {
-        display: inline-block;
-        margin-top: 12px;
-        color: #344b9b;
-        font-weight: bold;
-        text-decoration: none;
-    }
-
-    .notification-link:hover {
-        text-decoration: underline;
+    .notification-card-footer {
+        align-items: flex-start;
+        flex-direction: column;
     }
 
     .notification-empty {
-        background: white;
-        padding: 40px 20px;
-        text-align: center;
-        border-radius: 12px;
-        color: #778092;
+        padding: 40px 17px;
     }
+
+    .notification-view-more-button {
+        width: 100%;
+        max-width: 300px;
+    }
+}
+
+@media (max-width: 380px) {
+    .notification-history-header {
+        align-items: flex-start;
+    }
+
+    .notification-header-icon {
+        width: 43px;
+        height: 43px;
+        font-size: 20px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .notification-history-page *,
+    .notification-history-page *::before,
+    .notification-history-page *::after {
+        transition: none !important;
+    }
+}
 </style>
 
-<div class="notification-history">
 
-    <div class="notification-history-header">
-        <div>
-            <h2>Notification History</h2>
-            <p>View all your campus notifications and updates.</p>
-        </div>
+<div class="notification-history-page">
+
+    <!-- BACK TO DASHBOARD -->
+
+    <div class="notification-back-wrapper">
+        <a href="{% url 'dashboard' %}" class="notification-back-button">
+            ← Back to Dashboard
+        </a>
     </div>
 
+
+    <!-- PAGE HEADER -->
+
+    <div class="notification-history-header">
+
+        <div class="notification-header-content">
+            <p class="notification-header-label">
+                CAMPUS SMART SERVICES PORTAL
+            </p>
+
+            <h2>Notification History 🔔</h2>
+
+            <p>
+                Stay updated with all your campus announcements,
+                academic updates and important notifications.
+            </p>
+        </div>
+
+        <div class="notification-header-icon">
+            🔔
+        </div>
+
+    </div>
+
+
+    <!-- NOTIFICATION LIST -->
+
+    <div class="notification-list-heading">
+        <h3>All Notifications</h3>
+    </div>
+
+
     {% for notification in notifications %}
+
         <div class="notification-card">
 
             <div class="notification-top">
+
                 <span class="notification-category">
                     {{ notification.get_category_display }}
                 </span>
@@ -131,7 +515,9 @@
                         Not dismissed
                     </span>
                 {% endif %}
+
             </div>
+
 
             <h3>{{ notification.title }}</h3>
 
@@ -139,24 +525,193 @@
                 {{ notification.message }}
             </p>
 
-            <div class="notification-date">
-                {{ notification.created_at|date:"d M Y, h:i A" }}
+
+            <div class="notification-card-footer">
+
+                <div class="notification-date">
+                    🕒
+                    {{ notification.created_at|date:"d M Y, h:i A" }}
+                </div>
+
+                {% if notification.target_url %}
+                    <a href="{{ notification.target_url }}"
+                       class="notification-link">
+                        View Details →
+                    </a>
+                {% endif %}
+
             </div>
 
-            {% if notification.target_url %}
-                <a href="{{ notification.target_url }}"
-                   class="notification-link">
-                    View Details →
-                </a>
-            {% endif %}
+        </div>
+
+    {% empty %}
+
+        <div class="notification-empty">
+
+            <div class="notification-empty-icon">
+                🔔
+            </div>
+
+            <h3>No Notifications Yet</h3>
+
+            <p>
+                You are all caught up! Your campus announcements,
+                academic updates and other notifications will appear here.
+            </p>
 
         </div>
-    {% empty %}
-        <div class="notification-empty">
-            <h3>No Notifications Yet</h3>
-            <p>Your campus notifications will appear here.</p>
-        </div>
+
     {% endfor %}
 
+
+    <!-- VIEW MORE NOTIFICATIONS -->
+
+    {% if has_more %}
+        <div class="notification-view-more" id="notificationViewMoreWrapper">
+            <button
+                type="button"
+                class="notification-view-more-button"
+                id="notificationViewMoreButton"
+                data-offset="{{ next_offset }}"
+            >
+                View More Notifications
+                <span>↓</span>
+            </button>
+        </div>
+    {% endif %}
+
 </div>
+
+
+<!-- LOAD NEXT 20 NOTIFICATIONS WITHOUT PAGE RELOAD -->
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const button = document.getElementById("notificationViewMoreButton");
+    const wrapper = document.getElementById("notificationViewMoreWrapper");
+
+    if (!button || !wrapper) {
+        return;
+    }
+
+    button.addEventListener("click", async function () {
+
+        const offset = parseInt(button.dataset.offset || "0", 10);
+
+        button.disabled = true;
+        button.innerHTML = "Loading Notifications...";
+
+        try {
+
+            const url = new URL(window.location.href);
+
+            url.searchParams.set("ajax", "1");
+            url.searchParams.set("offset", offset);
+
+            const response = await fetch(url.toString(), {
+                method: "GET",
+                headers: {
+                    "X-Requested-With": "XMLHttpRequest"
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error("Unable to load notifications.");
+            }
+
+            const result = await response.json();
+
+            result.notifications.forEach(function (notification) {
+
+                const card = document.createElement("div");
+                card.className = "notification-card";
+
+                const top = document.createElement("div");
+                top.className = "notification-top";
+
+                const category = document.createElement("span");
+                category.className = "notification-category";
+                category.textContent = notification.category;
+
+                const status = document.createElement("span");
+
+                status.className = notification.is_acknowledged
+                    ? "notification-status read"
+                    : "notification-status unread";
+
+                status.textContent = notification.is_acknowledged
+                    ? "Dismissed"
+                    : "Not dismissed";
+
+                top.appendChild(category);
+                top.appendChild(status);
+
+                const title = document.createElement("h3");
+                title.textContent = notification.title;
+
+                const message = document.createElement("p");
+                message.className = "notification-message";
+                message.textContent = notification.message;
+
+                const footer = document.createElement("div");
+                footer.className = "notification-card-footer";
+
+                const date = document.createElement("div");
+                date.className = "notification-date";
+                date.textContent = "🕒 " + notification.created_at;
+
+                footer.appendChild(date);
+
+                if (notification.target_url) {
+
+                    const link = document.createElement("a");
+
+                    link.className = "notification-link";
+                    link.href = notification.target_url;
+                    link.textContent = "View Details →";
+
+                    footer.appendChild(link);
+                }
+
+                card.appendChild(top);
+                card.appendChild(title);
+                card.appendChild(message);
+                card.appendChild(footer);
+
+                wrapper.parentNode.insertBefore(card, wrapper);
+
+            });
+
+            button.dataset.offset = result.next_offset;
+
+            if (result.has_more) {
+
+                button.disabled = false;
+
+                button.innerHTML =
+                    'View More Notifications <span>↓</span>';
+
+            } else {
+
+                wrapper.remove();
+
+            }
+
+        } catch (error) {
+
+            button.disabled = false;
+
+            button.innerHTML =
+                'Try Again <span>↻</span>';
+
+            console.error(error);
+
+        }
+
+    });
+
+});
+</script>
+
 {% endblock %}

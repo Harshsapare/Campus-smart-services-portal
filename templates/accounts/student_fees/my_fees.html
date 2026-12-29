@@ -1,0 +1,909 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Fees | Campus Portal{% endblock %}
+
+{% block content %}
+
+<style>
+    .fees-page {
+        max-width: 1200px;
+        margin: 25px auto;
+        padding: 20px;
+        color: #26364d;
+    }
+
+    .fees-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        padding: 11px 19px;
+        background: #ffffff;
+        color: #315b91;
+        border: 1px solid #dce6f2;
+        border-radius: 11px;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 14px;
+        margin-bottom: 22px;
+        box-shadow: 0 3px 12px rgba(30, 60, 100, .06);
+        transition: .25s;
+    }
+
+    .fees-back:hover {
+        background: #eaf2ff;
+        color: #174c8e;
+        transform: translateX(-3px);
+    }
+
+    .fees-hero {
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(125deg, #173b70, #2869ad, #5597d6);
+        color: white;
+        padding: 38px;
+        border-radius: 22px;
+        margin-bottom: 25px;
+        box-shadow: 0 12px 30px rgba(35, 91, 155, .19);
+    }
+
+    .fees-hero::after {
+        content: "";
+        position: absolute;
+        width: 230px;
+        height: 230px;
+        right: -55px;
+        top: -90px;
+        border-radius: 50%;
+        background: rgba(255,255,255,.09);
+    }
+
+    .fees-hero::before {
+        content: "";
+        position: absolute;
+        width: 150px;
+        height: 150px;
+        right: 120px;
+        bottom: -110px;
+        border-radius: 50%;
+        background: rgba(255,255,255,.08);
+    }
+
+    .fees-hero-content {
+        position: relative;
+        z-index: 1;
+    }
+
+    .fees-hero h1 {
+        font-size: 32px;
+        margin: 0 0 10px;
+        font-weight: 800;
+        letter-spacing: -.5px;
+    }
+
+    .fees-hero p {
+        margin: 0;
+        color: #e4efff;
+        font-size: 15px;
+        line-height: 1.7;
+    }
+
+    .student-id {
+        display: inline-flex;
+        align-items: center;
+        margin-top: 20px;
+        padding: 9px 16px;
+        border-radius: 30px;
+        background: rgba(255,255,255,.17);
+        border: 1px solid rgba(255,255,255,.22);
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .fees-section {
+        background: #ffffff;
+        border: 1px solid #e8edf5;
+        border-radius: 19px;
+        padding: 26px;
+        margin-bottom: 23px;
+        box-shadow: 0 5px 22px rgba(35, 60, 100, .055);
+    }
+
+    .section-heading {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 22px;
+    }
+
+    .section-icon {
+        width: 43px;
+        height: 43px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 13px;
+        background: #eaf2ff;
+        color: #2867ae;
+        font-size: 20px;
+    }
+
+    .section-heading h2 {
+        color: #243f65;
+        font-size: 20px;
+        margin: 0;
+        font-weight: 800;
+    }
+
+    .section-heading p {
+        color: #8491a4;
+        font-size: 12px;
+        margin: 4px 0 0;
+    }
+
+    .fee-summary-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .fee-card {
+        position: relative;
+        overflow: hidden;
+        padding: 23px;
+        border-radius: 17px;
+        border: 1px solid transparent;
+        transition: .25s;
+    }
+
+    .fee-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 9px 22px rgba(30, 60, 100, .08);
+    }
+
+    .fee-card.total {
+        background: linear-gradient(140deg, #edf4ff, #f8faff);
+        border-color: #dce9fc;
+    }
+
+    .fee-card.paid {
+        background: linear-gradient(140deg, #eaf9f0, #f7fdf9);
+        border-color: #d4efdf;
+    }
+
+    .fee-card.pending {
+        background: linear-gradient(140deg, #fff4e7, #fffbf5);
+        border-color: #f8e6ce;
+    }
+
+    .fee-card-label {
+        display: block;
+        font-size: 13px;
+        color: #75849a;
+        font-weight: 600;
+        margin-bottom: 13px;
+    }
+
+    .fee-card-value {
+        font-size: 25px;
+        font-weight: 800;
+        overflow-wrap: anywhere;
+    }
+
+    .fee-card.total .fee-card-value {
+        color: #2864a7;
+    }
+
+    .fee-card.paid .fee-card-value {
+        color: #16834b;
+    }
+
+    .fee-card.pending .fee-card-value {
+        color: #c47a20;
+    }
+
+    .fee-card-decoration {
+        position: absolute;
+        width: 65px;
+        height: 65px;
+        border-radius: 50%;
+        right: -15px;
+        bottom: -20px;
+        background: rgba(255,255,255,.6);
+    }
+
+    .fees-table-wrap {
+        width: 100%;
+        overflow-x: auto;
+        border: 1px solid #e9eef5;
+        border-radius: 13px;
+    }
+
+    .fees-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+    }
+
+    .fees-table th {
+        padding: 16px 12px;
+        background: #edf4fd;
+        color: #31547e;
+        font-weight: 800;
+        text-align: left;
+        white-space: nowrap;
+    }
+
+    .fees-table td {
+        padding: 16px 12px;
+        border-bottom: 1px solid #edf0f5;
+        color: #4d5c70;
+        vertical-align: middle;
+    }
+
+    .fees-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .fees-table tbody tr:hover {
+        background: #f7faff;
+    }
+
+    .fees-table td:first-child {
+        color: #294b77;
+        font-weight: 700;
+    }
+
+    .fee-status {
+        display: inline-block;
+        padding: 7px 12px;
+        border-radius: 30px;
+        background: #edf2f8;
+        color: #52647a;
+        font-size: 11px;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    /* ONLINE PAYMENT SECTION */
+
+    .payment-section {
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(135deg, #f0f5ff 0%, #f8f7ff 55%, #ffffff 100%);
+        border: 1px solid #dce5fa;
+        border-radius: 20px;
+        box-shadow: 0 8px 25px rgba(65, 91, 160, .08);
+    }
+
+    .payment-section::before {
+        content: "";
+        position: absolute;
+        width: 190px;
+        height: 190px;
+        right: -65px;
+        top: -85px;
+        border-radius: 50%;
+        background: rgba(91, 117, 210, .07);
+        pointer-events: none;
+    }
+
+    .payment-section .section-heading,
+    .payment-section .maximum-payable,
+    .payment-section .payment-form,
+    .payment-section .fee-note,
+    .payment-section .fully-paid {
+        position: relative;
+        z-index: 1;
+    }
+
+    .payment-section .section-icon {
+        background: linear-gradient(135deg, #315fc4, #7956cf);
+        color: #ffffff;
+        box-shadow: 0 5px 13px rgba(75, 91, 190, .2);
+    }
+
+    .payment-section .section-heading h2 {
+        color: #263f70;
+        font-size: 21px;
+    }
+
+    .payment-section .section-heading p {
+        font-size: 13px;
+        color: #7887a2;
+    }
+
+    .maximum-payable {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 13px 18px;
+        border-radius: 12px;
+        background: linear-gradient(120deg, #e3edff, #eeeaff);
+        border: 1px solid #d8e2fa;
+        color: #3159a5;
+        font-size: 14px;
+        font-weight: 800;
+    }
+
+    /* FIXED PAYMENT FORM LAYOUT */
+
+    #online-payment-section .payment-form {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: end;
+        gap: 18px;
+        width: 100%;
+        margin-top: 25px;
+    }
+
+    #online-payment-section .payment-field {
+        display: block;
+        width: 100%;
+        min-width: 0;
+    }
+
+    #online-payment-section .payment-field label {
+        display: block;
+        width: 100%;
+        color: #354b72;
+        font-weight: 750;
+        font-size: 13px;
+        margin-bottom: 10px;
+        white-space: nowrap;
+    }
+
+    #online-payment-section .payment-field input {
+        display: block;
+        width: 100% !important;
+        min-width: 0;
+        height: 51px;
+        box-sizing: border-box;
+        padding: 14px 17px;
+        border: 1px solid #d5def0;
+        border-radius: 12px;
+        background: #ffffff;
+        color: #26364d;
+        font-size: 16px;
+        font-weight: 600;
+        outline: none;
+        transition: all .25s ease;
+    }
+
+    #online-payment-section .payment-field input::placeholder {
+        color: #a0abc0;
+        font-weight: 400;
+    }
+
+    #online-payment-section .payment-field input:hover {
+        border-color: #9aafe0;
+    }
+
+    #online-payment-section .payment-field input:focus {
+        border-color: #6479d6;
+        box-shadow: 0 0 0 4px rgba(100, 121, 214, .12);
+    }
+
+    .fees-btn {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+        padding: 13px 21px;
+        border: none;
+        border-radius: 11px;
+        text-decoration: none;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 800;
+        transition: .25s;
+    }
+
+    .fees-btn:hover {
+        transform: translateY(-3px);
+        filter: brightness(.96);
+    }
+
+    .pay-btn {
+        background: linear-gradient(120deg, #315fc4, #7657ce);
+        color: white;
+        box-shadow: 0 6px 16px rgba(75, 91, 190, .22);
+    }
+
+    #online-payment-section .pay-btn {
+        display: inline-flex !important;
+        width: auto !important;
+        min-width: 175px;
+        min-height: 51px;
+        padding: 14px 25px;
+        border-radius: 12px;
+        font-size: 14px;
+        white-space: nowrap;
+        flex: none;
+    }
+
+    #online-payment-section .pay-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 9px 20px rgba(75, 91, 190, .28);
+        filter: none;
+    }
+
+    .history-btn {
+        background: linear-gradient(120deg, #6741a2, #9164cb);
+        color: white;
+        box-shadow: 0 5px 13px rgba(103,65,162,.17);
+    }
+
+    .fees-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 14px;
+        flex-wrap: wrap;
+        margin: 25px 0;
+    }
+
+    .fees-message {
+        padding: 13px 16px;
+        margin-bottom: 12px;
+        border-radius: 11px;
+        background: #edf5ff;
+        color: #315b91;
+        border: 1px solid #dce9f9;
+    }
+
+    .fee-note {
+        color: #8995a5;
+        font-size: 12px;
+        line-height: 1.7;
+        margin-top: 17px;
+    }
+
+    .payment-section .fee-note {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        color: #7c8aa3;
+        font-size: 12px;
+        margin-top: 17px;
+    }
+
+    .fully-paid {
+        color: #16834b;
+        background: #edfaf3;
+        border: 1px solid #d4efdf;
+        border-radius: 13px;
+        padding: 18px;
+        font-weight: 700;
+    }
+
+    .payment-section .fully-paid {
+        background: #edfaf3;
+        border: 1px solid #ccebd9;
+        border-radius: 13px;
+        padding: 19px;
+        color: #16834b;
+    }
+
+    @media (max-width: 800px) {
+        .fee-summary-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 600px) {
+        .fees-page {
+            padding: 12px;
+            margin: 12px auto;
+        }
+
+        .fees-hero {
+            padding: 25px 21px;
+            border-radius: 17px;
+        }
+
+        .fees-hero h1 {
+            font-size: 26px;
+        }
+
+        .fees-section {
+            padding: 18px;
+            border-radius: 15px;
+        }
+
+        .section-heading h2 {
+            font-size: 17px;
+        }
+
+        .fee-summary-grid {
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .fee-card {
+            padding: 19px;
+        }
+
+        .fee-card-value {
+            font-size: 23px;
+        }
+
+        #online-payment-section .payment-form {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 15px;
+        }
+
+        #online-payment-section .payment-field {
+            width: 100%;
+        }
+
+        #online-payment-section .payment-field label {
+            white-space: normal;
+        }
+
+        #online-payment-section .pay-btn {
+            width: 100% !important;
+            min-width: 0;
+            box-sizing: border-box;
+        }
+
+        .maximum-payable {
+            max-width: 100%;
+            box-sizing: border-box;
+            flex-wrap: wrap;
+        }
+
+        .fees-actions {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .fees-actions .fees-btn {
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .fees-table {
+            min-width: 690px;
+        }
+    }
+</style>
+
+<div class="fees-page">
+
+    <!-- Top-left Dashboard Button -->
+    <a href="{% url 'dashboard' %}" class="fees-back">
+        <span>←</span> Back to Dashboard
+    </a>
+
+    <!-- Page Header -->
+    <div class="fees-hero">
+        <div class="fees-hero-content">
+            <h1>My Fee Details</h1>
+            <p>View your academic fees, track payments and manage your fee account.</p>
+
+            {% if fee_records %}
+                <div class="student-id">
+                    Student ID: {{ fee_records.0.student.student_id }}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Messages -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="fees-message {{ message.tags }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    {% if fee_records %}
+
+        <!-- Overall Fee Summary -->
+        <section class="fees-section">
+            <div class="section-heading">
+                <div class="section-icon">₹</div>
+                <div>
+                    <h2>Overall Fee Summary</h2>
+                    <p>Your complete course fee overview</p>
+                </div>
+            </div>
+
+            <div class="fee-summary-grid">
+
+                <div class="fee-card total">
+                    <span class="fee-card-label">Total Course Fee</span>
+                    <div class="fee-card-value">
+                        ₹<span id="total-fee">{{ total_fee|floatformat:2 }}</span>
+                    </div>
+                    <div class="fee-card-decoration"></div>
+                </div>
+
+                <div class="fee-card paid">
+                    <span class="fee-card-label">Total Paid</span>
+                    <div class="fee-card-value">
+                        ₹<span id="paid-amount">{{ total_paid|floatformat:2 }}</span>
+                    </div>
+                    <div class="fee-card-decoration"></div>
+                </div>
+
+                <div class="fee-card pending">
+                    <span class="fee-card-label">Total Pending</span>
+                    <div class="fee-card-value">
+                        ₹<span id="pending-amount">{{ total_pending|floatformat:2 }}</span>
+                    </div>
+                    <div class="fee-card-decoration"></div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Academic Year Fee Details -->
+        <section class="fees-section">
+            <div class="section-heading">
+                <div class="section-icon">▤</div>
+                <div>
+                    <h2>Academic Year Fee Details</h2>
+                    <p>Year-wise breakdown of your academic fees</p>
+                </div>
+            </div>
+
+            <div class="fees-table-wrap">
+                <table class="fees-table">
+                    <thead>
+                        <tr>
+                            <th>Course Year</th>
+                            <th>Total Fee</th>
+                            <th>Paid</th>
+                            <th>Pending</th>
+                            <th>Due Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="year-wise-fees">
+                        {% for record in fee_records %}
+                            <tr>
+                                <td>{{ record.academic_year_name }}</td>
+                                <td>₹{{ record.total_fee|floatformat:2 }}</td>
+                                <td>₹{{ record.paid_amount|floatformat:2 }}</td>
+                                <td>₹{{ record.pending_amount|floatformat:2 }}</td>
+                                <td>
+                                    {% if record.pending_amount <= 0 %}
+                                        —
+                                    {% elif record.due_date %}
+                                        {{ record.due_date|date:"d M Y" }}
+                                    {% else %}
+                                        Not assigned
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="fee-status">
+                                        {{ record.payment_status }}
+                                    </span>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Online Payment Section -->
+        <section class="fees-section payment-section" id="online-payment-section">
+
+            {% if payable_pending > 0 %}
+
+                <div class="section-heading">
+                    <div class="section-icon">↗</div>
+                    <div>
+                        <h2>Pay Your Fees Online</h2>
+                        <p>Make a partial payment or pay multiple academic years in advance</p>
+                    </div>
+                </div>
+
+                <div class="maximum-payable">
+                    <span>Maximum Payable:</span>
+                    ₹<span id="maximum-payable">{{ payable_pending|floatformat:2 }}</span>
+                </div>
+
+                <form method="POST" action="{% url 'demo_fee_payment' %}" class="payment-form">
+                    {% csrf_token %}
+
+                    <div class="payment-field">
+                        <label for="amount">Enter Payment Amount (₹)</label>
+                        <input
+                            type="number"
+                            id="amount"
+                            name="amount"
+                            min="0.01"
+                            max="{{ payable_pending }}"
+                            step="0.01"
+                            placeholder="Enter amount"
+                            required
+                        >
+                    </div>
+
+                    <button type="submit" class="fees-btn pay-btn">
+                        Pay Now (Demo) →
+                    </button>
+                </form>
+
+                <p class="fee-note">
+                    <span>🔒</span>
+                    Demo payment only. No real money will be transferred.
+                </p>
+
+            {% else %}
+
+                <div class="fully-paid">
+                    ✓ Your assigned current and future fees are fully paid.
+                </div>
+
+            {% endif %}
+
+        </section>
+
+        <!-- Payment History Button -->
+        <div class="fees-actions">
+            <a href="{% url 'payment_history' %}" class="fees-btn history-btn">
+                View Payment History →
+            </a>
+        </div>
+
+        <p class="fee-note" id="live-update-message">
+            Fee information updates automatically.
+        </p>
+
+    {% else %}
+
+        <section class="fees-section">
+            <h2>Fee Details Not Available</h2>
+            <p>Your fee details have not been assigned yet.</p>
+        </section>
+
+    {% endif %}
+
+    <!-- Cash Payment Information -->
+    <section class="fees-section">
+        <div class="section-heading">
+            <div class="section-icon">▣</div>
+            <div>
+                <h2>Cash Payment Information</h2>
+                <p>Information about offline fee payments</p>
+            </div>
+        </div>
+
+        <p class="payment-description">
+            Pay the management directly. The administrator will record and
+            confirm the payment in your fee account.
+        </p>
+    </section>
+
+</div>
+
+<!-- Live Fee Updates -->
+{% if fee_records %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const statusUrl = "{% url 'student_fee_status' %}";
+
+    const totalFee = document.getElementById("total-fee");
+    const paidAmount = document.getElementById("paid-amount");
+    const pendingAmount = document.getElementById("pending-amount");
+    const maximumPayable = document.getElementById("maximum-payable");
+    const paymentSection = document.getElementById("online-payment-section");
+    const yearWiseBody = document.getElementById("year-wise-fees");
+    const updateMessage = document.getElementById("live-update-message");
+
+    function formatAmount(value) {
+        return Number(value || 0).toFixed(2);
+    }
+
+    function addCell(row, value) {
+        const cell = document.createElement("td");
+        cell.textContent = value ?? "—";
+        row.appendChild(cell);
+    }
+
+    function refreshYearWiseFees(records) {
+        yearWiseBody.replaceChildren();
+
+        records.sort(function (a, b) {
+            return Number(a.academic_year) - Number(b.academic_year);
+        });
+
+        records.forEach(function (record) {
+            const row = document.createElement("tr");
+
+            addCell(row, record.academic_year_name);
+            addCell(row, "₹" + formatAmount(record.total_fee));
+            addCell(row, "₹" + formatAmount(record.paid_amount));
+            addCell(row, "₹" + formatAmount(record.pending_amount));
+
+            if (Number(record.pending_amount) <= 0) {
+                addCell(row, "—");
+            } else {
+                addCell(row, record.due_date || "Not assigned");
+            }
+
+            const statusCell = document.createElement("td");
+            const status = document.createElement("span");
+
+            status.className = "fee-status";
+            status.textContent = record.payment_status;
+
+            statusCell.appendChild(status);
+            row.appendChild(statusCell);
+
+            yearWiseBody.appendChild(row);
+        });
+    }
+
+    async function refreshFeeDetails() {
+        try {
+            const response = await fetch(statusUrl, {
+                method: "GET",
+                headers: {
+                    "X-Requested-With": "XMLHttpRequest"
+                },
+                credentials: "same-origin"
+            });
+
+            if (!response.ok) {
+                throw new Error("Unable to refresh fee information.");
+            }
+
+            const data = await response.json();
+
+            if (!data.has_fee_record) {
+                updateMessage.textContent =
+                    "Fee details have not been assigned yet.";
+                return;
+            }
+
+            totalFee.textContent = formatAmount(data.total_fee);
+            paidAmount.textContent = formatAmount(data.paid_amount);
+            pendingAmount.textContent = formatAmount(data.pending_amount);
+
+            if (maximumPayable) {
+                maximumPayable.textContent =
+                    formatAmount(data.payable_pending);
+            }
+
+            const amountInput = document.getElementById("amount");
+
+            if (amountInput) {
+                amountInput.max = data.payable_pending;
+            }
+
+            if (Number(data.payable_pending) <= 0 &&
+                paymentSection.querySelector("form")) {
+
+                paymentSection.innerHTML =
+                    '<div class="fully-paid">✓ Your assigned current and future fees are fully paid.</div>';
+            }
+
+            refreshYearWiseFees(data.year_wise_fees || []);
+
+            updateMessage.textContent =
+                "Last updated: " + new Date().toLocaleTimeString();
+
+        } catch (error) {
+            updateMessage.textContent =
+                "Live update temporarily unavailable. Your saved payment information is unchanged.";
+        }
+    }
+
+    refreshFeeDetails();
+    setInterval(refreshFeeDetails, 5000);
+
+});
+</script>
+{% endif %}
+
+{% endblock %}

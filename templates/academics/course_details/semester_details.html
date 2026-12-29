@@ -1,0 +1,668 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ page_heading }} | Campus Portal{% endblock %}
+
+{% block content %}
+
+<style>
+    .course-detail-page {
+        max-width: 1300px;
+        margin: 0 auto;
+        padding: 25px 18px 45px;
+    }
+
+    /* BACK BUTTON */
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        padding: 11px 18px;
+        margin-bottom: 22px;
+        background: #fff;
+        border: 1px solid #dce6f2;
+        border-radius: 11px;
+        color: #315d94;
+        font-size: 13px;
+        font-weight: 750;
+        text-decoration: none;
+        transition: all .25s ease;
+        box-shadow: 0 3px 10px rgba(30, 60, 100, .035);
+    }
+
+    .back-link:hover {
+        background: #edf4ff;
+        border-color: #a9c8ed;
+        color: #205b9b;
+        transform: translateX(-4px);
+    }
+
+    /* PAGE HEADER */
+    .detail-header {
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(125deg, #173b70, #2869ad, #5597d6);
+        color: white;
+        padding: 34px;
+        border-radius: 20px;
+        margin-bottom: 26px;
+        box-shadow: 0 10px 28px rgba(35, 91, 155, .16);
+    }
+
+    .detail-header::after {
+        content: "";
+        position: absolute;
+        width: 220px;
+        height: 220px;
+        right: -65px;
+        top: -95px;
+        border-radius: 50%;
+        background: rgba(255,255,255,.08);
+    }
+
+    .detail-header::before {
+        content: "";
+        position: absolute;
+        width: 140px;
+        height: 140px;
+        right: 105px;
+        bottom: -100px;
+        border-radius: 50%;
+        background: rgba(255,255,255,.06);
+    }
+
+    .header-content {
+        position: relative;
+        z-index: 1;
+    }
+
+    .header-label {
+        display: inline-block;
+        padding: 6px 12px;
+        margin-bottom: 13px;
+        border: 1px solid rgba(255,255,255,.25);
+        border-radius: 30px;
+        background: rgba(255,255,255,.13);
+        color: #eaf3ff;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: .7px;
+        text-transform: uppercase;
+    }
+
+    .detail-header h2 {
+        font-size: 28px;
+        font-weight: 850;
+        margin: 0 0 10px;
+        letter-spacing: -.4px;
+    }
+
+    .detail-header p {
+        color: #e5efff;
+        margin: 0;
+        font-size: 14px;
+    }
+
+    .detail-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 22px;
+    }
+
+    .meta-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        background: rgba(255,255,255,.15);
+        border: 1px solid rgba(255,255,255,.23);
+        padding: 9px 14px;
+        border-radius: 30px;
+        color: white;
+        font-size: 12px;
+        font-weight: 750;
+    }
+
+    /* SEMESTER SECTION */
+    .semester-block {
+        background: #fff;
+        border: 1px solid #e5ebf3;
+        border-radius: 18px;
+        padding: 25px;
+        margin-bottom: 24px;
+        box-shadow: 0 5px 20px rgba(30, 60, 100, .045);
+        transition: box-shadow .25s ease;
+    }
+
+    .semester-block:hover {
+        box-shadow: 0 9px 25px rgba(30, 60, 100, .075);
+    }
+
+    .semester-block-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 14px;
+        padding-bottom: 18px;
+        margin-bottom: 19px;
+        border-bottom: 1px solid #edf1f6;
+    }
+
+    .semester-title-group {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+    }
+
+    .semester-icon {
+        width: 45px;
+        height: 45px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        border-radius: 13px;
+        background: #eaf2ff;
+        color: #2865a9;
+        font-size: 20px;
+        font-weight: 900;
+    }
+
+    .semester-block-heading h3 {
+        color: #294b77;
+        font-size: 19px;
+        font-weight: 850;
+        margin: 0;
+    }
+
+    .semester-subtitle {
+        color: #91a0b2;
+        font-size: 12px;
+        margin: 5px 0 0;
+    }
+
+    .subject-count {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #edf4ff;
+        color: #2863a4;
+        padding: 8px 14px;
+        border: 1px solid #dceaff;
+        border-radius: 30px;
+        font-size: 11px;
+        font-weight: 850;
+        white-space: nowrap;
+    }
+
+    /* TABLE */
+    .subject-table-wrap {
+        width: 100%;
+        overflow-x: auto;
+        border: 1px solid #e5ebf3;
+        border-radius: 13px;
+        background: #fff;
+    }
+
+    .subject-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        font-size: 13px;
+        margin: 0;
+    }
+
+    .subject-table th {
+        padding: 15px 14px;
+        background: #edf3fb;
+        color: #31547e;
+        font-weight: 850;
+        text-align: center;
+        white-space: nowrap;
+        border-bottom: 1px solid #dfe8f3;
+    }
+
+    .subject-table th:first-child {
+        border-top-left-radius: 12px;
+    }
+
+    .subject-table th:last-child {
+        border-top-right-radius: 12px;
+    }
+
+    .subject-table td {
+        padding: 15px 14px;
+        color: #536176;
+        border-bottom: 1px solid #edf1f6;
+        vertical-align: middle;
+        text-align: center;
+    }
+
+    .subject-table tbody tr {
+        transition: background .18s ease;
+    }
+
+    .subject-table tbody tr:hover {
+        background: #f4f8ff;
+    }
+
+    .subject-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .subject-table td:first-child,
+    .subject-table td:nth-child(2) {
+        text-align: left;
+    }
+
+    .subject-code {
+        display: inline-block;
+        color: #2864a7;
+        font-weight: 850;
+        white-space: nowrap;
+        background: #edf4ff;
+        padding: 6px 9px;
+        border-radius: 7px;
+    }
+
+    .subject-name {
+        display: inline-block;
+        color: #2d405a;
+        font-weight: 700;
+        min-width: 200px;
+        line-height: 1.5;
+    }
+
+    .subject-tag {
+        display: inline-block;
+        padding: 6px 11px;
+        background: #f0f4fa;
+        color: #536983;
+        border: 1px solid #e6ecf4;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 750;
+        white-space: nowrap;
+    }
+
+    /* EMPTY STATE */
+    .empty-subjects {
+        padding: 55px 20px;
+        text-align: center;
+        color: #7e8b9e;
+        background: #fff;
+        border: 1px solid #e7edf5;
+        border-radius: 17px;
+        box-shadow: 0 5px 20px rgba(30, 60, 100, .04);
+    }
+
+    .empty-icon {
+        width: 65px;
+        height: 65px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 16px;
+        background: #edf4ff;
+        color: #5283bb;
+        border-radius: 18px;
+        font-size: 27px;
+    }
+
+    .empty-subjects h5 {
+        color: #354f70;
+        font-size: 18px;
+        font-weight: 850;
+        margin-bottom: 8px;
+    }
+
+    .empty-subjects p {
+        font-size: 13px;
+        color: #8996a8;
+    }
+
+    /* RESPONSIVE */
+    @media(max-width: 768px) {
+        .detail-header {
+            padding: 27px 22px;
+        }
+
+        .detail-header h2 {
+            font-size: 24px;
+        }
+
+        .semester-block {
+            padding: 19px;
+        }
+
+        .semester-block-heading h3 {
+            font-size: 17px;
+        }
+
+        .subject-table {
+            min-width: 950px;
+        }
+    }
+
+    @media(max-width: 576px) {
+        .course-detail-page {
+            padding: 15px 10px 30px;
+        }
+
+        .detail-header {
+            padding: 24px 18px;
+            border-radius: 15px;
+        }
+
+        .detail-header h2 {
+            font-size: 21px;
+        }
+
+        .detail-header p {
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .detail-meta {
+            gap: 8px;
+            margin-top: 17px;
+        }
+
+        .meta-item {
+            font-size: 10px;
+            padding: 8px 11px;
+        }
+
+        .semester-block {
+            padding: 15px;
+            border-radius: 14px;
+        }
+
+        .semester-block-heading {
+            align-items: flex-start;
+        }
+
+        .semester-icon {
+            width: 39px;
+            height: 39px;
+        }
+
+        .semester-block-heading h3 {
+            font-size: 16px;
+        }
+
+        .subject-count {
+            font-size: 10px;
+        }
+
+        .subject-table {
+            min-width: 950px;
+        }
+
+        .back-link {
+            margin-bottom: 16px;
+        }
+    }
+</style>
+
+<div class="course-detail-page">
+
+    <!-- BACK BUTTON -->
+
+    <a
+        href="{% url 'academics:course_details' %}?department={{ selected_department|urlencode }}"
+        class="back-link"
+    >
+        <span>←</span> Back to Semester Selection
+    </a>
+
+    <!-- PAGE HEADER -->
+
+    <div class="detail-header">
+
+        <div class="header-content">
+
+            <span class="header-label">R23 Academic Curriculum</span>
+
+            <h2>{{ page_heading }}</h2>
+
+            <p>
+                Complete R23 subject details for your selected department.
+            </p>
+
+            <div class="detail-meta">
+
+                <span class="meta-item">
+                    Department: {{ selected_department }}
+                </span>
+
+                <span class="meta-item">
+                    {% if selected_semester == "all" %}
+                        All 8 Semesters
+                    {% else %}
+                        Semester {{ selected_semester }}
+                    {% endif %}
+                </span>
+
+                <span class="meta-item">
+                    Total Subjects: {{ total_subjects }}
+                </span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    {% if subjects %}
+
+        {% if selected_semester == "all" %}
+
+            {% regroup subjects by semester as semester_groups %}
+
+            {% for group in semester_groups %}
+
+                <section class="semester-block">
+
+                    <div class="semester-block-heading">
+
+                        <div class="semester-title-group">
+
+                            <div class="semester-icon">
+                                {{ group.grouper }}
+                            </div>
+
+                            <div>
+                                <h3>Semester {{ group.grouper }}</h3>
+                                <p class="semester-subtitle">
+                                    Subject details and academic credits
+                                </p>
+                            </div>
+
+                        </div>
+
+                        <span class="subject-count">
+                            {{ group.list|length }} Subjects
+                        </span>
+
+                    </div>
+
+                    <div class="subject-table-wrap">
+
+                        <table class="subject-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Subject Code</th>
+                                    <th>Subject Name</th>
+                                    <th>Credits</th>
+                                    <th>Type</th>
+                                    <th>Category</th>
+                                    <th>Elective Group</th>
+                                    <th>Source</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                {% for subject in group.list %}
+
+                                    <tr>
+                                        <td>
+                                            <span class="subject-code">
+                                                {{ subject.subject_code }}
+                                            </span>
+                                        </td>
+
+                                        <td>
+                                            <span class="subject-name">
+                                                {{ subject.subject_name }}
+                                            </span>
+                                        </td>
+
+                                        <td>{{ subject.credits }}</td>
+
+                                        <td>
+                                            <span class="subject-tag">
+                                                {{ subject.get_subject_type_display }}
+                                            </span>
+                                        </td>
+
+                                        <td>
+                                            {{ subject.get_course_category_display }}
+                                        </td>
+
+                                        <td>
+                                            {{ subject.elective_group|default:"-" }}
+                                        </td>
+
+                                        <td>
+                                            {{ subject.get_source_status_display }}
+                                        </td>
+                                    </tr>
+
+                                {% endfor %}
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </section>
+
+            {% endfor %}
+
+        {% else %}
+
+            <section class="semester-block">
+
+                <div class="semester-block-heading">
+
+                    <div class="semester-title-group">
+
+                        <div class="semester-icon">
+                            {{ selected_semester }}
+                        </div>
+
+                        <div>
+                            <h3>Semester {{ selected_semester }} Subjects</h3>
+                            <p class="semester-subtitle">
+                                Subject details and academic credits
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <span class="subject-count">
+                        {{ total_subjects }} Subjects
+                    </span>
+
+                </div>
+
+                <div class="subject-table-wrap">
+
+                    <table class="subject-table">
+
+                        <thead>
+                            <tr>
+                                <th>Subject Code</th>
+                                <th>Subject Name</th>
+                                <th>Credits</th>
+                                <th>Type</th>
+                                <th>Category</th>
+                                <th>Elective Group</th>
+                                <th>Source</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for subject in subjects %}
+
+                                <tr>
+                                    <td>
+                                        <span class="subject-code">
+                                            {{ subject.subject_code }}
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <span class="subject-name">
+                                            {{ subject.subject_name }}
+                                        </span>
+                                    </td>
+
+                                    <td>{{ subject.credits }}</td>
+
+                                    <td>
+                                        <span class="subject-tag">
+                                            {{ subject.get_subject_type_display }}
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        {{ subject.get_course_category_display }}
+                                    </td>
+
+                                    <td>
+                                        {{ subject.elective_group|default:"-" }}
+                                    </td>
+
+                                    <td>
+                                        {{ subject.get_source_status_display }}
+                                    </td>
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+        {% endif %}
+
+    {% else %}
+
+        <div class="empty-subjects">
+
+            <div class="empty-icon">▤</div>
+
+            <h5>No Subjects Found</h5>
+
+            <p class="mb-0">
+                No active R23 subjects are available for this selection.
+            </p>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

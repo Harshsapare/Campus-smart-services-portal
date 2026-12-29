@@ -3,16 +3,16 @@
 {% block content %}
 
 <style>
-/* ==========================================
+/* =====================================================
    CAMPUS SMART SERVICES - STUDENT DASHBOARD
-========================================== */
+   ===================================================== */
 
 .student-dashboard {
     width: 100%;
-    max-width: none;
-    margin: 0;
-    padding: 28px clamp(18px, 3.5vw, 60px) 55px;
-    color: #24324b;
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 30px clamp(16px, 3vw, 42px) 55px;
+    color: #26344d;
     font-family: inherit;
     box-sizing: border-box;
 }
@@ -23,15 +23,9 @@
     box-sizing: border-box;
 }
 
-.student-dashboard a,
-.student-dashboard a:hover,
-.student-dashboard a:focus,
-.student-dashboard a:active {
-    text-decoration: none !important;
-}
-
 .student-dashboard a {
     color: inherit;
+    text-decoration: none !important;
 }
 
 /* WELCOME BANNER */
@@ -42,96 +36,159 @@
     align-items: center;
     justify-content: space-between;
     gap: 25px;
-    min-height: 175px;
-    padding: 35px 38px;
-    margin-bottom: 34px;
+    min-height: 205px;
+    padding: 42px 45px;
+    margin-bottom: 38px;
     overflow: hidden;
-    color: #ffffff;
-    background: linear-gradient(115deg, #172554 0%, #1d4ed8 55%, #3b82f6 100%);
-    border: none;
-    border-radius: 20px;
-    box-shadow: 0 12px 30px rgba(37, 99, 235, 0.16);
+    color: #fff;
+    background: linear-gradient(115deg, #14234b 0%, #1e40af 52%, #3b82f6 100%);
+    border-radius: 22px;
+    box-shadow: 0 14px 35px rgba(30, 64, 175, .17);
 }
 
 .student-welcome::before,
 .student-welcome::after {
     content: "";
     position: absolute;
-    border: 1px solid rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,.13);
     border-radius: 50%;
     pointer-events: none;
 }
 
 .student-welcome::before {
-    width: 260px;
-    height: 260px;
-    right: 8%;
-    top: -165px;
+    width: 310px;
+    height: 310px;
+    right: 7%;
+    top: -190px;
 }
 
 .student-welcome::after {
-    width: 180px;
-    height: 180px;
-    right: 17%;
-    bottom: -130px;
+    width: 230px;
+    height: 230px;
+    right: 20%;
+    bottom: -175px;
 }
 
 .welcome-content {
     position: relative;
     z-index: 1;
+    max-width: 750px;
 }
 
 .welcome-label {
-    margin: 0 0 10px;
+    margin: 0 0 13px;
     color: #bfdbfe;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 800;
-    letter-spacing: 2px;
+    letter-spacing: 2.2px;
 }
 
 .student-welcome h1 {
-    margin: 0 0 10px;
-    color: #ffffff;
-    font-size: clamp(25px, 3vw, 34px);
+    margin: 0 0 12px;
+    color: #fff;
+    font-size: clamp(27px, 3vw, 37px);
     font-weight: 800;
-    letter-spacing: -0.7px;
+    letter-spacing: -.8px;
 }
 
-.student-welcome p {
+.student-welcome p:last-child {
     margin: 0;
     color: #dbeafe;
     font-size: 14px;
-    line-height: 1.7;
+    line-height: 1.8;
 }
 
-.welcome-profile {
+/* NOTIFICATION CENTRE BUTTON */
+
+.notification-centre-link {
     position: relative;
     z-index: 2;
-    display: inline-flex;
+    display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 13px;
     flex-shrink: 0;
-    padding: 13px 21px;
-    color: #1e40af !important;
-    background: #ffffff;
-    border: 1px solid rgba(255,255,255,0.5);
-    border-radius: 10px;
-    font-size: 13px;
-    font-weight: 750;
-    transition: all 0.25s ease;
+    min-width: 205px;
+    padding: 15px 18px;
+    color: #fff !important;
+    background: rgba(255,255,255,.13);
+    border: 1px solid rgba(255,255,255,.28);
+    border-radius: 14px;
+    backdrop-filter: blur(8px);
+    transition: background .22s ease, transform .22s ease, box-shadow .22s ease;
 }
 
-.welcome-profile:hover {
-    color: #1d4ed8 !important;
-    background: #eff6ff;
+.notification-centre-link:hover {
+    color: #fff !important;
+    background: rgba(255,255,255,.23);
     transform: translateY(-3px);
-    box-shadow: 0 7px 18px rgba(0,0,0,0.12);
+    box-shadow: 0 8px 20px rgba(0,0,0,.13);
+}
+
+.notification-centre-icon {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 43px;
+    height: 43px;
+    flex-shrink: 0;
+    color: #fff;
+    background: rgba(255,255,255,.17);
+    border-radius: 12px;
+    font-size: 22px;
+}
+
+.notification-centre-icon.has-unread::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 9px;
+    height: 9px;
+    background: #fbbf24;
+    border: 2px solid #1e40af;
+    border-radius: 50%;
+}
+
+.notification-centre-text {
+    min-width: 0;
+}
+
+.notification-centre-text strong {
+    display: block;
+    margin-bottom: 5px;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.notification-centre-text span {
+    display: block;
+    color: #dbeafe;
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+.notification-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 19px;
+    height: 19px;
+    margin-left: 4px;
+    padding: 0 5px;
+    color: #172554;
+    background: #fbbf24;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 900;
 }
 
 /* SECTION HEADINGS */
 
 .student-section {
-    margin-bottom: 38px;
+    margin-bottom: 39px;
 }
 
 .student-section-heading {
@@ -139,7 +196,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 15px;
-    margin-bottom: 18px;
+    margin-bottom: 19px;
 }
 
 .student-section-heading h2 {
@@ -149,7 +206,7 @@
     color: #172554;
     font-size: 21px;
     font-weight: 800;
-    letter-spacing: -0.35px;
+    letter-spacing: -.3px;
 }
 
 .student-section-heading h2::before {
@@ -165,27 +222,27 @@
 
 .student-section-heading p {
     margin: 7px 0 0 14px;
-    color: #7b879b;
+    color: #8490a3;
     font-size: 12px;
-    line-height: 1.5;
+    line-height: 1.6;
 }
 
 .student-section-heading > a {
     color: #2563eb !important;
-    font-size: 13px;
-    font-weight: 750;
+    font-size: 12px;
+    font-weight: 800;
 }
 
 .student-section-heading > a:hover {
     color: #1e40af !important;
 }
 
-/* IMPORTANT FOR YOU */
+/* ESSENTIAL STUDENT SERVICES */
 
 .important-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 19px;
+    gap: 18px;
 }
 
 .important-card {
@@ -197,30 +254,29 @@
     min-height: 190px;
     padding: 23px;
     overflow: hidden;
-    background: #ffffff;
-    border: 1px solid #e9edf4;
-    border-radius: 16px;
-    box-shadow: 0 4px 15px rgba(31, 45, 75, 0.045);
-    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    background: #fff;
+    border: 1px solid #e8edf5;
+    border-radius: 17px;
+    box-shadow: 0 4px 15px rgba(31,45,75,.045);
+    transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
 }
 
 .important-card::after {
     content: "";
     position: absolute;
-    width: 115px;
-    height: 115px;
-    right: -48px;
-    bottom: -67px;
+    width: 125px;
+    height: 125px;
+    right: -55px;
+    bottom: -75px;
     border-radius: 50%;
-    background: var(--card-soft);
-    opacity: 0.9;
-    pointer-events: none;
+    background: var(--soft);
+    opacity: .9;
 }
 
 .important-card:hover {
     transform: translateY(-5px);
-    border-color: var(--card-color);
-    box-shadow: 0 13px 28px rgba(31, 45, 75, 0.10);
+    border-color: var(--accent);
+    box-shadow: 0 13px 28px rgba(31,45,75,.10);
 }
 
 .important-icon {
@@ -229,10 +285,10 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 45px;
-    height: 45px;
+    width: 46px;
+    height: 46px;
     margin-bottom: 17px;
-    background: var(--card-soft);
+    background: var(--soft);
     border-radius: 13px;
     font-size: 21px;
 }
@@ -242,7 +298,7 @@
     z-index: 1;
     margin: 0 0 8px;
     color: #263653;
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 800;
 }
 
@@ -252,100 +308,99 @@
     margin: 0 0 17px;
     color: #7b879b;
     font-size: 12px;
-    line-height: 1.65;
+    line-height: 1.7;
 }
 
-.important-card span {
+.important-card > span {
     position: relative;
     z-index: 1;
     margin-top: auto;
-    color: var(--card-color) !important;
-    font-size: 12px !important;
-    font-weight: 800 !important;
-    transition: transform 0.2s ease;
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 800;
+    transition: transform .2s ease;
 }
 
-.important-card:hover span {
+.important-card:hover > span {
     transform: translateX(4px);
 }
 
 .theme-blue {
-    --card-color: #2563eb;
-    --card-soft: #eff6ff;
+    --accent: #2563eb;
+    --soft: #eff6ff;
 }
 
 .theme-green {
-    --card-color: #059669;
-    --card-soft: #ecfdf5;
+    --accent: #059669;
+    --soft: #ecfdf5;
 }
 
 .theme-orange {
-    --card-color: #ea580c;
-    --card-soft: #fff7ed;
+    --accent: #ea580c;
+    --soft: #fff7ed;
 }
 
 .theme-purple {
-    --card-color: #7c3aed;
-    --card-soft: #f5f3ff;
+    --accent: #7c3aed;
+    --soft: #f5f3ff;
 }
 
 .theme-red {
-    --card-color: #dc4c64;
-    --card-soft: #fff1f2;
+    --accent: #dc4c64;
+    --soft: #fff1f2;
 }
 
-/* ACADEMIC AND CAMPUS SERVICE CARDS */
+/* CAMPUS SERVICES */
 
 .service-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 17px;
+    gap: 16px;
 }
 
 .service-card {
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 15px;
     min-width: 0;
-    min-height: 112px;
-    padding: 21px;
-    background: #ffffff;
-    border: 1px solid #e9edf4;
+    min-height: 105px;
+    padding: 19px;
+    background: #fff;
+    border: 1px solid #e8edf5;
     border-radius: 15px;
-    box-shadow: 0 4px 14px rgba(31,45,75,0.04);
-    transition: all 0.25s ease;
+    box-shadow: 0 3px 13px rgba(31,45,75,.035);
+    transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
 }
 
 .service-card:hover {
     transform: translateY(-4px);
     border-color: #bfdbfe;
-    box-shadow: 0 11px 24px rgba(31,45,75,0.09);
-    background: #fcfdff;
+    box-shadow: 0 10px 23px rgba(31,45,75,.085);
 }
 
 .service-icon {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 48px;
-    height: 48px;
+    width: 47px;
+    height: 47px;
     flex-shrink: 0;
     background: #eff6ff;
     border-radius: 13px;
-    font-size: 22px;
+    font-size: 21px;
 }
 
 .service-card h3 {
-    margin: 0 0 7px;
+    margin: 0 0 6px;
     color: #263653;
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 800;
 }
 
 .service-card p {
     margin: 0;
-    color: #7b879b;
-    font-size: 12px;
+    color: #8490a3;
+    font-size: 11px;
     line-height: 1.6;
 }
 
@@ -354,16 +409,16 @@
 .activity-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 19px;
+    gap: 18px;
 }
 
 .activity-section {
     min-width: 0;
-    padding: 23px;
-    background: #ffffff;
-    border: 1px solid #e9edf4;
+    padding: 22px;
+    background: #fff;
+    border: 1px solid #e8edf5;
     border-radius: 16px;
-    box-shadow: 0 4px 15px rgba(31,45,75,0.045);
+    box-shadow: 0 4px 15px rgba(31,45,75,.04);
 }
 
 .activity-heading {
@@ -371,22 +426,22 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    margin-bottom: 13px;
-    padding-bottom: 15px;
+    margin-bottom: 10px;
+    padding-bottom: 14px;
     border-bottom: 1px solid #edf0f5;
 }
 
 .activity-heading h2 {
     margin: 0;
     color: #263653;
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 800;
 }
 
 .activity-heading a {
     color: #2563eb !important;
-    font-size: 12px;
-    font-weight: 750;
+    font-size: 11px;
+    font-weight: 800;
 }
 
 .activity-item {
@@ -394,7 +449,7 @@
     justify-content: space-between;
     align-items: center;
     gap: 12px;
-    padding: 14px 0;
+    padding: 13px 0;
     border-bottom: 1px solid #f0f2f6;
 }
 
@@ -409,7 +464,7 @@
 .activity-info h3 {
     margin: 0 0 5px;
     color: #334155;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 750;
     overflow-wrap: anywhere;
 }
@@ -417,13 +472,13 @@
 .activity-info p {
     margin: 0;
     color: #94a3b8;
-    font-size: 11px;
+    font-size: 10px;
     line-height: 1.5;
 }
 
 .activity-status {
     flex-shrink: 0;
-    padding: 7px 11px;
+    padding: 6px 10px;
     color: #475569;
     background: #f1f5f9;
     border-radius: 7px;
@@ -437,7 +492,7 @@
 }
 
 .empty-activity {
-    padding: 24px 15px;
+    padding: 23px 14px;
     text-align: center;
     background: #f8fafc;
     border: 1px dashed #d8e0eb;
@@ -447,27 +502,27 @@
 .empty-activity p {
     margin: 0 0 10px;
     color: #7b879b;
-    font-size: 12px;
+    font-size: 11px;
 }
 
 .empty-activity a {
     color: #2563eb !important;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 800;
 }
 
 /* LATEST NOTICES */
 
 .notice-container {
-    padding: 10px 23px;
-    background: #ffffff;
-    border: 1px solid #e9edf4;
+    padding: 8px 23px;
+    background: #fff;
+    border: 1px solid #e8edf5;
     border-radius: 16px;
-    box-shadow: 0 4px 15px rgba(31,45,75,0.045);
+    box-shadow: 0 4px 15px rgba(31,45,75,.04);
 }
 
 .notice-item {
-    padding: 19px 0;
+    padding: 18px 0;
     border-bottom: 1px solid #edf0f5;
 }
 
@@ -478,7 +533,7 @@
 .notice-item h3 {
     margin: 0 0 8px;
     color: #1e40af;
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 800;
 }
 
@@ -491,37 +546,7 @@
 
 .notice-item small {
     color: #94a3b8;
-    font-size: 11px;
-}
-
-/* QUICK ACCESS */
-
-.bottom-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-top: 5px;
-}
-
-.bottom-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 9px;
-    padding: 12px 18px;
-    color: #475569 !important;
-    background: #ffffff;
-    border: 1px solid #e5eaf2;
-    border-radius: 10px;
-    font-size: 12px;
-    font-weight: 750;
-    transition: all 0.2s ease;
-}
-
-.bottom-link:hover {
-    color: #2563eb !important;
-    background: #eff6ff;
-    border-color: #bfdbfe;
-    transform: translateY(-2px);
+    font-size: 10px;
 }
 
 /* NOTIFICATION POPUPS */
@@ -532,23 +557,23 @@
     display: none;
     align-items: center;
     justify-content: center;
-    padding: 20px;
-    background: rgba(15,23,42,0.65);
+    padding: 18px;
+    background: rgba(15,23,42,.62);
     backdrop-filter: blur(5px);
     z-index: 9999;
 }
 
 .notification-popup {
     width: 100%;
-    max-width: 550px;
+    max-width: 540px;
     max-height: 85vh;
     overflow-y: auto;
-    padding: 27px;
+    padding: 26px;
     color: #334155;
-    background: #ffffff;
+    background: #fff;
     border: 1px solid #e5eaf2;
     border-radius: 18px;
-    box-shadow: 0 20px 60px rgba(0,0,0,0.22);
+    box-shadow: 0 20px 60px rgba(0,0,0,.22);
 }
 
 .notification-popup-header {
@@ -556,80 +581,77 @@
     justify-content: space-between;
     align-items: center;
     gap: 12px;
-    margin-bottom: 18px;
+    margin-bottom: 15px;
 }
 
 .notification-popup-header h2 {
     margin: 0;
     color: #172554;
-    font-size: 21px;
+    font-size: 19px;
     font-weight: 800;
 }
 
+.notification-popup > p {
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
 .notification-item {
-    padding: 16px;
-    margin-bottom: 12px;
+    padding: 15px;
+    margin-bottom: 11px;
     background: #f8fafc;
     border: 1px solid #e8edf5;
     border-radius: 11px;
 }
 
 .notification-item h3 {
-    margin: 0 0 8px;
+    margin: 0 0 7px;
     color: #263653;
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 800;
 }
 
 .notification-item p {
-    margin: 0 0 9px;
+    margin: 0 0 8px;
     color: #64748b;
-    font-size: 13px;
+    font-size: 12px;
     line-height: 1.6;
 }
 
 .notification-item small {
     color: #94a3b8;
-    font-size: 11px;
+    font-size: 10px;
 }
 
 .notification-item a {
     display: inline-block;
     margin-top: 9px;
     color: #2563eb !important;
-    font-size: 12px;
-    font-weight: 750;
+    font-size: 11px;
+    font-weight: 800;
 }
 
 .notification-popup-actions {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    margin-top: 20px;
-    flex-wrap: wrap;
+    justify-content: flex-end;
+    margin-top: 18px;
 }
 
 .notification-button {
-    padding: 11px 19px;
-    color: #ffffff;
+    padding: 10px 18px;
+    color: #fff;
     background: #2563eb;
     border: none;
-    border-radius: 9px;
+    border-radius: 8px;
     font-size: 12px;
     font-weight: 800;
     cursor: pointer;
-    transition: 0.2s ease;
+    transition: background .2s ease;
 }
 
 .notification-button:hover {
     background: #1d4ed8;
-}
-
-.notification-history-link {
-    color: #2563eb !important;
-    font-size: 12px;
-    font-weight: 750;
 }
 
 .timetable-popup {
@@ -645,7 +667,7 @@ body.notification-popup-open {
     overflow: hidden;
 }
 
-/* RESPONSIVE DESIGN */
+/* RESPONSIVE */
 
 @media (max-width: 1000px) {
     .important-grid,
@@ -660,18 +682,19 @@ body.notification-popup-open {
     }
 
     .student-welcome {
-        align-items: flex-start;
-        flex-direction: column;
-        padding: 27px 22px;
         min-height: auto;
+        padding: 30px 23px;
+        flex-direction: column;
+        align-items: flex-start;
     }
 
     .student-welcome h1 {
-        font-size: 25px;
+        font-size: 26px;
     }
 
-    .welcome-profile {
-        align-self: flex-start;
+    .notification-centre-link {
+        width: 100%;
+        min-width: 0;
     }
 
     .important-grid,
@@ -681,7 +704,7 @@ body.notification-popup-open {
     }
 
     .important-card {
-        min-height: 170px;
+        min-height: 165px;
     }
 
     .student-section-heading h2 {
@@ -689,20 +712,20 @@ body.notification-popup-open {
     }
 
     .activity-section {
-        padding: 18px;
+        padding: 17px;
     }
 
     .notice-container {
-        padding: 8px 17px;
+        padding: 7px 16px;
     }
 
     .notification-popup {
-        padding: 20px;
+        padding: 19px;
         max-height: 90vh;
     }
 
     .notification-popup-header h2 {
-        font-size: 18px;
+        font-size: 17px;
     }
 }
 
@@ -714,6 +737,7 @@ body.notification-popup-open {
     }
 }
 </style>
+
 
 <!-- TIMETABLE NOTIFICATION POPUP -->
 
@@ -740,18 +764,16 @@ body.notification-popup-open {
         {% endfor %}
 
         <div class="notification-popup-actions">
-            <a href="{% url 'notifications:history' %}" class="notification-history-link">
-                View All Notifications
-            </a>
-
             <form method="POST" action="{% url 'notifications:acknowledge_timetable' %}">
                 {% csrf_token %}
                 <button type="submit" class="notification-button">Got it</button>
             </form>
         </div>
+
     </div>
 </div>
 {% endif %}
+
 
 <!-- GENERAL NOTIFICATION POPUP -->
 
@@ -780,24 +802,21 @@ body.notification-popup-open {
         {% endfor %}
 
         <div class="notification-popup-actions">
-            <a href="{% url 'notifications:history' %}" class="notification-history-link">
-                View All Notifications
-            </a>
-
             <form method="POST" action="{% url 'notifications:acknowledge_all' %}">
                 {% csrf_token %}
                 <button type="submit" class="notification-button">Dismiss All</button>
             </form>
         </div>
+
     </div>
 </div>
 {% endif %}
+
 
 <!-- NOTIFICATION DISPLAY CONTROL -->
 
 <script>
 document.addEventListener("DOMContentLoaded", function () {
-
     const timetablePopup = document.getElementById("timetableNotificationOverlay");
     const generalPopup = document.getElementById("generalNotificationOverlay");
 
@@ -808,9 +827,9 @@ document.addEventListener("DOMContentLoaded", function () {
         generalPopup.style.display = "flex";
         document.body.classList.add("notification-popup-open");
     }
-
 });
 </script>
+
 
 <!-- STUDENT DASHBOARD -->
 
@@ -824,18 +843,46 @@ document.addEventListener("DOMContentLoaded", function () {
 
             <h1>Hello, {{ user.first_name|default:user.username }} 👋</h1>
 
-            <p>Welcome to your student dashboard. Access your academic information and campus services here.</p>
+            <p>
+                Welcome to your student dashboard.
+                Access your academic information and campus services from one place.
+            </p>
         </div>
+
+        <!-- PERMANENT NOTIFICATION CENTRE -->
+
+        <a href="{% url 'notifications:history' %}" class="notification-centre-link">
+            <div class="notification-centre-icon {% if unread_notifications_count or unread_timetable_notifications %}has-unread{% endif %}">
+                🔔
+            </div>
+
+            <div class="notification-centre-text">
+                <strong>
+                    Notification Centre
+
+                    {% if unread_notifications_count %}
+                        <span class="notification-count">{{ unread_notifications_count }}</span>
+                    {% endif %}
+
+                    {% if unread_timetable_notifications %}
+                        <span class="notification-count">{{ unread_timetable_notifications|length }}</span>
+                    {% endif %}
+                </strong>
+
+                <span>View all your campus notifications →</span>
+            </div>
+        </a>
 
     </section>
 
-    <!-- IMPORTANT FOR YOU -->
+
+    <!-- ESSENTIAL STUDENT SERVICES -->
 
     <section class="student-section">
         <div class="student-section-heading">
             <div>
                 <h2>Essential Student Services</h2>
-                <p>Quick access to your academic information and everyday campus services.</p>
+                <p>Your important academic information in one place.</p>
             </div>
         </div>
 
@@ -844,7 +891,7 @@ document.addEventListener("DOMContentLoaded", function () {
             <a href="{% url 'notice_list' %}" class="important-card theme-blue">
                 <div class="important-icon">📢</div>
                 <h3>College Notices</h3>
-                <p>Read announcements, circulars and other college updates.</p>
+                <p>Read announcements, circulars and important college updates.</p>
                 <span>View Notices →</span>
             </a>
 
@@ -872,7 +919,7 @@ document.addEventListener("DOMContentLoaded", function () {
             <a href="{% url 'my_fees' %}" class="important-card theme-red">
                 <div class="important-icon">💰</div>
                 <h3>Fee Details</h3>
-                <p>View your fee payments and any outstanding balance.</p>
+                <p>View your fee payments and outstanding balance.</p>
                 <span>Check Fees →</span>
             </a>
 
@@ -886,68 +933,6 @@ document.addEventListener("DOMContentLoaded", function () {
         </div>
     </section>
 
-    <!-- ACADEMIC SERVICES -->
-
-    <section class="student-section">
-        <div class="student-section-heading">
-            <div>
-                <h2>Academic Services</h2>
-                <p>Timetable, attendance, marks and course information.</p>
-            </div>
-        </div>
-
-        <div class="service-grid">
-
-            <a href="{% url 'academics:student_timetable' %}" class="service-card">
-                <div class="service-icon">📅</div>
-                <div>
-                    <h3>Semester Timetable</h3>
-                    <p>Check the schedule for your current semester.</p>
-                </div>
-            </a>
-
-            <a href="{% url 'attendance:my_attendance' %}" class="service-card">
-                <div class="service-icon">📋</div>
-                <div>
-                    <h3>Attendance Records</h3>
-                    <p>View attendance by subject, date and semester.</p>
-                </div>
-            </a>
-
-            <a href="{% url 'academics:student_marks' %}" class="service-card">
-                <div class="service-icon">📝</div>
-                <div>
-                    <h3>Examination Results</h3>
-                    <p>Check your available internal and semester marks.</p>
-                </div>
-            </a>
-
-            <a href="{% url 'academics:course_details' %}" class="service-card">
-                <div class="service-icon">📖</div>
-                <div>
-                    <h3>Subjects and Syllabus</h3>
-                    <p>View the subjects included in your course.</p>
-                </div>
-            </a>
-
-            <a href="{% url 'my_fees' %}" class="service-card">
-                <div class="service-icon">💳</div>
-                <div>
-                    <h3>Fee Payments</h3>
-                    <p>Review your fee payment records and balance.</p>
-                </div>
-            </a>
-
-            <a href="{% url 'notifications:history' %}" class="service-card">
-                <div class="service-icon">🔔</div>
-                <div>
-                    <h3>Academic Updates</h3>
-                    <p>Read timetable, examination and other academic updates.</p>
-                </div>
-            </a>
-
-        </div>
-    </section>
 
     <!-- CAMPUS SERVICES -->
 
@@ -955,7 +940,7 @@ document.addEventListener("DOMContentLoaded", function () {
         <div class="student-section-heading">
             <div>
                 <h2>Campus Services</h2>
-                <p>Services and activities available around the campus.</p>
+                <p>Explore services and activities available around your campus.</p>
             </div>
         </div>
 
@@ -1012,13 +997,14 @@ document.addEventListener("DOMContentLoaded", function () {
         </div>
     </section>
 
-    <!-- RECENT CAMPUS ACTIVITY -->
+
+    <!-- MY RECENT ACTIVITY -->
 
     <section class="student-section">
         <div class="student-section-heading">
             <div>
                 <h2>My Recent Activity</h2>
-                <p>Updates on your complaints, orders, events and hostel requests.</p>
+                <p>Recent updates on your complaints, orders, events and hostel requests.</p>
             </div>
         </div>
 
@@ -1048,6 +1034,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 {% endfor %}
             </div>
 
+
             <!-- RECENT FOOD ORDERS -->
 
             <div class="activity-section">
@@ -1072,6 +1059,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 {% endfor %}
             </div>
 
+
             <!-- UPCOMING EVENTS -->
 
             <div class="activity-section">
@@ -1095,6 +1083,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     </div>
                 {% endfor %}
             </div>
+
 
             <!-- HOSTEL REQUESTS -->
 
@@ -1126,7 +1115,8 @@ document.addEventListener("DOMContentLoaded", function () {
         </div>
     </section>
 
-    <!-- LATEST CAMPUS NOTICES -->
+
+    <!-- LATEST COLLEGE NOTICES -->
 
     <section class="student-section">
         <div class="student-section-heading">
@@ -1150,31 +1140,6 @@ document.addEventListener("DOMContentLoaded", function () {
                     <p>There are no notices to display right now.</p>
                 </div>
             {% endfor %}
-        </div>
-    </section>
-
-    <!-- QUICK ACCESS -->
-
-    <section class="student-section">
-        <div class="student-section-heading">
-            <div>
-                <h2>Account and Notifications</h2>
-                <p>Manage your profile and check previous notifications.</p>
-            </div>
-        </div>
-
-        <div class="bottom-links">
-            <a href="{% url 'profile' %}" class="bottom-link">
-                👤 My Profile
-            </a>
-
-            <a href="{% url 'notifications:history' %}" class="bottom-link">
-                🔔 Notification History
-            </a>
-
-            <a href="{% url 'notice_list' %}" class="bottom-link">
-                📢 College Notices
-            </a>
         </div>
     </section>
 

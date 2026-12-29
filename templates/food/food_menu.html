@@ -1,51 +1,531 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div class="page-header">
-    <div>
-        <h1>Campus Food Menu</h1>
-        <p>Choose a category to explore our food menu.</p>
-    </div>
-    <a href="{% url 'food_orders' %}" class="button-link">My Orders</a>
-</div>
+<style>
+.food-page {
+    max-width: 1280px;
+    margin: 25px auto;
+    padding: 20px;
+    color: #1e293b;
+}
 
-<h2>Food Categories</h2>
+/* Back to dashboard */
+.food-back-wrapper {
+    margin-bottom: 22px;
+}
 
-<div class="food-grid">
-    {% for category in categories %}
-    <div class="food-card">
-        <h2>{{ category.name }}</h2>
-        <p>{{ category.description|default:"Explore our delicious food items." }}</p>
-        <p>{{ category.food_items.count }} food items</p>
-        <a href="{% url 'food_category_detail' category.id %}" class="button-link">
-            View Menu
+.food-back-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 11px 19px;
+    background: #ffffff;
+    color: #14213d;
+    border: 1px solid #dbeafe;
+    border-radius: 10px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 700;
+    box-shadow: 0 3px 12px rgba(20, 33, 61, 0.06);
+    transition: all 0.25s ease;
+}
+
+.food-back-button:hover {
+    background: #14213d;
+    color: #ffffff;
+    transform: translateX(-3px);
+}
+
+/* Main header */
+.food-page-header {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    padding: 35px;
+    margin-bottom: 35px;
+    background: linear-gradient(120deg, #14213d, #1e3a68, #2563eb);
+    border-radius: 20px;
+    box-shadow: 0 10px 28px rgba(20, 33, 61, 0.16);
+}
+
+.food-page-header::after {
+    content: "🍽️";
+    position: absolute;
+    right: 35%;
+    bottom: -35px;
+    font-size: 145px;
+    opacity: 0.09;
+    pointer-events: none;
+}
+
+.food-header-content {
+    position: relative;
+    z-index: 1;
+}
+
+.food-page-header h1 {
+    color: #ffffff;
+    font-size: 31px;
+    font-weight: 800;
+    margin: 0 0 10px;
+    letter-spacing: 0.2px;
+}
+
+.food-page-header p {
+    color: #dbeafe;
+    font-size: 15px;
+    margin: 0;
+    line-height: 1.6;
+}
+
+.food-actions {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.food-action-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 13px 19px;
+    border-radius: 11px;
+    background: #3b82f6;
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 700;
+    transition: all 0.25s ease;
+}
+
+.food-action-link:hover {
+    background: #60a5fa;
+    color: #ffffff;
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+}
+
+.food-action-link.cart {
+    background: #ffffff;
+    color: #14213d;
+}
+
+.food-action-link.cart:hover {
+    background: #dbeafe;
+}
+
+.food-action-link.orders {
+    background: rgba(255,255,255,0.13);
+    color: #ffffff;
+    border: 1px solid rgba(255,255,255,0.3);
+}
+
+.food-action-link.orders:hover {
+    background: rgba(255,255,255,0.25);
+}
+
+/* Section headings */
+.food-section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 35px 0 20px;
+}
+
+.food-section-title {
+    color: #14213d;
+    font-size: 23px;
+    font-weight: 800;
+    margin: 0;
+    padding-left: 14px;
+    border-left: 5px solid #3b82f6;
+}
+
+/* Grid */
+.food-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+    gap: 23px;
+}
+
+/* Category cards */
+.food-category-card {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-height: 225px;
+    padding: 25px;
+    background: linear-gradient(145deg, #ffffff, #f0f6ff);
+    border: 1px solid #dbeafe;
+    border-radius: 17px;
+    box-shadow: 0 5px 18px rgba(30, 58, 104, 0.06);
+    transition: all 0.3s ease;
+}
+
+.food-category-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 5px;
+    background: linear-gradient(90deg, #2563eb, #60a5fa);
+}
+
+.food-category-card:hover {
+    transform: translateY(-6px);
+    border-color: #93c5fd;
+    box-shadow: 0 13px 28px rgba(37, 99, 235, 0.12);
+}
+
+.food-category-icon {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 48px;
+    height: 48px;
+    margin-bottom: 15px;
+    background: #dbeafe;
+    border-radius: 13px;
+    font-size: 23px;
+}
+
+.food-category-card h3 {
+    color: #14213d;
+    font-size: 19px;
+    font-weight: 800;
+    margin: 0 0 10px;
+}
+
+.food-category-card p {
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.7;
+    margin: 0 0 18px;
+    flex: 1;
+}
+
+.food-category-card a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    align-self: flex-start;
+    gap: 8px;
+    padding: 11px 18px;
+    background: #2563eb;
+    color: #ffffff;
+    text-decoration: none;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 700;
+    transition: all 0.25s ease;
+}
+
+.food-category-card a:hover {
+    background: #14213d;
+    transform: translateX(3px);
+}
+
+/* Food item cards */
+.food-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 14px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 17px;
+    box-shadow: 0 5px 18px rgba(15, 23, 42, 0.06);
+    transition: all 0.3s ease;
+}
+
+.food-card:hover {
+    transform: translateY(-6px);
+    border-color: #bfdbfe;
+    box-shadow: 0 13px 27px rgba(37, 99, 235, 0.12);
+}
+
+.food-card img {
+    width: 100%;
+    height: 190px;
+    object-fit: cover;
+    border-radius: 12px;
+    background: #f1f5f9;
+    transition: transform 0.35s ease;
+}
+
+.food-card:hover img {
+    transform: scale(1.02);
+}
+
+.food-no-image {
+    height: 190px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #eff6ff, #dbeafe);
+    border-radius: 12px;
+    color: #64748b;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.food-card h3 {
+    color: #14213d;
+    font-size: 18px;
+    font-weight: 800;
+    margin: 16px 0 8px;
+}
+
+.food-card p {
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.7;
+    margin: 0;
+    flex: 1;
+}
+
+.food-price {
+    color: #2563eb;
+    font-size: 23px;
+    font-weight: 800;
+    margin: 17px 0;
+}
+
+.food-add-button {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(120deg, #2563eb, #1d4ed8);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.food-add-button:hover {
+    background: #14213d;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 13px rgba(37, 99, 235, 0.2);
+}
+
+/* Empty state */
+.food-empty {
+    grid-column: 1 / -1;
+    padding: 35px 20px;
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    border-radius: 15px;
+    color: #64748b;
+    text-align: center;
+}
+
+.food-empty h3 {
+    color: #14213d;
+    margin: 0 0 9px;
+    font-size: 19px;
+}
+
+.food-empty p {
+    margin: 0;
+    font-size: 14px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .food-page {
+        padding: 13px;
+        margin: 15px auto;
+    }
+
+    .food-page-header {
+        padding: 27px 22px;
+        align-items: flex-start;
+    }
+
+    .food-page-header h1 {
+        font-size: 25px;
+    }
+
+    .food-page-header::after {
+        right: 5%;
+        font-size: 110px;
+    }
+
+    .food-actions {
+        width: 100%;
+    }
+
+    .food-action-link {
+        flex: 1;
+        padding: 12px 10px;
+        font-size: 13px;
+    }
+
+    .food-grid {
+        grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+        gap: 16px;
+    }
+}
+
+@media (max-width: 480px) {
+    .food-page-header {
+        padding: 23px 17px;
+    }
+
+    .food-page-header h1 {
+        font-size: 22px;
+    }
+
+    .food-page-header p {
+        font-size: 13px;
+    }
+
+    .food-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .food-action-link {
+        padding: 12px 8px;
+        font-size: 12px;
+    }
+
+    .food-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .food-section-title {
+        font-size: 20px;
+    }
+
+    .food-category-card {
+        min-height: 210px;
+    }
+}
+</style>
+
+<div class="food-page">
+
+    <!-- Back to Dashboard -->
+    <div class="food-back-wrapper">
+        <a href="{% url 'dashboard' %}" class="food-back-button">
+            ← Back to Dashboard
         </a>
     </div>
-    {% empty %}
-    <div class="empty-card">
-        <h2>No food categories available</h2>
-        <p>Please check again later.</p>
+
+    <!-- Page Header -->
+    <div class="food-page-header">
+
+        <div class="food-header-content">
+            <h1>🍽️ Campus Food Menu</h1>
+            <p>Discover delicious food and enjoy your campus dining experience.</p>
+        </div>
+
+        <div class="food-actions">
+            <a href="{% url 'view_cart' %}" class="food-action-link cart">
+                🛒 Cart ({{ cart_count }})
+            </a>
+
+            <a href="{% url 'food_orders' %}" class="food-action-link orders">
+                📦 My Orders
+            </a>
+        </div>
+
     </div>
-    {% endfor %}
-</div>
 
-{% if uncategorized_items %}
-<h2>Other Available Items</h2>
-
-<div class="food-grid">
-    {% for item in uncategorized_items %}
-    <div class="food-card">
-        {% if item.image %}
-        <img src="{{ item.image.url }}" alt="{{ item.name }}"
-             style="width:100%; height:180px; object-fit:cover; border-radius:10px;">
-        {% endif %}
-        <h2>{{ item.name }}</h2>
-        <p>{{ item.description }}</p>
-        <h3>₹{{ item.price }}</h3>
-        <a href="{% url 'place_order' %}" class="button-link">Order Food</a>
+    <!-- Food Categories -->
+    <div class="food-section-heading">
+        <h2 class="food-section-title">Food Categories</h2>
     </div>
-    {% endfor %}
-</div>
-{% endif %}
 
+    <div class="food-grid">
+
+        {% for category in categories %}
+
+            <div class="food-category-card">
+
+                <div class="food-category-icon">🍴</div>
+
+                <h3>{{ category.name }}</h3>
+
+                <p>
+                    {{ category.description|default:"Explore our delicious food items." }}
+                </p>
+
+                <a href="{% url 'food_category_detail' category.id %}">
+                    View Items →
+                </a>
+
+            </div>
+
+        {% empty %}
+
+            <div class="food-empty">
+                <h3>No Food Categories Available</h3>
+                <p>Please check again later.</p>
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+    <!-- Uncategorized Food Items -->
+    {% if uncategorized_items %}
+
+        <div class="food-section-heading">
+            <h2 class="food-section-title">Other Available Items</h2>
+        </div>
+
+        <div class="food-grid">
+
+            {% for item in uncategorized_items %}
+
+                <div class="food-card">
+
+                    {% if item.image %}
+                        <img src="{{ item.image.url }}" alt="{{ item.name }}">
+                    {% else %}
+                        <div class="food-no-image">
+                            No Image Available
+                        </div>
+                    {% endif %}
+
+                    <h3>{{ item.name }}</h3>
+
+                    <p>
+                        {{ item.description|default:"Freshly prepared food." }}
+                    </p>
+
+                    <div class="food-price">
+                        ₹{{ item.price|floatformat:2 }}
+                    </div>
+
+                    <form method="POST" action="{% url 'add_to_cart' item.id %}">
+                        {% csrf_token %}
+
+                        <button type="submit" class="food-add-button">
+                            + Add to Cart
+                        </button>
+                    </form>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% endif %}
+
+</div>
 {% endblock %}

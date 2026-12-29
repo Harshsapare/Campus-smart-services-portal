@@ -1,17 +1,320 @@
 
 {% extends "base.html" %}
 
+{% block title %}{{ page_title }} | Hotel Manager{% endblock %}
+
 {% block content %}
-<div class="container">
-    <h2>{{ page_title }}</h2>
 
-    <form method="POST">
-        {% csrf_token %}
+<style>
+.category-form-page {
+    display: block;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 25px 35px 45px;
+    background: #F8FAFC;
+    color: #14213D;
+    box-sizing: border-box;
+}
 
-        {{ form.as_p }}
+.category-form-page * {
+    box-sizing: border-box;
+}
 
-        <button type="submit" class="btn">Save Category</button>
-        <a href="{% url 'hotel_manager_dashboard' %}">Cancel</a>
-    </form>
+/* BACK TO DASHBOARD */
+.category-form-navigation {
+    margin-bottom: 20px;
+}
+
+.category-form-back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 9px 15px;
+    border: 1px solid #BFDBFE;
+    border-radius: 8px;
+    background: white;
+    color: #2563EB !important;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none !important;
+    transition: .2s;
+}
+
+.category-form-back:hover {
+    background: #EFF6FF;
+    border-color: #93C5FD;
+}
+
+/* PAGE HEADER */
+.category-form-header {
+    display: block;
+    width: 100%;
+    padding: 25px 30px;
+    margin-bottom: 25px;
+    border-radius: 12px;
+    background: linear-gradient(110deg, #14213D, #1E3A68);
+}
+
+.category-form-header small {
+    display: block;
+    margin-bottom: 8px;
+    color: #93C5FD;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.6px;
+}
+
+.category-form-header h1 {
+    margin: 0 0 7px;
+    color: white;
+    font-size: 26px;
+    font-weight: 800;
+}
+
+.category-form-header p {
+    margin: 0;
+    color: #DBEAFE;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* FORM CARD */
+.category-form-card {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 30px 32px;
+    border: 1px solid #E2E8F0;
+    border-radius: 13px;
+    background: white;
+    box-shadow: 0 5px 20px rgba(20,33,61,.045);
+}
+
+.category-form-card-heading {
+    padding-bottom: 20px;
+    margin-bottom: 25px;
+    border-bottom: 1px solid #EAF0F6;
+}
+
+.category-form-card-heading h2 {
+    margin: 0 0 6px;
+    color: #14213D;
+    font-size: 19px;
+    font-weight: 800;
+}
+
+.category-form-card-heading p {
+    margin: 0;
+    color: #64748B;
+    font-size: 12px;
+}
+
+/* FORM FIELDS */
+.category-form-fields {
+    width: 100%;
+    max-width: 900px;
+}
+
+.category-form-fields p {
+    margin: 0 0 22px;
+}
+
+.category-form-fields label {
+    display: block;
+    margin-bottom: 9px;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 750;
+}
+
+.category-form-fields input:not([type="checkbox"]):not([type="radio"]),
+.category-form-fields select,
+.category-form-fields textarea {
+    display: block;
+    width: 100%;
+    padding: 13px 15px;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+    background: #F8FAFC;
+    color: #14213D;
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+    transition: .2s;
+}
+
+.category-form-fields textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+.category-form-fields input:focus,
+.category-form-fields select:focus,
+.category-form-fields textarea:focus {
+    background: white;
+    border-color: #60A5FA;
+    box-shadow: 0 0 0 3px rgba(96,165,250,.14);
+}
+
+/* HELP TEXT */
+.category-form-fields .helptext {
+    display: block;
+    margin-top: 7px;
+    color: #94A3B8;
+    font-size: 11px;
+}
+
+/* VALIDATION ERRORS */
+.category-form-fields ul.errorlist {
+    margin: 7px 0;
+    padding-left: 19px;
+    color: #DC2626;
+    font-size: 12px;
+}
+
+/* FORM ACTIONS */
+.category-form-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    padding-top: 21px;
+    margin-top: 25px;
+    border-top: 1px solid #EAF0F6;
+}
+
+/* BUTTONS */
+.category-form-actions .category-cancel-btn,
+.category-form-actions .category-save-btn {
+    display: inline-flex !important;
+    flex: 0 0 auto !important;
+    width: auto !important;
+    min-width: 110px;
+    max-width: max-content;
+    height: 38px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 17px !important;
+    margin: 0 !important;
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 750;
+    line-height: 1;
+    text-decoration: none !important;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.category-form-actions .category-cancel-btn {
+    border: 1px solid #CBD5E1;
+    background: white;
+    color: #475569 !important;
+}
+
+.category-form-actions .category-cancel-btn:hover {
+    background: #F1F5F9;
+}
+
+.category-form-actions .category-save-btn {
+    border: 1px solid #2563EB;
+    background: #2563EB;
+    color: white;
+}
+
+.category-form-actions .category-save-btn:hover {
+    background: #1D4ED8;
+    border-color: #1D4ED8;
+    transform: translateY(-1px);
+}
+
+/* RESPONSIVE DESIGN */
+@media (max-width: 768px) {
+    .category-form-page {
+        padding: 20px 16px 30px;
+    }
+
+    .category-form-header {
+        padding: 22px 20px;
+    }
+
+    .category-form-card {
+        padding: 23px 20px;
+    }
+}
+
+@media (max-width: 480px) {
+    .category-form-page {
+        padding: 16px 12px 25px;
+    }
+
+    .category-form-header h1 {
+        font-size: 22px;
+    }
+
+    .category-form-card {
+        padding: 20px 16px;
+    }
+
+    .category-form-actions .category-cancel-btn,
+    .category-form-actions .category-save-btn {
+        min-width: 0;
+        padding: 0 13px !important;
+    }
+}
+</style>
+
+<div class="category-form-page">
+
+    <!-- BACK TO DASHBOARD -->
+    <div class="category-form-navigation">
+        <a href="{% url 'hotel_manager_dashboard' %}"
+           class="category-form-back">
+            ← Back to Dashboard
+        </a>
+    </div>
+
+    <!-- PAGE HEADER -->
+    <section class="category-form-header">
+        <small>HOTEL MANAGEMENT / FOOD CATEGORIES</small>
+        <h1>{{ page_title }}</h1>
+        <p>Create a new food category or update your existing category details.</p>
+    </section>
+
+    <!-- CATEGORY FORM -->
+    <section class="category-form-card">
+
+        <div class="category-form-card-heading">
+            <h2>Category Information</h2>
+            <p>Enter the category details below and save your changes.</p>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="category-form-fields">
+                {{ form.as_p }}
+            </div>
+
+            <!-- ACTION BUTTONS -->
+            <div class="category-form-actions">
+
+                <a href="{% url 'hotel_manager_dashboard' %}"
+                   class="category-cancel-btn">
+                    ← Cancel
+                </a>
+
+                <button type="submit" class="category-save-btn">
+                    ✓ Save Category
+                </button>
+
+            </div>
+        </form>
+
+    </section>
+
 </div>
+
 {% endblock %}

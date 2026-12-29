@@ -3,211 +3,554 @@
 {% load static %}
 
 {% block content %}
+
 <style>
     .attendance-container {
-        max-width: 1200px;
-        margin: 30px auto;
-        padding: 25px;
+        max-width: 1250px;
+        margin: 25px auto 45px;
+        padding: 20px;
+        color: #1e293b;
     }
 
+    /* Back Button */
+    .back-dashboard {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        padding: 11px 19px;
+        margin-bottom: 20px;
+        background: #ffffff;
+        color: #334155;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+        transition: 0.25s ease;
+        box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    .back-dashboard:hover {
+        background: #eff6ff;
+        color: #2563eb;
+        border-color: #bfdbfe;
+        transform: translateX(-3px);
+    }
+
+    /* Header */
     .attendance-header {
-        background: linear-gradient(135deg, #172554, #2563eb);
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(120deg, #172554, #1d4ed8, #3b82f6);
         color: white;
-        padding: 28px;
-        border-radius: 16px;
-        margin-bottom: 25px;
+        padding: 32px;
+        border-radius: 18px;
+        margin-bottom: 27px;
+        box-shadow: 0 9px 25px rgba(37, 99, 235, 0.18);
+    }
+
+    .attendance-header::after {
+        content: "";
+        position: absolute;
+        width: 230px;
+        height: 230px;
+        right: -65px;
+        top: -95px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.08);
     }
 
     .attendance-header h2 {
-        margin: 0 0 10px;
-        font-size: 26px;
+        margin: 0 0 12px;
+        font-size: 29px;
+        font-weight: 750;
+        letter-spacing: -0.5px;
     }
 
     .attendance-header p {
-        margin: 5px 0;
-        opacity: 0.9;
+        margin: 7px 0;
+        font-size: 14px;
+        color: #dbeafe;
     }
 
+    .attendance-header .header-subtitle {
+        margin-bottom: 18px;
+        color: #bfdbfe;
+        font-size: 14px;
+    }
+
+    .header-details {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .header-detail {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 9px 14px;
+        border-radius: 9px;
+        background: rgba(255, 255, 255, 0.13);
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    /* Summary Cards */
     .attendance-grid {
         display: grid;
-        grid-template-columns: repeat(4, 1fr);
+        grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 18px;
-        margin-bottom: 25px;
+        margin-bottom: 27px;
     }
 
     .attendance-card {
-        background: white;
-        padding: 22px;
-        border-radius: 14px;
-        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
-        border: 1px solid #e5e7eb;
+        position: relative;
+        overflow: hidden;
+        background: #ffffff;
+        padding: 23px;
+        border-radius: 15px;
+        border: 1px solid #e8edf5;
+        box-shadow: 0 4px 15px rgba(15, 23, 42, 0.045);
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .attendance-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 23px rgba(15, 23, 42, 0.09);
+    }
+
+    .card-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 18px;
+    }
+
+    .card-icon {
+        width: 43px;
+        height: 43px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        font-size: 21px;
+    }
+
+    .card-total .card-icon {
+        background: #eff6ff;
+        color: #2563eb;
+    }
+
+    .card-present .card-icon {
+        background: #ecfdf5;
+        color: #059669;
+    }
+
+    .card-absent .card-icon {
+        background: #fff1f2;
+        color: #e11d48;
+    }
+
+    .card-percentage .card-icon {
+        background: #f5f3ff;
+        color: #7c3aed;
     }
 
     .attendance-card h3 {
         color: #64748b;
-        font-size: 14px;
-        margin: 0 0 12px;
+        font-size: 13px;
+        font-weight: 600;
+        margin: 0;
     }
 
     .attendance-card .number {
-        color: #1e3a8a;
-        font-size: 27px;
-        font-weight: 700;
+        color: #172554;
+        font-size: 30px;
+        font-weight: 750;
+        line-height: 1.2;
     }
 
+    .card-total {
+        border-bottom: 3px solid #3b82f6;
+    }
+
+    .card-present {
+        border-bottom: 3px solid #10b981;
+    }
+
+    .card-absent {
+        border-bottom: 3px solid #f43f5e;
+    }
+
+    .card-percentage {
+        border-bottom: 3px solid #8b5cf6;
+    }
+
+    /* General Sections */
     .attendance-section {
-        background: white;
-        padding: 24px;
-        border-radius: 14px;
-        margin-bottom: 22px;
-        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        background: #ffffff;
+        padding: 25px;
+        border-radius: 16px;
+        margin-bottom: 24px;
+        border: 1px solid #e8edf5;
+        box-shadow: 0 4px 15px rgba(15, 23, 42, 0.045);
     }
 
-    .attendance-section h3 {
-        color: #1e3a8a;
-        margin-top: 0;
-        margin-bottom: 18px;
+    .section-heading {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        margin-bottom: 21px;
+    }
+
+    .section-heading h3 {
+        color: #172554;
+        font-size: 18px;
+        font-weight: 750;
+        margin: 0;
+    }
+
+    .section-icon {
+        width: 38px;
+        height: 38px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #eff6ff;
+        color: #2563eb;
+        border-radius: 10px;
+        font-size: 18px;
+    }
+
+    /* Attendance Requirement */
+    .attendance-message {
+        display: flex;
+        align-items: flex-start;
+        gap: 13px;
+        padding: 18px;
+        border-radius: 12px;
+        font-size: 14px;
+        line-height: 1.7;
+    }
+
+    .attendance-message strong {
+        display: block;
+        margin-bottom: 3px;
+    }
+
+    .attendance-success {
+        background: #ecfdf5;
+        border: 1px solid #a7f3d0;
+        color: #047857;
+    }
+
+    .attendance-warning {
+        background: #fff7ed;
+        border: 1px solid #fed7aa;
+        color: #c2410c;
+    }
+
+    .message-icon {
+        font-size: 23px;
+        flex-shrink: 0;
+    }
+
+    /* Subject Table */
+    .table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+        border: 1px solid #e8edf5;
+        border-radius: 12px;
     }
 
     .attendance-table {
         width: 100%;
         border-collapse: collapse;
-    }
-
-    .attendance-table th,
-    .attendance-table td {
-        padding: 13px;
-        text-align: left;
-        border-bottom: 1px solid #e5e7eb;
+        min-width: 650px;
     }
 
     .attendance-table th {
+        padding: 16px;
+        text-align: left;
         background: #eff6ff;
-        color: #1e3a8a;
+        color: #1e40af;
+        font-size: 12px;
+        font-weight: 750;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        white-space: nowrap;
     }
 
+    .attendance-table td {
+        padding: 16px;
+        border-bottom: 1px solid #edf1f7;
+        color: #475569;
+        font-size: 14px;
+    }
+
+    .attendance-table tbody tr {
+        transition: background 0.2s ease;
+    }
+
+    .attendance-table tbody tr:hover {
+        background: #f8fafc;
+    }
+
+    .attendance-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .subject-name {
+        color: #1e293b;
+        font-weight: 650;
+    }
+
+    .present-value {
+        color: #059669;
+        font-weight: 700;
+    }
+
+    .absent-value {
+        color: #e11d48;
+        font-weight: 700;
+    }
+
+    .percentage-badge {
+        display: inline-block;
+        padding: 6px 11px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 750;
+        white-space: nowrap;
+    }
+
+    .percentage-good {
+        background: #dcfce7;
+        color: #15803d;
+    }
+
+    .percentage-low {
+        background: #ffe4e6;
+        color: #be123c;
+    }
+
+    /* Empty State */
+    .attendance-empty {
+        text-align: center;
+        padding: 35px 20px;
+        color: #64748b;
+        background: #f8fafc;
+        border: 1px dashed #cbd5e1;
+        border-radius: 12px;
+        font-size: 14px;
+    }
+
+    .empty-icon {
+        font-size: 32px;
+        margin-bottom: 10px;
+    }
+
+    /* Navigation Buttons */
     .attendance-actions {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 12px;
-        margin-top: 20px;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+        margin-top: 26px;
     }
 
     .attendance-btn {
-        display: inline-block;
-        padding: 12px 20px;
-        background: #2563eb;
-        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 16px 20px;
+        background: linear-gradient(120deg, #1d4ed8, #3b82f6);
+        color: #ffffff;
         text-decoration: none;
-        border-radius: 9px;
-        font-weight: 600;
+        border-radius: 11px;
+        font-size: 14px;
+        font-weight: 700;
+        transition: 0.25s ease;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.14);
     }
 
     .attendance-btn:hover {
-        background: #1d4ed8;
-        color: white;
+        background: linear-gradient(120deg, #1e40af, #2563eb);
+        color: #ffffff;
+        transform: translateY(-3px);
+        box-shadow: 0 7px 17px rgba(37, 99, 235, 0.22);
     }
 
-    .attendance-message {
-        padding: 16px;
-        border-radius: 10px;
-        background: #eff6ff;
-        color: #1e40af;
-        margin-bottom: 20px;
-    }
-
-    .attendance-empty {
-        text-align: center;
-        padding: 25px;
-        color: #64748b;
-    }
-
-    @media (max-width: 800px) {
+    /* Mobile Responsive */
+    @media (max-width: 900px) {
         .attendance-grid {
-            grid-template-columns: repeat(2, 1fr);
+            grid-template-columns: repeat(2, minmax(0, 1fr));
         }
     }
 
-    @media (max-width: 500px) {
+    @media (max-width: 600px) {
         .attendance-container {
-            padding: 14px;
+            padding: 12px;
+            margin-top: 15px;
+        }
+
+        .attendance-header {
+            padding: 23px 19px;
+        }
+
+        .attendance-header h2 {
+            font-size: 24px;
         }
 
         .attendance-grid {
+            gap: 12px;
+        }
+
+        .attendance-card {
+            padding: 17px;
+        }
+
+        .attendance-card .number {
+            font-size: 25px;
+        }
+
+        .attendance-section {
+            padding: 18px 14px;
+        }
+
+        .attendance-actions {
             grid-template-columns: 1fr;
         }
 
-        .attendance-table {
-            font-size: 13px;
+        .header-details {
+            flex-direction: column;
+            align-items: flex-start;
         }
+    }
 
-        .attendance-table th,
-        .attendance-table td {
-            padding: 9px;
+    @media (max-width: 360px) {
+        .attendance-grid {
+            grid-template-columns: 1fr;
         }
     }
 </style>
 
 <div class="attendance-container">
 
+    <!-- Back to Dashboard -->
+    <a href="/dashboard/" class="back-dashboard">
+        <span>←</span>
+        Back to Dashboard
+    </a>
+
+    <!-- Page Header -->
     <div class="attendance-header">
         <h2>My Attendance</h2>
-        <p>Student: {{ student }}</p>
-        <p>Current Semester: {{ current_semester }}</p>
+        <p class="header-subtitle">
+            Track your attendance performance and academic progress.
+        </p>
+
+        <div class="header-details">
+            <div class="header-detail">
+                <span>👨‍🎓</span>
+                Student: {{ student }}
+            </div>
+
+            <div class="header-detail">
+                <span>📚</span>
+                Current Semester: {{ current_semester }}
+            </div>
+        </div>
     </div>
 
     {% if attendance_available %}
 
+        <!-- Attendance Summary -->
         <div class="attendance-grid">
 
-            <div class="attendance-card">
-                <h3>Total Classes</h3>
+            <div class="attendance-card card-total">
+                <div class="card-top">
+                    <h3>Total Classes</h3>
+                    <div class="card-icon">📚</div>
+                </div>
                 <div class="number">{{ total_classes }}</div>
             </div>
 
-            <div class="attendance-card">
-                <h3>Present Classes</h3>
+            <div class="attendance-card card-present">
+                <div class="card-top">
+                    <h3>Present Classes</h3>
+                    <div class="card-icon">✓</div>
+                </div>
                 <div class="number">{{ present_classes }}</div>
             </div>
 
-            <div class="attendance-card">
-                <h3>Absent Classes</h3>
+            <div class="attendance-card card-absent">
+                <div class="card-top">
+                    <h3>Absent Classes</h3>
+                    <div class="card-icon">✕</div>
+                </div>
                 <div class="number">{{ absent_classes }}</div>
             </div>
 
-            <div class="attendance-card">
-                <h3>Attendance Percentage</h3>
-                <div class="number">{{ percentage|floatformat:2 }}%</div>
+            <div class="attendance-card card-percentage">
+                <div class="card-top">
+                    <h3>Attendance Percentage</h3>
+                    <div class="card-icon">%</div>
+                </div>
+                <div class="number">
+                    {{ percentage|floatformat:2 }}%
+                </div>
             </div>
 
         </div>
 
+        <!-- Attendance Requirement -->
         <div class="attendance-section">
-            <h3>Attendance Requirement</h3>
+            <div class="section-heading">
+                <div class="section-icon">🎯</div>
+                <h3>Attendance Requirement</h3>
+            </div>
 
             {% if percentage >= 75 %}
-                <div class="attendance-message">
-                    Your attendance is currently meeting the 75% requirement.
+                <div class="attendance-message attendance-success">
+                    <span class="message-icon">✓</span>
+                    <div>
+                        <strong>Attendance Requirement Met!</strong>
+                        Your attendance is currently meeting the minimum
+                        75% requirement. Keep maintaining your attendance.
+                    </div>
                 </div>
             {% else %}
-                <div class="attendance-message">
-                    Your attendance is below 75%.
-                    You need {{ required_classes }} consecutive present
-                    classes to reach 75%, assuming no further absences.
+                <div class="attendance-message attendance-warning">
+                    <span class="message-icon">⚠</span>
+                    <div>
+                        <strong>Attendance Below 75%</strong>
+                        Your attendance is currently below the required
+                        percentage. You need {{ required_classes }}
+                        consecutive present classes to reach 75%,
+                        assuming no further absences.
+                    </div>
                 </div>
             {% endif %}
         </div>
 
+        <!-- Subject-wise Attendance -->
         <div class="attendance-section">
-            <h3>Subject-wise Attendance</h3>
+
+            <div class="section-heading">
+                <div class="section-icon">📊</div>
+                <h3>Subject-wise Attendance</h3>
+            </div>
 
             {% if subject_summary %}
-                <div style="overflow-x: auto;">
+
+                <div class="table-wrapper">
                     <table class="attendance-table">
                         <thead>
                             <tr>
                                 <th>Subject</th>
-                                <th>Total</th>
+                                <th>Total Classes</th>
                                 <th>Present</th>
                                 <th>Absent</th>
                                 <th>Percentage</th>
@@ -217,45 +560,83 @@
                         <tbody>
                             {% for item in subject_summary %}
                                 <tr>
-                                    <td>{{ item.subject }}</td>
-                                    <td>{{ item.total_classes }}</td>
-                                    <td>{{ item.present_classes }}</td>
-                                    <td>{{ item.absent_classes }}</td>
-                                    <td>{{ item.percentage|floatformat:2 }}%</td>
+                                    <td class="subject-name">
+                                        {{ item.subject }}
+                                    </td>
+
+                                    <td>
+                                        {{ item.total_classes }}
+                                    </td>
+
+                                    <td class="present-value">
+                                        {{ item.present_classes }}
+                                    </td>
+
+                                    <td class="absent-value">
+                                        {{ item.absent_classes }}
+                                    </td>
+
+                                    <td>
+                                        {% if item.percentage >= 75 %}
+                                            <span class="percentage-badge percentage-good">
+                                                {{ item.percentage|floatformat:2 }}%
+                                            </span>
+                                        {% else %}
+                                            <span class="percentage-badge percentage-low">
+                                                {{ item.percentage|floatformat:2 }}%
+                                            </span>
+                                        {% endif %}
+                                    </td>
                                 </tr>
                             {% endfor %}
                         </tbody>
                     </table>
                 </div>
+
             {% else %}
                 <div class="attendance-empty">
-                    No subject attendance records are available yet.
+                    <div class="empty-icon">📋</div>
+                    <strong>No Subject Attendance Available</strong>
+                    <p>No subject attendance records are available yet.</p>
                 </div>
             {% endif %}
+
         </div>
 
+        <!-- Attendance Navigation -->
         <div class="attendance-actions">
-            <a href="{% url 'attendance:attendance_history' %}"
+
+            <a href="{% url 'attendance:attendance_history' %}?back=main"
                class="attendance-btn">
+                <span>📅</span>
                 View Attendance History
+                <span>→</span>
             </a>
 
             <a href="{% url 'attendance:semester_attendance' %}"
                class="attendance-btn">
+                <span>📚</span>
                 View Previous Semesters
+                <span>→</span>
             </a>
+
         </div>
 
     {% else %}
 
         <div class="attendance-section">
             <div class="attendance-empty">
-                Attendance is not available yet.
-                Please check again later.
+                <div class="empty-icon">📊</div>
+                <strong>Attendance Not Available</strong>
+                <p>
+                    Attendance is not available yet.
+                    Please check again later.
+                </p>
             </div>
         </div>
 
     {% endif %}
 
 </div>
+
 {% endblock %}

@@ -1,0 +1,499 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+.my-events-page {
+    min-height: 85vh;
+    padding: 28px 20px 60px;
+    background:
+        radial-gradient(circle at 10% 5%, rgba(255, 220, 208, .4), transparent 28%),
+        linear-gradient(135deg, #fff9f6, #fff3ed);
+    color: #493b39;
+}
+
+.my-events-container {
+    max-width: 1200px;
+    margin: auto;
+}
+
+/* Back Button */
+.my-events-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 11px 18px;
+    margin-bottom: 22px;
+    background: #fff;
+    color: #c96555;
+    border: 1px solid #f2d8cf;
+    border-radius: 12px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 800;
+    box-shadow: 0 4px 13px rgba(130, 75, 60, .05);
+    transition: .25s ease;
+}
+
+.my-events-back:hover {
+    background: #fff0e9;
+    color: #b95345;
+    border-color: #edbfb2;
+    transform: translateX(-4px);
+}
+
+/* Hero */
+.my-events-hero {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(120deg, #ffded2, #fff0e8 65%, #ffe8df);
+    padding: 42px;
+    border: 1px solid #f7d9ce;
+    border-radius: 25px;
+    margin-bottom: 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 22px;
+    box-shadow: 0 10px 30px rgba(160, 91, 73, .07);
+}
+
+.my-events-hero::after {
+    content: "✦";
+    position: absolute;
+    right: 245px;
+    top: 0;
+    font-size: 100px;
+    color: rgba(226, 111, 91, .09);
+    pointer-events: none;
+}
+
+.my-events-hero-content {
+    position: relative;
+    z-index: 1;
+}
+
+.my-events-label {
+    display: inline-block;
+    background: rgba(255, 255, 255, .9);
+    color: #df705f;
+    padding: 8px 15px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    margin-bottom: 15px;
+}
+
+.my-events-hero h1 {
+    font-size: clamp(28px, 4vw, 40px);
+    font-weight: 850;
+    line-height: 1.3;
+    color: #593b35;
+    margin: 0 0 11px;
+}
+
+.my-events-hero p {
+    color: #80645c;
+    font-size: 15px;
+    line-height: 1.7;
+    margin: 0;
+    max-width: 540px;
+}
+
+/* Browse Button */
+.my-events-browse {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: linear-gradient(135deg, #ed7968, #dc6858);
+    color: white !important;
+    text-decoration: none;
+    border-radius: 12px;
+    padding: 14px 21px;
+    font-size: 13px;
+    font-weight: 850;
+    white-space: nowrap;
+    box-shadow: 0 6px 15px rgba(220, 104, 88, .18);
+    transition: .25s ease;
+}
+
+.my-events-browse:hover {
+    background: linear-gradient(135deg, #df6b5a, #ca5749);
+    color: white !important;
+    transform: translateY(-3px);
+    box-shadow: 0 9px 19px rgba(220, 104, 88, .23);
+}
+
+/* Section Heading */
+.my-events-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin: 34px 0 21px;
+}
+
+.my-events-heading h2 {
+    font-size: 23px;
+    font-weight: 850;
+    margin: 0;
+    color: #493b39;
+}
+
+.my-events-count {
+    background: #ffe5dc;
+    color: #d65e4d;
+    border: 1px solid #f5d4c9;
+    border-radius: 30px;
+    padding: 8px 15px;
+    font-size: 12px;
+    font-weight: 850;
+    white-space: nowrap;
+}
+
+/* Event Grid */
+.my-events-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(285px, 1fr));
+    gap: 23px;
+}
+
+/* Event Card */
+.my-event-card {
+    background: #fff;
+    border: 1px solid #f2ded7;
+    border-radius: 20px;
+    padding: 25px;
+    box-shadow: 0 6px 20px rgba(130, 75, 60, .05);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+
+.my-event-card:hover {
+    transform: translateY(-5px);
+    border-color: #efc6ba;
+    box-shadow: 0 13px 30px rgba(130, 75, 60, .11);
+}
+
+.my-event-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 19px;
+}
+
+.my-event-icon {
+    width: 49px;
+    height: 49px;
+    display: grid;
+    place-items: center;
+    border-radius: 15px;
+    background: linear-gradient(135deg, #fff0e9, #ffe5dc);
+    font-size: 23px;
+}
+
+.my-event-tag {
+    background: #edf8f0;
+    color: #267b48;
+    border: 1px solid #d8eddd;
+    border-radius: 30px;
+    padding: 7px 12px;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: .5px;
+}
+
+.my-event-card h3 {
+    color: #493b39;
+    font-size: 19px;
+    line-height: 1.45;
+    font-weight: 850;
+    margin: 0 0 10px;
+}
+
+.my-event-description {
+    color: #887a76;
+    font-size: 13px;
+    line-height: 1.8;
+    margin: 0 0 20px;
+    flex-grow: 1;
+}
+
+/* Event Information */
+.my-event-info {
+    border-top: 1px solid #f2e7e2;
+    padding-top: 18px;
+    display: grid;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.my-event-info-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    color: #766762;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.my-event-info-icon {
+    width: 23px;
+    flex-shrink: 0;
+    font-size: 16px;
+}
+
+.my-event-info strong {
+    display: inline-block;
+    color: #594640;
+    font-size: 12px;
+    margin-bottom: 2px;
+}
+
+/* Compact View Details Button - Right Corner */
+.my-event-card-footer {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    border-top: 1px solid #f5e9e4;
+    padding-top: 16px;
+    margin-top: auto;
+}
+
+.my-event-details-link {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 7px;
+    text-decoration: none;
+    background: #fff0e9;
+    color: #cb6858 !important;
+    border: 1px solid #f3d9d0;
+    padding: 9px 14px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 850;
+    white-space: nowrap;
+    transition: .25s ease;
+}
+
+.my-event-details-link:hover {
+    background: #ed7968;
+    border-color: #ed7968;
+    color: white !important;
+    transform: translateX(3px);
+}
+
+/* Empty State */
+.my-events-empty {
+    background: rgba(255, 255, 255, .9);
+    border: 1px dashed #edc9bd;
+    border-radius: 22px;
+    text-align: center;
+    padding: 60px 22px;
+    box-shadow: 0 7px 22px rgba(130, 75, 60, .04);
+}
+
+.my-events-empty-icon {
+    width: 75px;
+    height: 75px;
+    display: grid;
+    place-items: center;
+    background: #fff0e9;
+    border-radius: 22px;
+    font-size: 36px;
+    margin: 0 auto 18px;
+}
+
+.my-events-empty h2 {
+    font-size: 23px;
+    font-weight: 850;
+    color: #493b39;
+    margin: 0 0 10px;
+}
+
+.my-events-empty p {
+    color: #887a76;
+    font-size: 14px;
+    line-height: 1.7;
+    margin: 0 auto 24px;
+    max-width: 450px;
+}
+
+@media(max-width: 650px) {
+    .my-events-page {
+        padding: 20px 13px 40px;
+    }
+
+    .my-events-hero {
+        padding: 28px 22px;
+        align-items: flex-start;
+        flex-direction: column;
+        border-radius: 20px;
+    }
+
+    .my-events-hero::after {
+        right: 15px;
+        font-size: 75px;
+    }
+
+    .my-events-heading h2 {
+        font-size: 20px;
+    }
+
+    .my-event-card {
+        padding: 21px;
+    }
+
+    .my-events-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .my-events-empty {
+        padding: 42px 18px;
+    }
+}
+</style>
+
+<div class="my-events-page">
+<div class="my-events-container">
+
+    <!-- Back to Dashboard -->
+    <a href="{% url 'dashboard' %}" class="my-events-back">
+        ← Back to Dashboard
+    </a>
+
+    <!-- Hero Section -->
+    <section class="my-events-hero">
+
+        <div class="my-events-hero-content">
+            <span class="my-events-label">YOUR CAMPUS JOURNEY</span>
+
+            <h1>My Registered Events 🌸</h1>
+
+            <p>
+                Keep track of the campus events you have joined.
+                Your next experience starts here!
+            </p>
+        </div>
+
+        <a href="{% url 'event_list' %}" class="my-events-browse">
+            + Explore Events
+        </a>
+
+    </section>
+
+    <!-- Registration Heading -->
+    <div class="my-events-heading">
+        <h2>Registrations</h2>
+
+        <span class="my-events-count">
+            {{ registrations|length }} Registered
+        </span>
+    </div>
+
+    {% if registrations %}
+
+    <div class="my-events-grid">
+
+        {% for registration in registrations %}
+
+        <article class="my-event-card">
+
+            <div class="my-event-card-top">
+
+                <div class="my-event-icon">🎉</div>
+
+                <span class="my-event-tag">
+                    ✓ REGISTERED
+                </span>
+
+            </div>
+
+            <h3>{{ registration.event.title }}</h3>
+
+            <p class="my-event-description">
+                {{ registration.event.description|truncatewords:30 }}
+            </p>
+
+            <div class="my-event-info">
+
+                <div class="my-event-info-row">
+                    <span class="my-event-info-icon">📍</span>
+                    <span>
+                        <strong>Location</strong><br>
+                        {{ registration.event.get_location_display }}
+                    </span>
+                </div>
+
+                <div class="my-event-info-row">
+                    <span class="my-event-info-icon">📅</span>
+                    <span>
+                        <strong>Event Date</strong><br>
+                        {{ registration.event.event_date|date:"d M Y, h:i A" }}
+                    </span>
+                </div>
+
+                <div class="my-event-info-row">
+                    <span class="my-event-info-icon">👥</span>
+                    <span>
+                        <strong>Capacity</strong><br>
+                        {{ registration.event.capacity }} Participants
+                    </span>
+                </div>
+
+                <div class="my-event-info-row">
+                    <span class="my-event-info-icon">📝</span>
+                    <span>
+                        <strong>Registered On</strong><br>
+                        {{ registration.registered_at|date:"d M Y, h:i A" }}
+                    </span>
+                </div>
+
+            </div>
+
+            <!-- View Details at Bottom Right -->
+            <div class="my-event-card-footer">
+                <a href="{% url 'event_detail' registration.event.id %}?from=my-events"
+                   class="my-event-details-link">
+                    View Details →
+                </a>
+            </div>
+
+        </article>
+
+        {% endfor %}
+
+    </div>
+
+    {% else %}
+
+    <!-- Empty State -->
+    <div class="my-events-empty">
+
+        <div class="my-events-empty-icon">🌷</div>
+
+        <h2>No Registered Events Yet</h2>
+
+        <p>
+            You haven't registered for any campus events.
+            Explore upcoming events and find something exciting!
+        </p>
+
+        <a href="{% url 'event_list' %}" class="my-events-browse">
+            Discover Events →
+        </a>
+
+    </div>
+
+    {% endif %}
+
+</div>
+</div>
+{% endblock %}

@@ -1,0 +1,890 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+/* =========================================
+   STUDENT COMPLAINTS - COMPLETE PAGE DESIGN
+========================================= */
+
+.sc-page {
+    width: 100%;
+    max-width: 1450px;
+    margin: 0 auto;
+    padding: 22px 18px 45px;
+    color: #242348;
+    box-sizing: border-box;
+}
+
+.sc-page * {
+    box-sizing: border-box;
+}
+
+/* BACK TO DASHBOARD */
+
+.sc-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 11px 17px;
+    margin-bottom: 17px;
+    background: #eae6ff;
+    color: #5034bd !important;
+    border: 1px solid #ded7ff;
+    border-radius: 10px;
+    text-decoration: none !important;
+    font-size: 13px;
+    font-weight: 700;
+    transition: .2s ease;
+}
+
+.sc-back:hover {
+    background: #ddd6ff;
+    transform: translateX(-2px);
+}
+
+/* HERO HEADER */
+
+.sc-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 22px;
+    padding: 30px 32px;
+    margin-bottom: 23px;
+    border: 1px solid #d8d0ff;
+    border-radius: 19px;
+    background: linear-gradient(115deg, #eeebff 0%, #e1dcff 55%, #d9d4ff 100%);
+    position: relative;
+    overflow: hidden;
+}
+
+.sc-hero::after {
+    content: "";
+    position: absolute;
+    width: 260px;
+    height: 260px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.22);
+    right: 17%;
+    top: -170px;
+    pointer-events: none;
+}
+
+.sc-hero-content {
+    display: flex;
+    align-items: center;
+    gap: 19px;
+    position: relative;
+    z-index: 1;
+}
+
+.sc-hero-icon {
+    width: 76px;
+    height: 76px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 20px;
+    background: rgba(255,255,255,.65);
+    font-size: 39px;
+}
+
+.sc-hero h1 {
+    margin: 0 0 8px;
+    font-size: 29px;
+    font-weight: 800;
+    color: #191a42;
+}
+
+.sc-hero p {
+    margin: 0;
+    color: #59577e;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.sc-submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    width: auto !important;
+    margin: 0 !important;
+    padding: 14px 21px;
+    border: 0;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #6248d8, #4930b7);
+    color: #fff !important;
+    text-decoration: none !important;
+    font-size: 14px;
+    font-weight: 750;
+    white-space: nowrap;
+    box-shadow: 0 4px 10px rgba(80,52,196,.17);
+    transition: .2s ease;
+    position: relative;
+    z-index: 1;
+}
+
+.sc-submit:hover {
+    background: linear-gradient(135deg, #5035c5, #38219c);
+    transform: translateY(-2px);
+    box-shadow: 0 7px 15px rgba(80,52,196,.22);
+}
+
+/* SUMMARY CARDS */
+
+.sc-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 17px;
+    margin-bottom: 24px;
+}
+
+.sc-stat {
+    display: flex;
+    align-items: center;
+    gap: 17px;
+    min-height: 112px;
+    padding: 20px;
+    border: 1px solid #e5e3f5;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 4px 13px rgba(40,35,100,.045);
+    transition: .2s ease;
+}
+
+.sc-stat:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 7px 17px rgba(40,35,100,.08);
+}
+
+.sc-stat-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 65px;
+    height: 65px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    font-size: 29px;
+}
+
+.sc-stat-label {
+    margin-bottom: 6px;
+    color: #62617f;
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.sc-stat-number {
+    color: #285bb4;
+    font-size: 29px;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.sc-total {
+    border-color: #d9e5ff;
+}
+
+.sc-total .sc-stat-icon {
+    background: #e1edff;
+}
+
+.sc-department {
+    border-color: #ffe1ca;
+}
+
+.sc-department .sc-stat-icon {
+    background: #ffead8;
+}
+
+.sc-department .sc-stat-number {
+    color: #e56b17;
+}
+
+.sc-management {
+    border-color: #d4f0e3;
+}
+
+.sc-management .sc-stat-icon {
+    background: #dcf7eb;
+}
+
+.sc-management .sc-stat-number {
+    color: #159765;
+}
+
+/* COMPLAINT HISTORY SECTION */
+
+.sc-history {
+    padding: 23px;
+    border: 1px solid #e3e2f2;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 4px 16px rgba(40,35,100,.045);
+}
+
+.sc-history-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 22px;
+    padding-bottom: 17px;
+    border-bottom: 1px solid #eeedf6;
+}
+
+.sc-history-title {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+.sc-history-symbol {
+    width: 39px;
+    height: 39px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #eeeaff;
+    border-radius: 11px;
+    color: #583bc5;
+    font-size: 22px;
+}
+
+.sc-history-header h2 {
+    margin: 0;
+    color: #202044;
+    font-size: 21px;
+    font-weight: 800;
+}
+
+/* FILTER BUTTONS */
+
+.sc-filters {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 9px;
+}
+
+.sc-filter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: auto !important;
+    min-width: 95px;
+    margin: 0 !important;
+    padding: 10px 18px;
+    border: 1px solid #e1dfef;
+    border-radius: 10px;
+    background: #fff;
+    color: #535271;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.sc-filter:hover {
+    background: #f3f0ff;
+    border-color: #b9adee;
+    color: #5034bd;
+}
+
+.sc-filter.active {
+    background: linear-gradient(135deg, #6248d8, #4930b7);
+    border-color: #5034c4;
+    color: #fff;
+    box-shadow: 0 3px 9px rgba(80,52,196,.18);
+}
+
+/* COMPLAINT CARDS */
+
+.sc-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 22px;
+    padding: 21px 22px;
+    margin-bottom: 13px;
+    border: 1px solid #e9e8f2;
+    border-left: 4px solid #a395eb;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 3px 10px rgba(35,30,80,.035);
+    transition: .2s ease;
+}
+
+.sc-card:last-child {
+    margin-bottom: 0;
+}
+
+.sc-card:hover {
+    transform: translateY(-2px);
+    border-color: #d2caf5;
+    border-left-color: #6045d5;
+    box-shadow: 0 7px 18px rgba(55,40,130,.075);
+}
+
+.sc-card-main {
+    flex: 1;
+    min-width: 0;
+}
+
+.sc-title-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-bottom: 8px;
+}
+
+.sc-title {
+    margin: 0;
+    color: #25234b;
+    font-size: 17px;
+    font-weight: 750;
+    overflow-wrap: anywhere;
+}
+
+.sc-destination {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 11px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+.sc-destination-department {
+    background: #fff0df;
+    color: #c45112;
+}
+
+.sc-destination-management {
+    background: #eee8ff;
+    color: #5938b2;
+}
+
+.sc-description {
+    margin: 0 0 14px;
+    color: #77758e;
+    font-size: 13px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.sc-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px 20px;
+    color: #77758e;
+    font-size: 12px;
+}
+
+.sc-meta strong {
+    color: #454568;
+    font-weight: 700;
+}
+
+/* STATUS AND DETAILS */
+
+.sc-card-side {
+    min-width: 130px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 12px;
+}
+
+.sc-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 13px;
+    border-radius: 25px;
+    font-size: 12px;
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+.sc-submitted {
+    background: #fff0d5;
+    color: #bd6400;
+}
+
+.sc-in-progress {
+    background: #e0edff;
+    color: #2459a8;
+}
+
+.sc-resolved {
+    background: #dcf6e9;
+    color: #087b4b;
+}
+
+.sc-rejected {
+    background: #ffe4e5;
+    color: #b52c3b;
+}
+
+.sc-view {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: auto !important;
+    margin: 0 !important;
+    padding: 10px 15px;
+    border: 1px solid #6547d2;
+    border-radius: 9px;
+    background: #fff;
+    color: #5034c4 !important;
+    text-decoration: none !important;
+    font-size: 12px;
+    font-weight: 750;
+    white-space: nowrap;
+    transition: .2s ease;
+}
+
+.sc-view:hover {
+    background: #f0edff;
+    border-color: #5034c4;
+}
+
+/* EMPTY STATE */
+
+.sc-empty {
+    text-align: center;
+    padding: 48px 20px;
+    background: #faf9ff;
+    border: 1px dashed #c9c2ef;
+    border-radius: 15px;
+}
+
+.sc-empty-icon {
+    width: 75px;
+    height: 75px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 15px;
+    background: #ece8ff;
+    border-radius: 50%;
+    font-size: 36px;
+}
+
+.sc-empty h3 {
+    margin: 0 0 8px;
+    color: #29264e;
+    font-size: 20px;
+}
+
+.sc-empty p {
+    color: #77758f;
+    font-size: 14px;
+    margin: 0 0 20px;
+}
+
+.sc-no-results {
+    display: none;
+    text-align: center;
+    padding: 25px;
+    color: #77758f;
+    background: #faf9ff;
+    border-radius: 12px;
+    margin-top: 12px;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 900px) {
+    .sc-hero {
+        padding: 24px;
+    }
+
+    .sc-hero h1 {
+        font-size: 25px;
+    }
+
+    .sc-stat {
+        padding: 15px;
+        gap: 12px;
+    }
+
+    .sc-stat-icon {
+        width: 55px;
+        height: 55px;
+        font-size: 24px;
+    }
+
+    .sc-stat-label {
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 750px) {
+    .sc-page {
+        padding: 15px 12px 30px;
+    }
+
+    .sc-hero {
+        align-items: stretch;
+        flex-direction: column;
+        padding: 22px;
+    }
+
+    .sc-hero-icon {
+        width: 58px;
+        height: 58px;
+        font-size: 30px;
+    }
+
+    .sc-hero h1 {
+        font-size: 23px;
+    }
+
+    .sc-submit {
+        width: 100% !important;
+    }
+
+    .sc-stats {
+        grid-template-columns: 1fr;
+        gap: 11px;
+    }
+
+    .sc-stat {
+        min-height: 82px;
+    }
+
+    .sc-history {
+        padding: 15px;
+    }
+
+    .sc-history-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .sc-filters {
+        justify-content: flex-start;
+        width: 100%;
+    }
+
+    .sc-filter {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .sc-card {
+        align-items: stretch;
+        flex-direction: column;
+        padding: 17px;
+    }
+
+    .sc-card-side {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        min-width: 0;
+        padding-top: 13px;
+        border-top: 1px solid #eeeef5;
+    }
+
+    .sc-meta {
+        flex-direction: column;
+        gap: 8px;
+    }
+}
+
+@media (max-width: 380px) {
+    .sc-filters {
+        gap: 5px;
+    }
+
+    .sc-filter {
+        padding: 9px 7px;
+        font-size: 11px;
+    }
+
+    .sc-card-side {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+</style>
+
+<div class="sc-page">
+
+    <!-- BACK TO DASHBOARD -->
+    <a href="{% url 'dashboard' %}" class="sc-back">
+        ← Back to Dashboard
+    </a>
+
+    <!-- PAGE HEADER -->
+    <div class="sc-hero">
+        <div class="sc-hero-content">
+            <div class="sc-hero-icon">📢</div>
+
+            <div>
+                <h1>My Complaints</h1>
+                <p>Submit campus issues and keep track of their progress.</p>
+            </div>
+        </div>
+
+        <a href="{% url 'create_complaint' %}" class="sc-submit">
+            ＋ Submit New Complaint
+        </a>
+    </div>
+
+    <!-- SUMMARY CARDS -->
+    <div class="sc-stats">
+
+        <div class="sc-stat sc-total">
+            <div class="sc-stat-icon">📋</div>
+            <div>
+                <div class="sc-stat-label">Total Complaints</div>
+                <div class="sc-stat-number" id="sc-total-count">0</div>
+            </div>
+        </div>
+
+        <div class="sc-stat sc-department">
+            <div class="sc-stat-icon">🎓</div>
+            <div>
+                <div class="sc-stat-label">Department Complaints</div>
+                <div class="sc-stat-number" id="sc-department-count">0</div>
+            </div>
+        </div>
+
+        <div class="sc-stat sc-management">
+            <div class="sc-stat-icon">⚙️</div>
+            <div>
+                <div class="sc-stat-label">Management Complaints</div>
+                <div class="sc-stat-number" id="sc-management-count">0</div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- COMPLAINT HISTORY -->
+    <div class="sc-history">
+
+        <div class="sc-history-header">
+
+            <div class="sc-history-title">
+                <div class="sc-history-symbol">◷</div>
+                <h2>Complaint History</h2>
+            </div>
+
+            <div class="sc-filters">
+                <button type="button" class="sc-filter active" data-filter="all">
+                    All
+                </button>
+
+                <button type="button" class="sc-filter" data-filter="DEPARTMENT">
+                    Department
+                </button>
+
+                <button type="button" class="sc-filter" data-filter="MANAGEMENT">
+                    Management
+                </button>
+            </div>
+
+        </div>
+
+        <!-- COMPLAINT LIST -->
+        <div id="sc-complaint-list">
+
+            {% for complaint in complaints %}
+
+                <div class="sc-card"
+                     data-destination="{{ complaint.destination|default:'DEPARTMENT'|upper }}">
+
+                    <div class="sc-card-main">
+
+                        <div class="sc-title-row">
+
+                            <h3 class="sc-title">
+                                {{ complaint.title }}
+                            </h3>
+
+                            {% if complaint.destination == "DEPARTMENT" %}
+                                <span class="sc-destination sc-destination-department">
+                                    Department
+                                </span>
+                            {% else %}
+                                <span class="sc-destination sc-destination-management">
+                                    Management
+                                </span>
+                            {% endif %}
+
+                        </div>
+
+                        <p class="sc-description">
+                            {{ complaint.description|truncatewords:20 }}
+                        </p>
+
+                        <div class="sc-meta">
+
+                            <span>
+                                <strong>Category:</strong>
+                                {{ complaint.get_category_display }}
+                            </span>
+
+                            <span>
+                                <strong>Issue:</strong>
+                                {{ complaint.issue|default:"Not specified" }}
+                            </span>
+
+                            <span>
+                                <strong>Location:</strong>
+                                {{ complaint.location|default:"Not specified" }}
+                            </span>
+
+                            <span>
+                                <strong>Date:</strong>
+                                {{ complaint.created_at|date:"d M Y, h:i A" }}
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                    <div class="sc-card-side">
+
+                        {% with status=complaint.status|lower %}
+
+                            <span class="sc-status
+                                {% if status == 'submitted' %}sc-submitted
+                                {% elif status == 'in progress' %}sc-in-progress
+                                {% elif status == 'resolved' %}sc-resolved
+                                {% elif status == 'rejected' %}sc-rejected
+                                {% endif %}">
+
+                                {{ complaint.status }}
+
+                            </span>
+
+                        {% endwith %}
+
+                        <a href="{% url 'complaint_detail' complaint.id %}"
+                           class="sc-view">
+                            View Details →
+                        </a>
+
+                    </div>
+
+                </div>
+
+            {% empty %}
+
+                <div class="sc-empty">
+
+                    <div class="sc-empty-icon">📋</div>
+
+                    <h3>No Complaints Yet</h3>
+
+                    <p>
+                        You haven't submitted any campus complaints.
+                    </p>
+
+                    <a href="{% url 'create_complaint' %}" class="sc-submit">
+                        ＋ Submit Your First Complaint
+                    </a>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+        <div class="sc-no-results" id="sc-no-results">
+            No complaints found in this category.
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const cards = Array.from(
+        document.querySelectorAll(".sc-card")
+    );
+
+    const filters = document.querySelectorAll(".sc-filter");
+
+    const noResults = document.getElementById("sc-no-results");
+
+    // Calculate complaint counts
+    const departmentCount = cards.filter(
+        card => card.dataset.destination === "DEPARTMENT"
+    ).length;
+
+    const managementCount = cards.filter(
+        card => card.dataset.destination === "MANAGEMENT"
+    ).length;
+
+    document.getElementById("sc-total-count").textContent = cards.length;
+
+    document.getElementById("sc-department-count").textContent =
+        departmentCount;
+
+    document.getElementById("sc-management-count").textContent =
+        managementCount;
+
+    // Complaint filters
+    filters.forEach(button => {
+
+        button.addEventListener("click", function () {
+
+            const selected = this.dataset.filter;
+
+            let visibleCount = 0;
+
+            filters.forEach(filter => {
+                filter.classList.remove("active");
+            });
+
+            this.classList.add("active");
+
+            cards.forEach(card => {
+
+                const destination = card.dataset.destination;
+
+                const show =
+                    selected === "all" ||
+                    destination === selected;
+
+                card.style.display = show ? "flex" : "none";
+
+                if (show) {
+                    visibleCount++;
+                }
+
+            });
+
+            noResults.style.display =
+                cards.length > 0 && visibleCount === 0
+                    ? "block"
+                    : "none";
+
+        });
+
+    });
+
+});
+</script>
+
+{% endblock %}

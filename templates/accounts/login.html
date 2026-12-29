@@ -2,54 +2,450 @@
 {% extends "base.html" %}
 {% block content %}
 
-<div class="auth-card">
-    <h1>Welcome Back</h1>
-    <p>Login to your campus account.</p>
+<style>
+/* =====================================
+   STUDENT LOGIN PAGE
+===================================== */
 
-    {% if error %}
-        <div class="error">
-            {{ error }}
+.auth-page {
+    width: 100vw;
+    position: relative;
+    left: 50%;
+    margin-left: -50vw;
+    min-height: calc(100vh - 155px);
+    box-sizing: border-box;
+    padding: 85px 7% 55px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f4f7fc;
+}
+
+/* BACK TO HOME BUTTON */
+
+.auth-home-link {
+    position: absolute;
+    top: 22px;
+    left: 7%;
+    z-index: 5;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 18px;
+    border: 1px solid #dce5f2;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #1e3a68;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 0 4px 14px rgba(20, 33, 61, 0.06);
+    transition: all 0.25s ease;
+}
+
+.auth-home-link .back-arrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 23px;
+    height: 23px;
+    border-radius: 7px;
+    background: #eaf1ff;
+    color: #2563eb;
+    font-size: 17px;
+    transition: all 0.25s ease;
+}
+
+.auth-home-link:hover {
+    background: #1e3a68;
+    color: #ffffff;
+    border-color: #1e3a68;
+    transform: translateX(-3px);
+    box-shadow: 0 7px 18px rgba(30, 58, 104, 0.18);
+}
+
+.auth-home-link:hover .back-arrow {
+    background: rgba(255,255,255,0.15);
+    color: #ffffff;
+}
+
+/* MAIN LAYOUT */
+
+.auth-layout {
+    width: 100%;
+    max-width: 1100px;
+    min-height: 540px;
+    display: grid;
+    grid-template-columns: 1fr 0.9fr;
+    background: #ffffff;
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: 0 18px 55px rgba(20, 33, 61, 0.12);
+}
+
+/* LEFT WELCOME PANEL */
+
+.auth-welcome {
+    position: relative;
+    overflow: hidden;
+    padding: 65px 55px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    color: #ffffff;
+    background: linear-gradient(145deg, #14213d, #1e3a68, #2563eb);
+}
+
+.auth-welcome::before,
+.auth-welcome::after {
+    content: "";
+    position: absolute;
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.auth-welcome::before {
+    width: 340px;
+    height: 340px;
+    right: -150px;
+    top: -130px;
+}
+
+.auth-welcome::after {
+    width: 260px;
+    height: 260px;
+    left: -120px;
+    bottom: -110px;
+}
+
+.auth-brand {
+    position: relative;
+    z-index: 1;
+    margin-bottom: 55px;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #bfdbfe;
+}
+
+.auth-welcome h1 {
+    position: relative;
+    z-index: 1;
+    max-width: 420px;
+    margin: 0 0 20px;
+    font-size: clamp(32px, 4vw, 46px);
+    line-height: 1.2;
+    font-weight: 800;
+    letter-spacing: -1px;
+}
+
+.auth-welcome p {
+    position: relative;
+    z-index: 1;
+    max-width: 390px;
+    margin: 0;
+    color: #dbeafe;
+    font-size: 15px;
+    line-height: 1.8;
+}
+
+.auth-welcome .welcome-line {
+    position: relative;
+    z-index: 1;
+    width: 55px;
+    height: 4px;
+    margin-bottom: 25px;
+    border-radius: 5px;
+    background: #93c5fd;
+}
+
+/* RIGHT LOGIN SECTION */
+
+.auth-form-section {
+    padding: 55px 48px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 390px;
+    margin: 0 auto;
+}
+
+.auth-card h2 {
+    margin: 0 0 9px;
+    color: #14213d;
+    font-size: 29px;
+    font-weight: 800;
+    letter-spacing: -0.6px;
+}
+
+.auth-subtitle {
+    margin: 0 0 32px;
+    color: #718096;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* ERROR */
+
+.auth-card .error {
+    margin-bottom: 20px;
+    padding: 13px 15px;
+    border: 1px solid #fecaca;
+    border-radius: 9px;
+    background: #fef2f2;
+    color: #b91c1c;
+    font-size: 13px;
+}
+
+/* INPUTS */
+
+.auth-card form {
+    text-align: left;
+}
+
+.auth-card label {
+    display: block;
+    margin: 19px 0 9px;
+    color: #263852;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.auth-card input {
+    display: block;
+    width: 100%;
+    height: 51px;
+    box-sizing: border-box;
+    padding: 0 15px;
+    border: 1px solid #dce4f0;
+    border-radius: 10px;
+    outline: none;
+    background: #f8faff;
+    color: #14213d;
+    font-size: 14px;
+    transition: 0.25s ease;
+}
+
+.auth-card input::placeholder {
+    color: #9aa8ba;
+    font-size: 13px;
+}
+
+.auth-card input:focus {
+    border-color: #2563eb;
+    background: #ffffff;
+    box-shadow: 0 0 0 4px rgba(37,99,235,0.10);
+}
+
+/* LOGIN BUTTON */
+
+.auth-card button {
+    width: 100%;
+    height: 51px;
+    margin-top: 28px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(120deg, #1e3a68, #2563eb);
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.25s ease;
+}
+
+.auth-card button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(37,99,235,0.25);
+}
+
+/* LINKS */
+
+.auth-links {
+    margin-top: 22px;
+    text-align: center;
+}
+
+.auth-links a {
+    color: #2563eb;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.auth-links a:hover {
+    color: #14213d;
+    text-decoration: underline;
+}
+
+.auth-register {
+    margin-top: 27px;
+    padding-top: 23px;
+    border-top: 1px solid #edf1f7;
+    text-align: center;
+    color: #718096;
+    font-size: 13px;
+}
+
+.auth-register a {
+    margin-left: 4px;
+    color: #2563eb;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 760px) {
+    .auth-page {
+        min-height: auto;
+        padding: 75px 16px 30px;
+    }
+
+    .auth-home-link {
+        top: 17px;
+        left: 18px;
+    }
+
+    .auth-layout {
+        max-width: 470px;
+        grid-template-columns: 1fr;
+    }
+
+    .auth-welcome {
+        padding: 35px 30px;
+        min-height: 190px;
+    }
+
+    .auth-brand {
+        margin-bottom: 24px;
+    }
+
+    .auth-welcome h1 {
+        font-size: 30px;
+    }
+
+    .auth-welcome p {
+        font-size: 13px;
+    }
+
+    .auth-form-section {
+        padding: 38px 27px;
+    }
+}
+
+@media (max-width: 400px) {
+    .auth-page {
+        padding: 70px 12px 20px;
+    }
+
+    .auth-welcome {
+        padding: 30px 23px;
+    }
+
+    .auth-form-section {
+        padding: 32px 22px;
+    }
+
+    .auth-card h2 {
+        font-size: 25px;
+    }
+}
+</style>
+
+<div class="auth-page">
+
+    <!-- BACK TO HOME -->
+    <a href="/" class="auth-home-link">
+        <span class="back-arrow">←</span>
+        <span>Back to Home</span>
+    </a>
+
+    <div class="auth-layout">
+
+        <!-- LEFT WELCOME SECTION -->
+        <div class="auth-welcome">
+
+            <div class="auth-brand">
+                Campus Smart Services
+            </div>
+
+            <div class="welcome-line"></div>
+
+            <h1>Your Campus.<br>Your Journey.</h1>
+
+            <p>
+                Welcome to your campus smart services portal.
+                Access your academics, attendance, timetable,
+                fees and other student services in one place.
+            </p>
+
         </div>
-    {% endif %}
 
-    <form method="POST">
-        {% csrf_token %}
+        <!-- RIGHT LOGIN SECTION -->
+        <div class="auth-form-section">
 
-        <label for="username">Username</label>
-        <input
-            type="text"
-            id="username"
-            name="username"
-            placeholder="Username, Student Name, Student ID or Email"
-            required
-        >
+            <div class="auth-card">
 
-        <label for="password">Password</label>
-        <input
-            type="password"
-            id="password"
-            name="password"
-            placeholder="Enter your password"
-            required
-        >
+                <h2>Student Login</h2>
 
-        <button type="submit">
-            Login
-        </button>
-    </form>
+                <p class="auth-subtitle">
+                    Sign in to access your student dashboard.
+                </p>
 
-    <p>
-        <a href="{% url 'forgot_password' %}">
-            Forgot Password?
-        </a>
-    </p>
+                {% if error %}
+                    <div class="error">
+                        {{ error }}
+                    </div>
+                {% endif %}
 
-    <p>
-        Don't have an account?
-        <a href="{% url 'register' %}">
-            Register
-        </a>
-    </p>
+                <form method="POST">
+                    {% csrf_token %}
+
+                    <label for="username">Username</label>
+                    <input
+                        type="text"
+                        id="username"
+                        name="username"
+                        placeholder="Enter your username or student ID"
+                        required
+                    >
+
+                    <label for="password">Password</label>
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Enter your password"
+                        required
+                    >
+
+                    <button type="submit">
+                        Login to Portal
+                    </button>
+                </form>
+
+                <div class="auth-links">
+                    <a href="{% url 'forgot_password' %}">
+                        Forgot Password?
+                    </a>
+                </div>
+
+                <div class="auth-register">
+                    Don't have an account?
+                    <a href="{% url 'register' %}">Register</a>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
 </div>
 
 {% endblock %}

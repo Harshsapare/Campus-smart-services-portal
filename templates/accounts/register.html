@@ -2,92 +2,677 @@
 {% extends "base.html" %}
 {% block content %}
 
-<div class="auth-card">
-    <h1>Create Account</h1>
-    <p>Register as a student.</p>
+<style>
+/* =====================================
+   STUDENT REGISTRATION PAGE
+===================================== */
 
-    <form method="POST">
-        {% csrf_token %}
+.auth-page {
+    width: 100vw;
+    position: relative;
+    left: 50%;
+    margin-left: -50vw;
+    min-height: calc(100vh - 155px);
+    box-sizing: border-box;
+    padding: 85px 6% 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f4f7fc;
+}
 
-        {% if form.non_field_errors %}
-            <div class="error">
-                {{ form.non_field_errors }}
+/* BACK TO HOME BUTTON */
+
+.auth-home-link {
+    position: absolute;
+    top: 22px;
+    left: 7%;
+    z-index: 5;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 18px;
+    border: 1px solid #dce5f2;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #1e3a68;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 0 4px 14px rgba(20, 33, 61, 0.06);
+    transition: all 0.25s ease;
+}
+
+.auth-home-link .back-arrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 23px;
+    height: 23px;
+    border-radius: 7px;
+    background: #eaf1ff;
+    color: #2563eb;
+    font-size: 17px;
+    transition: all 0.25s ease;
+}
+
+.auth-home-link:hover {
+    background: #1e3a68;
+    color: #ffffff;
+    border-color: #1e3a68;
+    transform: translateX(-3px);
+    box-shadow: 0 7px 18px rgba(30, 58, 104, 0.18);
+}
+
+.auth-home-link:hover .back-arrow {
+    background: rgba(255,255,255,0.15);
+    color: #ffffff;
+}
+
+/* MAIN LAYOUT */
+
+.auth-layout {
+    width: 100%;
+    max-width: 1200px;
+    display: grid;
+    grid-template-columns: 0.85fr 1.15fr;
+    background: #ffffff;
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: 0 18px 55px rgba(20, 33, 61, 0.12);
+}
+
+/* LEFT WELCOME PANEL */
+
+.auth-welcome {
+    position: relative;
+    overflow: hidden;
+    padding: 65px 48px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    color: #ffffff;
+    background: linear-gradient(145deg, #14213d, #1e3a68, #2563eb);
+}
+
+.auth-welcome::before,
+.auth-welcome::after {
+    content: "";
+    position: absolute;
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.auth-welcome::before {
+    width: 340px;
+    height: 340px;
+    right: -150px;
+    top: -130px;
+}
+
+.auth-welcome::after {
+    width: 260px;
+    height: 260px;
+    left: -120px;
+    bottom: -110px;
+}
+
+.auth-brand {
+    position: relative;
+    z-index: 1;
+    margin-bottom: 55px;
+    color: #bfdbfe;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+.auth-welcome .welcome-line {
+    position: relative;
+    z-index: 1;
+    width: 55px;
+    height: 4px;
+    margin-bottom: 25px;
+    border-radius: 5px;
+    background: #93c5fd;
+}
+
+.auth-welcome h1 {
+    position: relative;
+    z-index: 1;
+    margin: 0 0 20px;
+    font-size: clamp(30px, 3.5vw, 43px);
+    line-height: 1.2;
+    font-weight: 800;
+    letter-spacing: -1px;
+}
+
+.auth-welcome p {
+    position: relative;
+    z-index: 1;
+    max-width: 380px;
+    margin: 0;
+    color: #dbeafe;
+    font-size: 14px;
+    line-height: 1.9;
+}
+
+.welcome-features {
+    position: relative;
+    z-index: 1;
+    margin-top: 35px;
+    color: #dbeafe;
+    font-size: 13px;
+    line-height: 2.5;
+}
+
+/* RIGHT REGISTRATION SECTION */
+
+.auth-form-section {
+    padding: 48px 50px;
+    display: flex;
+    justify-content: center;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 520px;
+    margin: auto;
+}
+
+.auth-card h2 {
+    margin: 0 0 9px;
+    color: #14213d;
+    font-size: 29px;
+    font-weight: 800;
+    letter-spacing: -0.6px;
+}
+
+.auth-subtitle {
+    margin: 0 0 25px;
+    color: #718096;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* FORM */
+
+.auth-card form {
+    width: 100%;
+    text-align: left;
+}
+
+.auth-card label {
+    display: block;
+    margin: 16px 0 8px;
+    color: #263852;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+/* DJANGO-GENERATED INPUTS AND SELECTS */
+
+.auth-card input:not([type="checkbox"]),
+.auth-card select,
+.auth-card textarea {
+    width: 100%;
+    height: 47px;
+    box-sizing: border-box;
+    padding: 0 13px;
+    border: 1px solid #dce4f0;
+    border-radius: 9px;
+    outline: none;
+    background: #f8faff;
+    color: #14213d;
+    font-family: inherit;
+    font-size: 13px;
+    transition: 0.25s ease;
+}
+
+.auth-card input:focus,
+.auth-card select:focus,
+.auth-card textarea:focus {
+    border-color: #2563eb;
+    background: #ffffff;
+    box-shadow: 0 0 0 4px rgba(37,99,235,0.09);
+}
+
+/* FIELD ERRORS */
+
+.auth-card .error {
+    display: block;
+    margin-top: 6px;
+    color: #dc2626;
+    font-size: 12px;
+}
+
+.auth-card form > .error {
+    padding: 12px 14px;
+    border: 1px solid #fecaca;
+    border-radius: 9px;
+    background: #fef2f2;
+    margin-bottom: 15px;
+}
+
+/* PHONE INPUT */
+
+.phone-input,
+.password-input {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+
+.phone-input > span {
+    height: 47px;
+    min-width: 55px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #dce4f0;
+    border-right: none;
+    border-radius: 9px 0 0 9px;
+    background: #edf3ff;
+    color: #1e3a68;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.phone-input input {
+    border-radius: 0 9px 9px 0 !important;
+}
+
+.auth-card small:not(.error) {
+    display: block;
+    margin-top: 6px;
+    color: #8491a5;
+    font-size: 11px;
+}
+
+/* PASSWORD */
+
+.password-input input {
+    padding-right: 65px !important;
+}
+
+.password-toggle {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: transparent;
+    color: #2563eb;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.password-toggle:hover {
+    color: #14213d;
+}
+
+/* SUBMIT BUTTON */
+
+.auth-card form > button[type="submit"] {
+    width: 100%;
+    height: 49px;
+    margin-top: 25px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(120deg, #1e3a68, #2563eb);
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.25s ease;
+}
+
+.auth-card form > button[type="submit"]:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(37,99,235,0.25);
+}
+
+/* LOGIN LINK */
+
+.auth-login-link {
+    margin-top: 25px;
+    padding-top: 20px;
+    border-top: 1px solid #edf1f7;
+    text-align: center;
+    color: #718096;
+    font-size: 13px;
+}
+
+.auth-login-link a {
+    margin-left: 4px;
+    color: #2563eb;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.auth-login-link a:hover {
+    text-decoration: underline;
+}
+
+/* REGISTRATION SUCCESS MODAL */
+
+.registration-modal {
+    position: fixed;
+    z-index: 9999;
+    inset: 0;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow-y: auto;
+    background: rgba(15, 23, 42, 0.72);
+    backdrop-filter: blur(5px);
+}
+
+.registration-modal-content {
+    width: 100%;
+    max-width: 450px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-sizing: border-box;
+    padding: 35px;
+    border-radius: 18px;
+    background: #ffffff;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+}
+
+.success-icon {
+    width: 58px;
+    height: 58px;
+    margin: 0 auto 17px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #dcfce7;
+    color: #16a34a;
+    font-size: 32px;
+    font-weight: 800;
+}
+
+.registration-modal-content h2 {
+    margin: 0 0 10px;
+    color: #14213d;
+    font-size: 24px;
+}
+
+.registration-modal-content > p {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.registration-modal-content h3 {
+    margin: 22px 0 12px;
+    color: #1e3a68;
+    font-size: 14px;
+}
+
+.login-instruction {
+    line-height: 1.6;
+}
+
+.login-details,
+.password-information {
+    padding: 16px;
+    border: 1px solid #e1e9f5;
+    border-radius: 11px;
+    background: #f7faff;
+    text-align: left;
+}
+
+.login-details h3,
+.password-information h3 {
+    margin-top: 0;
+}
+
+.login-details p,
+.password-information p {
+    margin: 12px 0;
+    color: #475569;
+    font-size: 13px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.security-note {
+    margin: 18px 0;
+    color: #64748b;
+    font-size: 11px;
+}
+
+.registration-continue {
+    display: block;
+    margin-top: 20px;
+    padding: 14px;
+    border-radius: 9px;
+    background: linear-gradient(120deg, #1e3a68, #2563eb);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.registration-continue:hover {
+    background: #14213d;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 850px) {
+    .auth-page {
+        padding: 75px 18px 30px;
+    }
+
+    .auth-home-link {
+        top: 17px;
+        left: 18px;
+    }
+
+    .auth-layout {
+        max-width: 600px;
+        grid-template-columns: 1fr;
+    }
+
+    .auth-welcome {
+        padding: 35px 32px;
+    }
+
+    .auth-brand {
+        margin-bottom: 25px;
+    }
+
+    .auth-welcome h1 {
+        font-size: 32px;
+    }
+
+    .welcome-features {
+        margin-top: 15px;
+    }
+
+    .auth-form-section {
+        padding: 35px 32px;
+    }
+}
+
+@media (max-width: 480px) {
+    .auth-page {
+        padding: 70px 12px 20px;
+    }
+
+    .auth-welcome {
+        padding: 30px 23px;
+    }
+
+    .auth-welcome h1 {
+        font-size: 28px;
+    }
+
+    .auth-form-section {
+        padding: 30px 22px;
+    }
+
+    .auth-card h2 {
+        font-size: 25px;
+    }
+
+    .registration-modal-content {
+        padding: 25px 20px;
+    }
+}
+</style>
+
+<div class="auth-page">
+
+    <!-- BACK TO HOME -->
+    <a href="/" class="auth-home-link">
+        <span class="back-arrow">←</span>
+        <span>Back to Home</span>
+    </a>
+
+    <div class="auth-layout">
+
+        <!-- LEFT WELCOME PANEL -->
+        <div class="auth-welcome">
+
+            <div class="auth-brand">
+                Campus Smart Services
             </div>
-        {% endif %}
 
-        <label for="{{ form.first_name.id_for_label }}">First Name</label>
-        {{ form.first_name }}
-        {% for error in form.first_name.errors %}
-            <small class="error">{{ error }}</small>
-        {% endfor %}
+            <div class="welcome-line"></div>
 
-        <label for="{{ form.last_name.id_for_label }}">Last Name</label>
-        {{ form.last_name }}
-        {% for error in form.last_name.errors %}
-            <small class="error">{{ error }}</small>
-        {% endfor %}
+            <h1>Start Your<br>Campus Journey.</h1>
 
-        <label for="{{ form.email.id_for_label }}">Email Address</label>
-        {{ form.email }}
-        {% for error in form.email.errors %}
-            <small class="error">{{ error }}</small>
-        {% endfor %}
+            <p>
+                Create your student account and access
+                your campus services from one place.
+                Stay connected with your academics,
+                attendance, timetable and more.
+            </p>
 
-        <label for="{{ form.department.id_for_label }}">Department</label>
-        {{ form.department }}
-        {% for error in form.department.errors %}
-            <small class="error">{{ error }}</small>
-        {% endfor %}
+            <div class="welcome-features">
+                ✓ Academic Services<br>
+                ✓ Attendance & Timetable<br>
+                ✓ Student Dashboard
+            </div>
 
-        <label for="{{ form.year.id_for_label }}">Academic Year</label>
-        {{ form.year }}
-        {% for error in form.year.errors %}
-            <small class="error">{{ error }}</small>
-        {% endfor %}
-
-        <label for="{{ form.phone.id_for_label }}">Mobile Number</label>
-        <div class="phone-input">
-            <span>+91</span>
-            {{ form.phone }}
         </div>
-        <small>Enter your 10-digit mobile number.</small>
-        {% for error in form.phone.errors %}
-            <small class="error">{{ error }}</small>
-        {% endfor %}
 
-        <label for="{{ form.password.id_for_label }}">Password</label>
-        <div class="password-input">
-            {{ form.password }}
-            <button class="password-toggle" type="button" onclick="togglePassword('{{ form.password.id_for_label }}', this)">Show</button>
+        <!-- RIGHT REGISTRATION FORM -->
+        <div class="auth-form-section">
+
+            <div class="auth-card">
+
+                <h2>Create Student Account</h2>
+
+                <p class="auth-subtitle">
+                    Enter your details to register with the campus portal.
+                </p>
+
+                <form method="POST" id="registrationForm">
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="error">
+                            {{ form.non_field_errors }}
+                        </div>
+                    {% endif %}
+
+                    <label for="{{ form.first_name.id_for_label }}">First Name</label>
+                    {{ form.first_name }}
+                    {% for error in form.first_name.errors %}
+                        <small class="error">{{ error }}</small>
+                    {% endfor %}
+
+                    <label for="{{ form.last_name.id_for_label }}">Last Name</label>
+                    {{ form.last_name }}
+                    {% for error in form.last_name.errors %}
+                        <small class="error">{{ error }}</small>
+                    {% endfor %}
+
+                    <label for="{{ form.email.id_for_label }}">Email Address</label>
+                    {{ form.email }}
+                    {% for error in form.email.errors %}
+                        <small class="error">{{ error }}</small>
+                    {% endfor %}
+
+                    <label for="{{ form.department.id_for_label }}">Department</label>
+                    {{ form.department }}
+                    {% for error in form.department.errors %}
+                        <small class="error">{{ error }}</small>
+                    {% endfor %}
+
+                    <label for="{{ form.year.id_for_label }}">Academic Year</label>
+                    {{ form.year }}
+                    {% for error in form.year.errors %}
+                        <small class="error">{{ error }}</small>
+                    {% endfor %}
+
+                    <label for="{{ form.phone.id_for_label }}">Mobile Number</label>
+                    <div class="phone-input">
+                        <span>+91</span>
+                        {{ form.phone }}
+                    </div>
+                    <small>Enter your 10-digit mobile number.</small>
+                    {% for error in form.phone.errors %}
+                        <small class="error">{{ error }}</small>
+                    {% endfor %}
+
+                    <label for="{{ form.password.id_for_label }}">Password</label>
+                    <div class="password-input">
+                        {{ form.password }}
+                        <button class="password-toggle" type="button"
+                            onclick="togglePassword('{{ form.password.id_for_label }}', this)">Show</button>
+                    </div>
+                    {% for error in form.password.errors %}
+                        <small class="error">{{ error }}</small>
+                    {% endfor %}
+
+                    <label for="{{ form.confirm_password.id_for_label }}">Confirm Password</label>
+                    <div class="password-input">
+                        {{ form.confirm_password }}
+                        <button class="password-toggle" type="button"
+                            onclick="togglePassword('{{ form.confirm_password.id_for_label }}', this)">Show</button>
+                    </div>
+                    {% for error in form.confirm_password.errors %}
+                        <small class="error">{{ error }}</small>
+                    {% endfor %}
+
+                    <button type="submit">Create Account</button>
+                </form>
+
+                <div class="auth-login-link">
+                    Already have an account?
+                    <a href="{% url 'login' %}">Login</a>
+                </div>
+
+            </div>
+
         </div>
-        {% for error in form.password.errors %}
-            <small class="error">{{ error }}</small>
-        {% endfor %}
 
-        <label for="{{ form.confirm_password.id_for_label }}">Confirm Password</label>
-        <div class="password-input">
-            {{ form.confirm_password }}
-            <button class="password-toggle" type="button" onclick="togglePassword('{{ form.confirm_password.id_for_label }}', this)">Show</button>
-        </div>
-        {% for error in form.confirm_password.errors %}
-            <small class="error">{{ error }}</small>
-        {% endfor %}
-
-        <button type="submit">Create Account</button>
-    </form>
-
-    <p>
-        Already have an account?
-        <a href="{% url 'login' %}">Login</a>
-    </p>
+    </div>
 </div>
 
 {% if registration_success %}
 <div class="registration-modal">
     <div class="registration-modal-content">
+
         <div class="success-icon">✓</div>
+
         <h2>Registration Successful!</h2>
+
         <p>Welcome to Campus Smart Services Portal!</p>
+
         <h3>Save your login details</h3>
 
         <p class="login-instruction">
@@ -97,10 +682,26 @@
 
         <div class="login-details">
             <h3>USERNAME</h3>
-            <p>• <strong>Generated Username:</strong><br>{{ registered_user.username }}</p>
-            <p>• <strong>Student Name:</strong><br>{{ registered_user.first_name }} {{ registered_user.last_name }}</p>
-            <p>• <strong>Student ID:</strong><br>{{ registered_profile.student_id }}</p>
-            <p>• <strong>Registered Email:</strong><br>{{ registered_user.email }}</p>
+
+            <p>
+                • <strong>Generated Username:</strong><br>
+                {{ registered_user.username }}
+            </p>
+
+            <p>
+                • <strong>Student Name:</strong><br>
+                {{ registered_user.first_name }} {{ registered_user.last_name }}
+            </p>
+
+            <p>
+                • <strong>Student ID:</strong><br>
+                {{ registered_profile.student_id }}
+            </p>
+
+            <p>
+                • <strong>Registered Email:</strong><br>
+                {{ registered_user.email }}
+            </p>
         </div>
 
         <div class="password-information">
@@ -115,13 +716,20 @@
         <a href="{% url 'login' %}" class="registration-continue">
             Continue to Login
         </a>
+
     </div>
 </div>
 {% endif %}
 
 <script>
+/* PASSWORD VISIBILITY */
+
 function togglePassword(fieldId, button) {
     const field = document.getElementById(fieldId);
+
+    if (!field) {
+        return;
+    }
 
     if (field.type === "password") {
         field.type = "text";
@@ -131,6 +739,55 @@ function togglePassword(fieldId, button) {
         button.textContent = "Show";
     }
 }
+
+/* DEPARTMENT AND ACADEMIC YEAR PLACEHOLDERS */
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const formIsBound = "{{ form.is_bound|yesno:'true,false' }}" === "true";
+
+    function addSelectPlaceholder(selectId, placeholderText) {
+        const select = document.getElementById(selectId);
+
+        if (!select) {
+            return;
+        }
+
+        // Preserve submitted values when Django displays validation errors.
+        if (formIsBound) {
+            return;
+        }
+
+        // Use the existing empty option if Django already provides one.
+        let placeholder = Array.from(select.options).find(
+            option => option.value === ""
+        );
+
+        if (!placeholder) {
+            placeholder = document.createElement("option");
+            placeholder.value = "";
+            select.insertBefore(placeholder, select.firstChild);
+        }
+
+        placeholder.textContent = placeholderText;
+        placeholder.disabled = true;
+        placeholder.hidden = true;
+
+        // Show the placeholder initially instead of the first real option.
+        select.value = "";
+    }
+
+    addSelectPlaceholder(
+        "{{ form.department.id_for_label }}",
+        "Select Department"
+    );
+
+    addSelectPlaceholder(
+        "{{ form.year.id_for_label }}",
+        "Select Year"
+    );
+
+});
 </script>
 
 {% endblock %}

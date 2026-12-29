@@ -1,0 +1,876 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+/* =========================================
+   STUDENT CREATE COMPLAINT PAGE
+   PREMIUM LAVENDER / PURPLE THEME
+========================================= */
+
+.cc-page {
+    width: 100%;
+    max-width: 1150px;
+    margin: 0 auto;
+    padding: 24px 18px 48px;
+    color: #28264c;
+    box-sizing: border-box;
+}
+
+.cc-page * {
+    box-sizing: border-box;
+}
+
+/* BACK NAVIGATION */
+
+.cc-navigation {
+    margin-bottom: 20px;
+}
+
+.cc-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 11px 17px;
+    background: #eeeaff;
+    color: #5036b5 !important;
+    border: 1px solid #ddd5ff;
+    border-radius: 10px;
+    text-decoration: none !important;
+    font-size: 13px;
+    font-weight: 750;
+    transition: all .25s ease;
+}
+
+.cc-back:hover {
+    background: #e1dbff;
+    border-color: #c9bfff;
+    transform: translateX(-3px);
+    box-shadow: 0 4px 10px rgba(80,52,196,.08);
+}
+
+/* PAGE HEADER */
+
+.cc-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 31px 34px;
+    margin-bottom: 24px;
+    border: 1px solid #d8d0ff;
+    border-radius: 19px;
+    background: linear-gradient(120deg, #f0edff 0%, #e7e2ff 52%, #dcd6ff 100%);
+    position: relative;
+    overflow: hidden;
+}
+
+.cc-hero::after {
+    content: "";
+    position: absolute;
+    width: 230px;
+    height: 230px;
+    right: 8%;
+    top: -155px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.28);
+    pointer-events: none;
+}
+
+.cc-hero-content {
+    display: flex;
+    align-items: center;
+    gap: 19px;
+    position: relative;
+    z-index: 1;
+}
+
+.cc-hero-icon {
+    width: 76px;
+    height: 76px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border: 1px solid rgba(255,255,255,.8);
+    border-radius: 21px;
+    background: rgba(255,255,255,.72);
+    font-size: 37px;
+    box-shadow: 0 5px 15px rgba(74,54,160,.07);
+}
+
+.cc-hero h1 {
+    margin: 0 0 8px;
+    color: #201d4b;
+    font-size: 29px;
+    font-weight: 850;
+    letter-spacing: -.5px;
+}
+
+.cc-hero p {
+    margin: 0;
+    color: #656184;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+/* FORM CARD */
+
+.cc-form-card {
+    padding: 30px;
+    background: #fff;
+    border: 1px solid #e6e3f4;
+    border-radius: 19px;
+    box-shadow: 0 6px 23px rgba(40,35,100,.055);
+}
+
+/* SECTION HEADING */
+
+.cc-section-heading {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-bottom: 23px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid #efedf7;
+}
+
+.cc-section-icon {
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #eeeaff, #e5dfff);
+    color: #583bc5;
+    border-radius: 13px;
+    font-size: 22px;
+}
+
+.cc-section-heading h2 {
+    margin: 0 0 5px;
+    color: #29264f;
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.cc-section-heading p {
+    margin: 0;
+    color: #88869d;
+    font-size: 12px;
+}
+
+/* DESTINATION INFORMATION */
+
+.cc-info {
+    padding: 20px 22px;
+    margin-bottom: 28px;
+    border: 1px solid #e0d9ff;
+    border-left: 4px solid #7256d9;
+    border-radius: 13px;
+    background: linear-gradient(120deg, #faf9ff, #f5f2ff);
+}
+
+.cc-info-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 13px;
+    color: #4b36a5;
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.cc-info-icon {
+    width: 25px;
+    height: 25px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #e8e1ff;
+    font-size: 13px;
+}
+
+.cc-info ul {
+    margin: 0;
+    padding-left: 22px;
+}
+
+.cc-info li {
+    padding-left: 5px;
+    margin-bottom: 9px;
+    color: #65627f;
+    font-size: 13px;
+    line-height: 1.75;
+}
+
+.cc-info li:last-child {
+    margin-bottom: 0;
+}
+
+.cc-info strong {
+    color: #49378f;
+}
+
+/* FORM GRID */
+
+.cc-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 23px 25px;
+}
+
+.cc-form-group {
+    min-width: 0;
+    padding: 0;
+    border-radius: 12px;
+    transition: background .2s ease;
+}
+
+.cc-form-group.cc-full-width {
+    grid-column: 1 / -1;
+}
+
+/* FIELD LABELS */
+
+.cc-form-group label {
+    display: block;
+    margin-bottom: 10px;
+    color: #343253;
+    font-size: 13px;
+    font-weight: 750;
+}
+
+/* INPUTS */
+
+.cc-form-group input,
+.cc-form-group select,
+.cc-form-group textarea {
+    display: block;
+    width: 100%;
+    min-height: 49px;
+    margin: 0 !important;
+    padding: 13px 15px;
+    border: 1px solid #deddeb;
+    border-radius: 11px;
+    outline: none;
+    background: #fff;
+    color: #343253;
+    font-family: inherit;
+    font-size: 13px;
+    transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+}
+
+.cc-form-group select {
+    cursor: pointer;
+}
+
+.cc-form-group textarea {
+    min-height: 145px;
+    resize: vertical;
+    line-height: 1.7;
+}
+
+.cc-form-group input:hover,
+.cc-form-group select:hover,
+.cc-form-group textarea:hover {
+    border-color: #bdb3e8;
+}
+
+.cc-form-group input:focus,
+.cc-form-group select:focus,
+.cc-form-group textarea:focus {
+    border-color: #8068df;
+    background: #fdfcff;
+    box-shadow: 0 0 0 4px rgba(112,84,216,.11);
+}
+
+.cc-form-group input::placeholder,
+.cc-form-group textarea::placeholder {
+    color: #aaa8bb;
+}
+
+/* HELP TEXT */
+
+.cc-help {
+    display: block;
+    margin-top: 8px;
+    color: #89869e;
+    font-size: 11px;
+    line-height: 1.65;
+}
+
+/* SPECIAL LOCATION AND DESTINATION FIELDS */
+
+.cc-form-group:has(#id_destination),
+.cc-form-group:has(#id_location) {
+    padding: 16px;
+    border: 1px solid #e7e2fa;
+    border-radius: 13px;
+    background: #faf9ff;
+}
+
+.cc-form-group:has(#id_destination) label,
+.cc-form-group:has(#id_location) label {
+    color: #503d9d;
+}
+
+/* ERRORS */
+
+.cc-error {
+    padding: 14px 17px;
+    margin-bottom: 20px;
+    border: 1px solid #ffcaca;
+    border-radius: 11px;
+    background: #fff2f2;
+    color: #b52c3b;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.cc-field-error {
+    margin: 8px 0 0;
+    color: #c03945;
+    font-size: 12px;
+    font-weight: 650;
+}
+
+/* FORM FOOTER */
+
+.cc-form-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 30px;
+    padding-top: 23px;
+    border-top: 1px solid #efedf7;
+}
+
+.cc-submit-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: auto !important;
+    min-width: 205px;
+    margin: 0 !important;
+    padding: 15px 25px;
+    border: none;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #654bd9, #4930b7);
+    color: #fff !important;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 5px 13px rgba(80,52,196,.2);
+    transition: all .22s ease;
+}
+
+.cc-submit-btn:hover {
+    background: linear-gradient(135deg, #543bc7, #38219c);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 17px rgba(80,52,196,.25);
+}
+
+.cc-submit-btn:active {
+    transform: translateY(0);
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 750px) {
+    .cc-page {
+        padding: 16px 12px 32px;
+    }
+
+    .cc-hero {
+        padding: 23px;
+    }
+
+    .cc-hero h1 {
+        font-size: 25px;
+    }
+
+    .cc-form-card {
+        padding: 22px 18px;
+    }
+
+    .cc-form-grid {
+        grid-template-columns: 1fr;
+        gap: 21px;
+    }
+
+    .cc-form-group.cc-full-width {
+        grid-column: auto;
+    }
+
+    .cc-form-footer {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .cc-submit-btn {
+        width: 100% !important;
+    }
+}
+
+@media (max-width: 450px) {
+    .cc-hero {
+        align-items: flex-start;
+    }
+
+    .cc-hero-content {
+        align-items: flex-start;
+        gap: 13px;
+    }
+
+    .cc-hero-icon {
+        width: 55px;
+        height: 55px;
+        font-size: 28px;
+    }
+
+    .cc-hero h1 {
+        font-size: 21px;
+    }
+
+    .cc-hero p {
+        font-size: 12px;
+    }
+
+    .cc-form-card {
+        padding: 18px 14px;
+    }
+
+    .cc-info {
+        padding: 16px;
+    }
+}
+</style>
+
+<div class="cc-page">
+
+    <!-- BACK TO MY COMPLAINTS -->
+    <div class="cc-navigation">
+        <a href="{% url 'complaint_list' %}" class="cc-back">
+            ← Back to My Complaints
+        </a>
+    </div>
+
+    <!-- PAGE HEADER -->
+    <div class="cc-hero">
+
+        <div class="cc-hero-content">
+
+            <div class="cc-hero-icon">📝</div>
+
+            <div>
+                <h1>Submit a Complaint</h1>
+                <p>Tell us about the problem so we can help resolve it.</p>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- FORM CARD -->
+    <div class="cc-form-card">
+
+        <div class="cc-section-heading">
+
+            <div class="cc-section-icon">✎</div>
+
+            <div>
+                <h2>Complaint Details</h2>
+                <p>Provide the details of your campus issue below.</p>
+            </div>
+
+        </div>
+
+        <!-- DESTINATION RULES -->
+        <div class="cc-info">
+
+            <div class="cc-info-heading">
+                <span class="cc-info-icon">i</span>
+                Complaint Destination Rules
+            </div>
+
+            <ul>
+                <li>
+                    <strong>Academic Issues:</strong>
+                    You can send your complaint to your Department or Management.
+                    Only your current academic year's five department rooms will be available.
+                </li>
+
+                <li>
+                    <strong>All other categories:</strong>
+                    Complaints are sent directly to Management.
+                </li>
+            </ul>
+
+        </div>
+
+        <!-- GENERAL ERRORS -->
+        {% if form.non_field_errors %}
+            <div class="cc-error">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <!-- COMPLAINT FORM -->
+        <form method="POST">
+
+            {% csrf_token %}
+
+            <div class="cc-form-grid">
+
+                {% for field in form %}
+
+                    <div class="cc-form-group
+                        {% if field.name == 'description' %}cc-full-width{% endif %}">
+
+                        <label for="{{ field.id_for_label }}">
+                            {{ field.label }}
+                        </label>
+
+                        {{ field }}
+
+                        {% if field.name == "category" %}
+                            <small class="cc-help">
+                                Select the category that best describes your complaint.
+                            </small>
+                        {% endif %}
+
+                        {% if field.name == "issue" %}
+                            <small class="cc-help">
+                                Select the specific issue related to your category.
+                            </small>
+                        {% endif %}
+
+                        {% if field.name == "destination" %}
+                            <small class="cc-help" id="destination-help">
+                                Select where you want to send your complaint.
+                            </small>
+                        {% endif %}
+
+                        {% if field.name == "location" %}
+                            <small class="cc-help" id="location-help">
+                                Select the location related to your complaint.
+                            </small>
+                        {% endif %}
+
+                        {% if field.name == "description" %}
+                            <small class="cc-help">
+                                Explain the problem clearly. Include important details that can help resolve it.
+                            </small>
+                        {% endif %}
+
+                        {% for error in field.errors %}
+                            <p class="cc-field-error">{{ error }}</p>
+                        {% endfor %}
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+            <!-- FORM ACTIONS -->
+            <div class="cc-form-footer">
+
+                <span class="cc-help">
+                    Please review your complaint details before submitting.
+                </span>
+
+                <button type="submit" class="cc-submit-btn">
+                    ✓ Submit Complaint
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const categorySelect = document.getElementById("id_category");
+    const issueSelect = document.getElementById("id_issue");
+    const destinationSelect = document.getElementById("id_destination");
+    const locationSelect = document.getElementById("id_location");
+
+    const destinationHelp = document.getElementById("destination-help");
+    const locationHelp = document.getElementById("location-help");
+
+    if (!categorySelect || !issueSelect || !destinationSelect || !locationSelect) {
+        return;
+    }
+
+    const issueOptions = {
+        "ACADEMIC": [
+            "Faculty / Teaching",
+            "Subjects / Syllabus",
+            "Internal Marks",
+            "Semester Examination",
+            "Attendance",
+            "Timetable",
+            "Assignments / Projects",
+            "Laboratory / Practical Classes"
+        ],
+
+        "ADMINISTRATION": [
+            "Student Registration",
+            "ID Card",
+            "Certificates / Documents",
+            "Bonafide / Transfer Certificate",
+            "Scholarship",
+            "Fee Payment / Fee Receipt",
+            "College Office"
+        ],
+
+        "CAMPUS": [
+            "Classrooms",
+            "Computer Labs",
+            "Library",
+            "Wi-Fi / Internet",
+            "Drinking Water",
+            "Washrooms",
+            "Electricity / Fans / AC",
+            "Furniture",
+            "Campus Cleanliness"
+        ],
+
+        "TRANSPORT": [
+            "Bus Timing",
+            "Bus Route",
+            "Driver / Staff",
+            "Bus Condition",
+            "Transport Fees"
+        ],
+
+        "OTHER": [
+            "Sports Facilities",
+            "Cultural Activities",
+            "Placement / Training",
+            "Medical Facilities",
+            "Security",
+            "Ragging / Harassment",
+            "Other"
+        ]
+    };
+
+    // Academic locations are generated by Django
+    // based on the student's department and academic year.
+
+    let academicLocations = [];
+
+    try {
+        academicLocations = JSON.parse(
+            locationSelect.dataset.academicLocations || "[]"
+        );
+    } catch (error) {
+        console.error("Could not load academic locations.", error);
+    }
+
+    // Preserve all normal department rooms and shared locations
+    // originally provided by Django.
+
+    const normalLocations = Array.from(locationSelect.options)
+        .filter(function (option) {
+            return option.value !== "";
+        })
+        .map(function (option) {
+            return {
+                value: option.value,
+                text: option.text
+            };
+        });
+
+    function populateSelect(select, options, placeholder, previousValue) {
+
+        select.innerHTML = "";
+
+        const defaultOption = document.createElement("option");
+
+        defaultOption.value = "";
+        defaultOption.textContent = placeholder;
+
+        select.appendChild(defaultOption);
+
+        options.forEach(function (item) {
+
+            const option = document.createElement("option");
+
+            option.value = item.value;
+            option.textContent = item.text;
+
+            if (item.value === previousValue) {
+                option.selected = true;
+            }
+
+            select.appendChild(option);
+
+        });
+
+    }
+
+    // UPDATE SPECIFIC ISSUES
+
+    function updateIssues() {
+
+        const previousIssue = issueSelect.value;
+
+        const issues = issueOptions[categorySelect.value] || [];
+
+        populateSelect(
+            issueSelect,
+
+            issues.map(function (issue) {
+                return {
+                    value: issue,
+                    text: issue
+                };
+            }),
+
+            "Select a specific issue",
+            previousIssue
+        );
+
+    }
+
+    // UPDATE COMPLAINT DESTINATION
+
+    function updateDestination() {
+
+        const selectedCategory = categorySelect.value;
+
+        const previousDestination = destinationSelect.value;
+
+        if (selectedCategory === "ACADEMIC") {
+
+            const destinations = [
+                {
+                    value: "DEPARTMENT",
+                    text: "Department"
+                },
+                {
+                    value: "MANAGEMENT",
+                    text: "Management"
+                }
+            ];
+
+            populateSelect(
+                destinationSelect,
+                destinations,
+                "Select destination",
+                previousDestination
+            );
+
+            if (!destinationSelect.value) {
+                destinationSelect.value = "DEPARTMENT";
+            }
+
+            if (destinationHelp) {
+                destinationHelp.textContent =
+                    "Choose your department or send the complaint directly to Management.";
+            }
+
+        } else {
+
+            populateSelect(
+                destinationSelect,
+                [
+                    {
+                        value: "MANAGEMENT",
+                        text: "Management"
+                    }
+                ],
+                "Select destination",
+                "MANAGEMENT"
+            );
+
+            destinationSelect.value = "MANAGEMENT";
+
+            if (destinationHelp) {
+                destinationHelp.textContent =
+                    "This category can only be submitted to Management.";
+            }
+
+        }
+
+    }
+
+    // UPDATE COMPLAINT LOCATIONS
+
+    function updateLocations() {
+
+        const previousLocation = locationSelect.value;
+
+        if (categorySelect.value === "ACADEMIC") {
+
+            const academicOptions = academicLocations.map(function (item) {
+                return {
+                    value: item[0],
+                    text: item[1]
+                };
+            });
+
+            populateSelect(
+                locationSelect,
+                academicOptions,
+                "Select your current-year department room",
+                previousLocation
+            );
+
+            if (locationHelp) {
+                locationHelp.textContent =
+                    "Only the five department rooms assigned to your current academic year are available.";
+            }
+
+        } else {
+
+            populateSelect(
+                locationSelect,
+                normalLocations,
+                "Select complaint location",
+                previousLocation
+            );
+
+            if (locationHelp) {
+                locationHelp.textContent =
+                    "Select a room in your department block or a shared campus location.";
+            }
+
+        }
+
+    }
+
+    // REFRESH ALL DYNAMIC OPTIONS
+
+    function updateFormOptions() {
+
+        updateIssues();
+        updateDestination();
+        updateLocations();
+
+    }
+
+    categorySelect.addEventListener("change", updateFormOptions);
+
+    destinationSelect.addEventListener("change", updateLocations);
+
+    // INITIALIZE THE FORM
+
+    updateFormOptions();
+
+});
+</script>
+
+{% endblock %}

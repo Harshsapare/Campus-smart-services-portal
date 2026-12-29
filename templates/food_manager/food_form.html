@@ -1,28 +1,419 @@
 
 {% extends "base.html" %}
 
+{% block title %}{{ page_title }} | Hotel Manager{% endblock %}
+
 {% block content %}
-<div class="container">
-    <h2>{{ page_title }}</h2>
+<style>
+/* PAGE */
+.food-form-page {
+    width: 100% !important;
+    max-width: none !important;
+    padding: 24px clamp(16px, 3vw, 45px) 40px;
+    background: #F8FAFC;
+    color: #14213D;
+    box-sizing: border-box;
+}
 
-    <form method="POST" enctype="multipart/form-data">
-        {% csrf_token %}
+.food-form-page * {
+    box-sizing: border-box;
+}
 
-        {{ form.as_p }}
+/* BACK BUTTON */
+.food-top-navigation {
+    margin-bottom: 17px;
+}
 
-        {% if item and item.image %}
-            <div class="current-food-image">
-                <p><strong>Current Food Image:</strong></p>
-                <img
-                    src="{{ item.image.url }}"
-                    alt="{{ item.name }}"
-                    style="max-width: 250px; height: auto; border-radius: 10px;"
-                >
+.food-back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: 8px;
+    background: white;
+    color: #1D4ED8 !important;
+    border: 1px solid #BFDBFE;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none !important;
+    transition: .2s;
+}
+
+.food-back-btn:hover {
+    background: #DBEAFE;
+}
+
+/* HEADER */
+.food-page-header {
+    width: 100%;
+    background: linear-gradient(115deg, #14213D, #1E3A68);
+    padding: 27px 32px;
+    border-radius: 14px;
+    margin-bottom: 23px;
+}
+
+.food-eyebrow {
+    color: #93C5FD;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.8px;
+    margin-bottom: 8px;
+}
+
+.food-page-header h1 {
+    color: white;
+    font-size: 28px;
+    font-weight: 800;
+    margin: 0 0 7px;
+}
+
+.food-page-header p {
+    color: #DBEAFE;
+    font-size: 13px;
+    margin: 0;
+}
+
+/* FORM CARD */
+.food-form-card {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 auto;
+    padding: 28px clamp(20px, 3vw, 38px);
+    background: white;
+    border: 1px solid #E2E8F0;
+    border-radius: 14px;
+    box-shadow: 0 4px 16px rgba(20,33,61,.04);
+}
+
+.food-card-heading {
+    padding-bottom: 18px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid #EAF0F6;
+}
+
+.food-card-heading h2 {
+    font-size: 18px;
+    color: #14213D;
+    font-weight: 800;
+    margin: 0 0 5px;
+}
+
+.food-card-heading p {
+    font-size: 12px;
+    color: #64748B;
+    margin: 0;
+}
+
+/* TWO-COLUMN FORM */
+#foodItemForm .food-form-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 25px;
+    row-gap: 4px;
+}
+
+#foodItemForm .food-form-fields > p {
+    min-width: 0;
+    margin: 0 0 19px !important;
+}
+
+/* DESCRIPTION AND IMAGE FULL WIDTH */
+#foodItemForm .food-form-fields > p:nth-child(3),
+#foodItemForm .food-form-fields > p:nth-child(4) {
+    grid-column: 1 / -1;
+}
+
+/* FIELD LABELS */
+#foodItemForm .food-form-fields label {
+    display: block;
+    color: #334155;
+    font-size: 12px;
+    font-weight: 750;
+    margin-bottom: 8px;
+}
+
+/* TEXT INPUTS */
+#foodItemForm .food-form-fields input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+#foodItemForm .food-form-fields select,
+#foodItemForm .food-form-fields textarea {
+    display: block;
+    width: 100% !important;
+    min-width: 0;
+    padding: 12px 14px;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+    background: #F8FAFC;
+    color: #14213D;
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+    transition: .2s;
+}
+
+#foodItemForm .food-form-fields textarea {
+    min-height: 105px;
+    resize: vertical;
+}
+
+#foodItemForm .food-form-fields input:focus,
+#foodItemForm .food-form-fields select:focus,
+#foodItemForm .food-form-fields textarea:focus {
+    background: white;
+    border-color: #60A5FA;
+    box-shadow: 0 0 0 3px rgba(96,165,250,.13);
+}
+
+/* IMAGE UPLOAD */
+#foodItemForm .food-form-fields > p:nth-child(4) input[type="file"] {
+    display: block;
+    width: 100%;
+    min-height: 57px;
+    padding: 9px 12px;
+    border: 1px dashed #93C5FD;
+    border-radius: 9px;
+    background: #F0F7FF;
+    color: #64748B;
+    font-family: inherit;
+    font-size: 12px;
+    text-align: right;
+    cursor: pointer;
+}
+
+#foodItemForm .food-form-fields input[type="file"]::file-selector-button {
+    float: right;
+    margin: 0 0 0 12px;
+    padding: 10px 17px;
+    border: none;
+    border-radius: 7px;
+    background: #2563EB;
+    color: white;
+    font-size: 12px;
+    font-weight: 750;
+    cursor: pointer;
+}
+
+#foodItemForm .food-form-fields input[type="file"]::file-selector-button:hover {
+    background: #1D4ED8;
+}
+
+/* PRICE AND AVAILABLE ON SEPARATE ROWS */
+#foodItemForm .food-form-fields > p:nth-child(5) {
+    grid-column: 1 / -1;
+}
+
+#foodItemForm .food-form-fields > p:last-child {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    min-height: 35px;
+    margin-top: 0;
+}
+
+#foodItemForm .food-form-fields > p:last-child label {
+    display: inline-block;
+    margin: 0;
+}
+
+#foodItemForm .food-form-fields > p:last-child input[type="checkbox"] {
+    width: 17px !important;
+    height: 17px;
+    margin: 0;
+    accent-color: #2563EB;
+}
+
+/* HIDE ONLY IMAGE CLEAR CHECKBOX */
+#foodItemForm .food-form-fields input[type="checkbox"][name$="-clear"],
+#foodItemForm .food-form-fields label[for$="-clear_id"] {
+    display: none !important;
+}
+
+/* HELP TEXT AND ERRORS */
+#foodItemForm .food-form-fields .helptext {
+    display: block;
+    margin-top: 6px;
+    color: #94A3B8;
+    font-size: 11px;
+}
+
+#foodItemForm .food-form-fields ul.errorlist {
+    color: #DC2626;
+    font-size: 12px;
+    padding-left: 18px;
+    margin: 6px 0;
+}
+
+/* CURRENT IMAGE */
+.current-food-image {
+    padding: 18px;
+    margin: 18px 0;
+    background: #F0F7FF;
+    border: 1px solid #DBEAFE;
+    border-radius: 11px;
+}
+
+.current-food-image h3 {
+    color: #1E3A68;
+    font-size: 13px;
+    margin: 0 0 12px;
+}
+
+.current-image-content {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+}
+
+.current-image-content img {
+    width: 145px;
+    height: 115px;
+    object-fit: cover;
+    border-radius: 9px;
+    border: 2px solid white;
+}
+
+.current-image-note {
+    color: #64748B;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* BUTTON FOOTER */
+.food-form-actions {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center;
+    gap: 12px;
+    margin-top: 23px;
+    padding-top: 19px;
+    border-top: 1px solid #EAF0F6;
+}
+
+#foodItemForm .food-cancel-btn,
+#foodItemForm .food-save-btn {
+    display: inline-flex !important;
+    width: auto !important;
+    min-width: 0 !important;
+    flex: 0 0 auto !important;
+    align-items: center;
+    justify-content: center;
+    padding: 9px 17px !important;
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 750;
+    text-decoration: none !important;
+    cursor: pointer;
+    transition: .2s;
+}
+
+#foodItemForm .food-cancel-btn {
+    color: #475569 !important;
+    background: #F1F5F9;
+    border: 1px solid #E2E8F0;
+}
+
+#foodItemForm .food-cancel-btn:hover {
+    background: #E2E8F0;
+}
+
+#foodItemForm .food-save-btn {
+    color: white !important;
+    background: #2563EB;
+    border: 1px solid #2563EB;
+}
+
+#foodItemForm .food-save-btn:hover {
+    background: #1D4ED8;
+    transform: translateY(-1px);
+}
+
+/* RESPONSIVE */
+@media(max-width: 700px) {
+    .food-form-page {
+        padding: 16px 12px 28px;
+    }
+
+    .food-page-header {
+        padding: 23px 20px;
+    }
+
+    .food-page-header h1 {
+        font-size: 24px;
+    }
+
+    .food-form-card {
+        padding: 21px 16px;
+    }
+
+    #foodItemForm .food-form-fields {
+        grid-template-columns: 1fr;
+    }
+
+    #foodItemForm .food-form-fields > p:nth-child(3),
+    #foodItemForm .food-form-fields > p:nth-child(4) {
+        grid-column: auto;
+    }
+}
+</style>
+
+<div class="food-form-page">
+
+    <div class="food-top-navigation">
+        <a href="{% url 'hotel_manager_dashboard' %}"
+           class="food-back-btn">
+            ← Back to Dashboard
+        </a>
+    </div>
+
+    <section class="food-page-header">
+        <div class="food-eyebrow">HOTEL MANAGEMENT / FOOD MENU</div>
+        <h1>{{ page_title }}</h1>
+        <p>Add a new food item or update your existing menu information.</p>
+    </section>
+
+    <section class="food-form-card">
+
+        <div class="food-card-heading">
+            <h2>Food Item Information</h2>
+            <p>Enter the food details and upload a suitable food image.</p>
+        </div>
+
+        <form id="foodItemForm" method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <div class="food-form-fields">
+                {{ form.as_p }}
             </div>
-        {% endif %}
 
-        <button type="submit" class="btn">Save Food Item</button>
-        <a href="{% url 'hotel_manager_dashboard' %}">Cancel</a>
-    </form>
+            {% if item and item.image %}
+                <div class="current-food-image">
+                    <h3>Current Food Image</h3>
+                    <div class="current-image-content">
+                        <img src="{{ item.image.url }}" alt="{{ item.name }}">
+                        <div class="current-image-note">
+                            <strong>{{ item.name }}</strong>
+                            <p>Choose a new image above if you want to replace this image.</p>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+
+            <div class="food-form-actions">
+                <a href="{% url 'hotel_manager_dashboard' %}"
+                   class="food-cancel-btn">
+                    ← Cancel
+                </a>
+
+                <button type="submit" class="food-save-btn">
+                    ✓ Save Food Item
+                </button>
+            </div>
+
+        </form>
+    </section>
+
 </div>
 {% endblock %}

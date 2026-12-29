@@ -1,0 +1,837 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Project Information | Campus Smart Services Portal{% endblock %}
+
+{% block content %}
+
+<style>
+.project-info {
+    width: 92%;
+    max-width: 1250px;
+    margin: 35px auto 70px;
+    color: #172554;
+    font-family: inherit;
+}
+
+.project-info * {
+    box-sizing: border-box;
+}
+
+/* TOP BACK BUTTON */
+.project-back-top {
+    margin-bottom: 20px;
+}
+
+.project-back-top a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 20px;
+    background: #eaf1ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: 700;
+    transition: .2s ease;
+}
+
+.project-back-top a:hover {
+    background: #dbeafe;
+    transform: translateX(-3px);
+}
+
+/* PROJECT HERO */
+.project-hero {
+    background: linear-gradient(130deg, #101a3b, #1e40af, #2563eb);
+    color: white;
+    padding: 55px;
+    border-radius: 25px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 35px;
+    overflow: hidden;
+    box-shadow: 0 18px 45px rgba(30, 64, 175, .18);
+}
+
+.project-hero h1 {
+    font-size: clamp(30px, 4vw, 45px);
+    line-height: 1.2;
+    margin: 15px 0;
+    color: white;
+}
+
+.project-hero p {
+    color: #dbeafe;
+    line-height: 1.8;
+    font-size: 15px;
+}
+
+.project-label {
+    display: inline-block;
+    background: rgba(255,255,255,.13);
+    border: 1px solid rgba(255,255,255,.25);
+    padding: 9px 16px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+/* PROJECT IMAGE */
+.project-hero-image {
+    width: 100%;
+    min-height: 300px;
+    max-height: 390px;
+    display: block;
+    border-radius: 18px;
+    object-fit: cover;
+    object-position: center;
+    box-shadow: 0 15px 35px rgba(0,0,0,.2);
+    background: rgba(255,255,255,.1);
+}
+
+/* SECTION */
+.project-section {
+    margin-top: 55px;
+}
+
+.project-section-heading {
+    text-align: center;
+    margin-bottom: 28px;
+}
+
+.project-section-heading h2 {
+    font-size: 29px;
+    color: #172554;
+    margin-bottom: 10px;
+}
+
+.project-section-heading p {
+    color: #64748b;
+    line-height: 1.7;
+}
+
+/* ABOUT */
+.project-about {
+    background: #f1f5ff;
+    border: 1px solid #dbeafe;
+    border-radius: 20px;
+    padding: 30px;
+    line-height: 1.9;
+    color: #475569;
+}
+
+.project-about h2 {
+    color: #1e40af;
+    margin-top: 0;
+}
+
+/* FEATURES */
+.project-feature-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.project-feature {
+    padding: 25px;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 17px;
+    box-shadow: 0 7px 22px rgba(15,23,42,.045);
+    transition: .25s ease;
+}
+
+.project-feature:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 13px 28px rgba(15,23,42,.09);
+}
+
+.project-feature h3 {
+    color: #1e40af;
+    font-size: 18px;
+    margin: 0 0 12px;
+}
+
+.project-feature p {
+    color: #64748b;
+    line-height: 1.7;
+    font-size: 14px;
+}
+
+.project-feature ul {
+    padding-left: 20px;
+    color: #475569;
+    line-height: 1.9;
+    font-size: 14px;
+    margin-bottom: 0;
+}
+
+/* WIDE CARDS */
+.project-wide-card {
+    background: linear-gradient(130deg, #eff6ff, #f8fafc);
+    border: 1px solid #dbeafe;
+    border-radius: 20px;
+    padding: 30px;
+    margin-top: 20px;
+}
+
+.project-wide-card h3 {
+    color: #1e40af;
+    margin-top: 0;
+}
+
+.project-wide-card p,
+.project-wide-card li {
+    color: #475569;
+    line-height: 1.8;
+}
+
+/* TECHNOLOGY */
+.project-tech-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.project-tech {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    padding: 22px;
+    border-radius: 15px;
+}
+
+.project-tech h3 {
+    color: #1d4ed8;
+    font-size: 16px;
+    margin-top: 0;
+}
+
+.project-tech p {
+    color: #64748b;
+    line-height: 1.8;
+    font-size: 14px;
+    margin-bottom: 0;
+}
+
+/* BENEFITS */
+.project-benefits {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.project-benefit {
+    padding: 20px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    color: #475569;
+    line-height: 1.7;
+}
+
+.project-benefit strong {
+    color: #1e40af;
+}
+
+/* VISION */
+.project-vision {
+    margin-top: 55px;
+    text-align: center;
+    padding: 45px 30px;
+    border-radius: 22px;
+    background: linear-gradient(130deg, #101a3b, #1e40af);
+    color: white;
+}
+
+.project-vision h2 {
+    color: white;
+    font-size: 29px;
+}
+
+.project-vision p {
+    max-width: 850px;
+    margin: 15px auto;
+    line-height: 1.9;
+    color: #dbeafe;
+}
+
+.project-tagline {
+    font-weight: 800;
+    color: white !important;
+    font-size: 17px;
+    margin-top: 25px !important;
+}
+
+/* RESPONSIVE */
+@media (max-width: 850px) {
+    .project-hero {
+        grid-template-columns: 1fr;
+        padding: 35px;
+    }
+
+    .project-hero-image {
+        min-height: 250px;
+        max-height: 350px;
+    }
+
+    .project-tech-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .project-info {
+        width: 94%;
+        margin-top: 20px;
+    }
+
+    .project-hero {
+        padding: 25px 20px;
+        gap: 20px;
+    }
+
+    .project-hero-image {
+        min-height: 190px;
+        max-height: 260px;
+    }
+
+    .project-feature-grid,
+    .project-tech-grid,
+    .project-benefits {
+        grid-template-columns: 1fr;
+    }
+
+    .project-section-heading h2 {
+        font-size: 24px;
+    }
+
+    .project-about,
+    .project-wide-card {
+        padding: 22px;
+    }
+
+    .project-vision {
+        padding: 35px 20px;
+    }
+}
+</style>
+
+<div class="project-info">
+
+    <!-- TOP BACK BUTTON -->
+    <div class="project-back-top">
+        <a href="{% url 'home' %}">← Back to Home</a>
+    </div>
+
+    <!-- PROJECT HERO -->
+    <section class="project-hero">
+        <div>
+            <span class="project-label">ABOUT OUR PROJECT</span>
+
+            <h1>Campus Smart Services Portal</h1>
+
+            <p>
+                A Complete Digital Platform for Smart Campus Management.
+                Bringing students, faculty members, administrators and
+                campus services together through one integrated platform.
+            </p>
+        </div>
+
+        <div>
+            <img
+                class="project-hero-image"
+                src="{% static 'images/project-info.png' %}"
+                alt="Campus Smart Services Portal illustration"
+            >
+        </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section class="project-section">
+        <div class="project-about">
+            <h2>About Our Project</h2>
+
+            <p>
+                The <strong>Campus Smart Services Portal</strong> is an
+                integrated campus management platform designed to simplify
+                and digitalize everyday academic and administrative
+                activities within an educational institution.
+            </p>
+
+            <p>
+                In a traditional campus environment, students often need
+                to visit different departments or offices to access
+                academic information, check attendance, view fee records,
+                submit complaints, register for events, request hostel
+                services and access food services.
+            </p>
+
+            <p>
+                Our portal addresses these challenges by providing
+                multiple campus services through a single platform.
+                It offers dedicated dashboards and role-based access
+                for different users, allowing each user to access
+                services and information relevant to their responsibilities.
+            </p>
+        </div>
+    </section>
+
+    <!-- MAIN FEATURES -->
+    <section class="project-section">
+
+        <div class="project-section-heading">
+            <h2>Main Features and Services</h2>
+            <p>
+                Explore the major modules available in our campus platform.
+            </p>
+        </div>
+
+        <div class="project-feature-grid">
+
+            <div class="project-feature">
+                <h3>01. Student Registration and Profile Management</h3>
+                <p>
+                    Students can create accounts, securely log in,
+                    access their personal dashboard and manage their
+                    profile information.
+                </p>
+                <ul>
+                    <li>Student registration and authentication</li>
+                    <li>Individual student dashboard</li>
+                    <li>Personal profile and image management</li>
+                    <li>Student identification and academic information</li>
+                    <li>Password reset with OTP verification</li>
+                </ul>
+            </div>
+
+            <div class="project-feature">
+                <h3>02. Academic Management System</h3>
+                <p>
+                    Provides digital access to academic records,
+                    semester information, subjects, marks and
+                    examination results.
+                </p>
+                <ul>
+                    <li>Semester-wise academic information</li>
+                    <li>Department and semester-based subjects</li>
+                    <li>Internal and semester examination marks</li>
+                    <li>Credits, grades and grade points</li>
+                    <li>SGPA and CGPA information</li>
+                    <li>Elective subject management</li>
+                </ul>
+            </div>
+
+            <div class="project-feature">
+                <h3>03. Attendance Management System</h3>
+                <p>
+                    Helps students and staff manage and monitor
+                    attendance records digitally.
+                </p>
+                <ul>
+                    <li>Staff attendance marking</li>
+                    <li>Subject-wise attendance tracking</li>
+                    <li>Semester-wise attendance information</li>
+                    <li>Attendance history and reports</li>
+                    <li>Attendance percentage calculation</li>
+                </ul>
+            </div>
+
+            <div class="project-feature">
+                <h3>04. Timetable Management</h3>
+                <p>
+                    Provides students with access to their academic
+                    schedules and timetable information.
+                </p>
+                <ul>
+                    <li>Department-wise timetable management</li>
+                    <li>Semester-based timetable information</li>
+                    <li>Class schedule management</li>
+                    <li>Project and internship schedule support</li>
+                    <li>Timetable viewing and generation functionality</li>
+                </ul>
+            </div>
+
+            <div class="project-feature">
+                <h3>05. Fee Management System</h3>
+                <p>
+                    Allows students to view their fee-related
+                    information through their personal dashboard.
+                </p>
+                <ul>
+                    <li>Student fee records</li>
+                    <li>Semester-wise fee details</li>
+                    <li>Fee payment history</li>
+                    <li>Pending fee information</li>
+                    <li>Fee status tracking</li>
+                </ul>
+            </div>
+
+            <div class="project-feature">
+                <h3>06. Campus Complaint Management</h3>
+                <p>
+                    Provides a convenient way for students to report
+                    campus-related problems to the appropriate
+                    departments.
+                </p>
+                <ul>
+                    <li>Online complaint submission</li>
+                    <li>Complaint categories and issue selection</li>
+                    <li>Department-based complaint routing</li>
+                    <li>Complaint status tracking</li>
+                    <li>Staff responses and updates</li>
+                </ul>
+            </div>
+
+            <div class="project-feature">
+                <h3>07. Campus Food Ordering System</h3>
+                <p>
+                    Allows students to browse available food items
+                    and place orders through the portal.
+                </p>
+                <ul>
+                    <li>Food categories and menu listings</li>
+                    <li>Food item details and pricing</li>
+                    <li>Shopping cart and quantity management</li>
+                    <li>Order placement and history</li>
+                    <li>Order cancellation and status tracking</li>
+                </ul>
+            </div>
+
+            <div class="project-feature">
+                <h3>08. Hotel Manager Management Portal</h3>
+                <p>
+                    Provides a dedicated dashboard for managing
+                    campus food service operations.
+                </p>
+                <ul>
+                    <li>Separate Hotel Manager login</li>
+                    <li>Dedicated management dashboard</li>
+                    <li>Food category and item management</li>
+                    <li>Incoming student order management</li>
+                    <li>Order status updates</li>
+                </ul>
+            </div>
+
+            <div class="project-feature">
+                <h3>09. Campus Event Management</h3>
+                <p>
+                    Allows students to discover campus events
+                    and register for activities through the portal.
+                </p>
+                <ul>
+                    <li>Campus event listings and details</li>
+                    <li>Department-based event visibility</li>
+                    <li>Online event registration</li>
+                    <li>Registration status tracking</li>
+                    <li>Event capacity and seat tracking</li>
+                </ul>
+            </div>
+
+            <div class="project-feature">
+                <h3>10. Hostel Service Management</h3>
+                <p>
+                    Provides students with an online facility
+                    to submit and track hostel-related service requests.
+                </p>
+                <ul>
+                    <li>Online hostel service requests</li>
+                    <li>Hostel selection</li>
+                    <li>Hostel-related issue submission</li>
+                    <li>Request management</li>
+                    <li>Request status tracking</li>
+                </ul>
+            </div>
+
+            <div class="project-feature">
+                <h3>11. Campus Notices and Announcements</h3>
+                <p>
+                    Provides a centralized place for sharing
+                    important campus information with students.
+                </p>
+                <ul>
+                    <li>Campus notice publishing</li>
+                    <li>Important announcements</li>
+                    <li>Department-based notices</li>
+                    <li>General campus announcements</li>
+                    <li>Administrative notice management</li>
+                </ul>
+            </div>
+
+            <div class="project-feature">
+                <h3>12. Notification Management System</h3>
+                <p>
+                    Helps users stay informed about important
+                    activities and updates within the portal.
+                </p>
+                <ul>
+                    <li>In-app notifications</li>
+                    <li>Notification history</li>
+                    <li>Notification acknowledgement</li>
+                    <li>Campus service updates</li>
+                </ul>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ADMINISTRATION -->
+    <section class="project-section">
+        <div class="project-wide-card">
+            <h3>Dedicated Administration Portal</h3>
+
+            <p>
+                The Campus Administration module provides administrators
+                with centralized access to manage major activities
+                of the campus platform.
+            </p>
+
+            <ul>
+                <li>Campus administration dashboard</li>
+                <li>Student, staff and user management</li>
+                <li>Complaint and food service management</li>
+                <li>Event and hostel request management</li>
+                <li>Notice and announcement management</li>
+                <li>Academic and attendance administration</li>
+                <li>Centralized data management</li>
+                <li>Role-based access control</li>
+            </ul>
+
+            <p>
+                The platform also uses Django's administration interface
+                for managing application records and database information.
+            </p>
+        </div>
+    </section>
+
+    <!-- ANDROID APPLICATION -->
+    <section class="project-section">
+        <div class="project-wide-card">
+            <h3>Android Mobile Application</h3>
+
+            <p>
+                Along with the web platform, the project includes
+                a dedicated Android application that provides
+                mobile access to the Campus Smart Services Portal.
+            </p>
+
+            <p>
+                The Android application uses Kotlin, Android Studio,
+                Jetpack Compose, Material 3 and Android WebView
+                to connect with the Django-powered web application.
+            </p>
+
+            <ul>
+                <li>Student and Hotel Manager login</li>
+                <li>Native Android bottom navigation</li>
+                <li>Student navigation for Dashboard, Fee Details, More and Profile</li>
+                <li>Hotel Manager navigation for Dashboard, Orders and More</li>
+                <li>Access to campus services through WebView</li>
+                <li>Image and file upload support</li>
+                <li>Login session and cookie management</li>
+                <li>Android back-button navigation support</li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- TECHNOLOGY STACK -->
+    <section class="project-section">
+
+        <div class="project-section-heading">
+            <h2>Technology Stack</h2>
+            <p>Technologies used in developing the platform.</p>
+        </div>
+
+        <div class="project-tech-grid">
+
+            <div class="project-tech">
+                <h3>Backend Development</h3>
+                <p>
+                    Python 3.13<br>
+                    Django Framework
+                </p>
+            </div>
+
+            <div class="project-tech">
+                <h3>Frontend Development</h3>
+                <p>
+                    HTML5<br>
+                    CSS3<br>
+                    JavaScript
+                </p>
+            </div>
+
+            <div class="project-tech">
+                <h3>Database</h3>
+                <p>
+                    SQLite for local development<br>
+                    Neon PostgreSQL for production
+                </p>
+            </div>
+
+            <div class="project-tech">
+                <h3>Android Development</h3>
+                <p>
+                    Kotlin<br>
+                    Android Studio<br>
+                    Jetpack Compose<br>
+                    Material 3<br>
+                    Android WebView
+                </p>
+            </div>
+
+            <div class="project-tech">
+                <h3>Deployment and Hosting</h3>
+                <p>
+                    Render<br>
+                    Neon PostgreSQL<br>
+                    Gunicorn<br>
+                    WhiteNoise
+                </p>
+            </div>
+
+            <div class="project-tech">
+                <h3>Development Architecture</h3>
+                <p>
+                    Django MVT architecture<br>
+                    Django ORM<br>
+                    Database-driven application
+                </p>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- PROJECT BENEFITS -->
+    <section class="project-section">
+
+        <div class="project-section-heading">
+            <h2>Benefits of Our Portal</h2>
+        </div>
+
+        <div class="project-benefits">
+
+            <div class="project-benefit">
+                <strong>Centralized Platform</strong><br>
+                Multiple campus services are available through one
+                integrated platform.
+            </div>
+
+            <div class="project-benefit">
+                <strong>Time Saving</strong><br>
+                Students can access important information and
+                submit requests online.
+            </div>
+
+            <div class="project-benefit">
+                <strong>Improved Communication</strong><br>
+                Complaints, notices and notifications improve
+                communication across campus.
+            </div>
+
+            <div class="project-benefit">
+                <strong>Academic Transparency</strong><br>
+                Students can access academic records, attendance,
+                marks and results.
+            </div>
+
+            <div class="project-benefit">
+                <strong>Simplified Food Services</strong><br>
+                Students can place food orders and follow
+                their progress online.
+            </div>
+
+            <div class="project-benefit">
+                <strong>Better Administration</strong><br>
+                Dedicated management interfaces help organize
+                campus activities.
+            </div>
+
+            <div class="project-benefit">
+                <strong>Mobile Accessibility</strong><br>
+                The Android application provides convenient
+                access to campus services.
+            </div>
+
+            <div class="project-benefit">
+                <strong>Role-Based Access</strong><br>
+                Different users receive access according to
+                their responsibilities.
+            </div>
+
+        </div>
+    </section>
+
+    <!-- CURRENT IMPLEMENTATION NOTES -->
+    <section class="project-section">
+        <div class="project-wide-card">
+            <h3>Implementation Scope</h3>
+            <p>
+                Some workflows are currently demonstration-oriented.
+                Online fee payment does not process real transactions.
+                Notifications are provided inside the application rather
+                than through external SMS, email or push services.
+                Attendance automation is simulated and should not be
+                treated as independently verified classroom attendance.
+                Hostel services currently focus on service requests
+                rather than complete room allocation.
+            </p>
+        </div>
+    </section>
+
+    <!-- FUTURE ENHANCEMENTS -->
+    <section class="project-section">
+        <div class="project-wide-card">
+            <h3>Future Enhancements</h3>
+
+            <p>
+                The platform can be extended with additional services
+                and integrations, including:
+            </p>
+
+            <ul>
+                <li>Real online payment gateway integration</li>
+                <li>Email OTP and account verification</li>
+                <li>SMS and push notification services</li>
+                <li>Improved attendance verification</li>
+                <li>Complete hostel room allocation management</li>
+                <li>Library and transport management</li>
+                <li>Scholarship and assignment management</li>
+                <li>Placement and training services</li>
+                <li>Campus Lost and Found service</li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- VISION -->
+    <section class="project-vision">
+        <h2>Our Vision</h2>
+
+        <p>
+            Our vision is to create a smarter, more connected and
+            digitally accessible campus environment where students
+            and administrators can manage everyday campus activities
+            efficiently.
+        </p>
+
+        <p>
+            By combining academic management, student services,
+            campus administration, food ordering, event registration,
+            hostel requests and mobile accessibility into one platform,
+            we aim to reduce manual processes and improve the
+            overall campus experience.
+        </p>
+
+        <p class="project-tagline">
+            Campus Smart Services Portal – One Platform,
+            Multiple Services, Smarter Campus Management.
+        </p>
+    </section>
+
+</div>
+
+{% endblock %}

@@ -1,16 +1,400 @@
 
 {% extends "base.html" %}
 
+{% block title %}Delete Food Item | Hotel Manager{% endblock %}
+
 {% block content %}
-<div class="container">
-    <h2>Delete Food Item</h2>
 
-    <p>Are you sure you want to delete <strong>{{ item.name }}</strong>?</p>
+<style>
+.food-delete-page {
+    display: block;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 25px 35px 45px;
+    background: #F8FAFC;
+    color: #14213D;
+    box-sizing: border-box;
+}
 
-    <form method="POST">
-        {% csrf_token %}
-        <button type="submit" class="btn">Confirm Delete</button>
-        <a href="{% url 'hotel_manager_dashboard' %}">Cancel</a>
-    </form>
+.food-delete-page * {
+    box-sizing: border-box;
+}
+
+/* BACK TO DASHBOARD */
+.food-delete-back {
+    margin-bottom: 20px;
+}
+
+.food-delete-back a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 9px 15px;
+    border: 1px solid #BFDBFE;
+    border-radius: 8px;
+    background: #FFFFFF;
+    color: #2563EB !important;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none !important;
+    transition: .2s;
+}
+
+.food-delete-back a:hover {
+    background: #EFF6FF;
+    border-color: #93C5FD;
+}
+
+/* PAGE HEADER */
+.food-delete-header {
+    display: block;
+    width: 100%;
+    max-width: none;
+    padding: 25px 30px;
+    margin: 0 0 25px;
+    border-radius: 12px;
+    background: linear-gradient(110deg, #14213D, #1E3A68);
+}
+
+.food-delete-header small {
+    display: block;
+    margin-bottom: 8px;
+    color: #93C5FD;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.6px;
+}
+
+.food-delete-header h1 {
+    margin: 0 0 7px;
+    color: #FFFFFF;
+    font-size: 26px;
+    font-weight: 800;
+}
+
+.food-delete-header p {
+    margin: 0;
+    color: #DBEAFE;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* CONFIRMATION CARD */
+.food-delete-card {
+    display: block;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 30px 32px;
+    border: 1px solid #E2E8F0;
+    border-radius: 13px;
+    background: #FFFFFF;
+    box-shadow: 0 5px 20px rgba(20,33,61,.05);
+}
+
+/* CARD HEADING */
+.food-delete-card-heading {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid #EAF0F6;
+}
+
+.food-delete-warning-symbol {
+    flex: 0 0 46px;
+    width: 46px;
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 11px;
+    background: #FEF2F2;
+    color: #DC2626;
+    font-size: 22px;
+    font-weight: 800;
+}
+
+.food-delete-card-heading h2 {
+    margin: 0 0 5px;
+    color: #14213D;
+    font-size: 19px;
+    font-weight: 800;
+}
+
+.food-delete-card-heading p {
+    margin: 0;
+    color: #64748B;
+    font-size: 12px;
+}
+
+/* FOOD ITEM DETAILS */
+.food-delete-details {
+    padding: 22px 0;
+}
+
+.food-delete-details-label {
+    display: block;
+    margin-bottom: 9px;
+    color: #64748B;
+    font-size: 11px;
+    font-weight: 750;
+    text-transform: uppercase;
+    letter-spacing: .6px;
+}
+
+.food-delete-item-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    width: 100%;
+    padding: 15px 17px;
+    border: 1px solid #DBEAFE;
+    border-radius: 9px;
+    background: #F8FBFF;
+}
+
+.food-delete-item-box strong {
+    color: #1E3A68;
+    font-size: 15px;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+
+.food-delete-item-box span {
+    color: #64748B;
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+/* IMPORTANT NOTICE */
+.food-delete-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    width: 100%;
+    padding: 16px 18px;
+    margin-bottom: 25px;
+    border: 1px solid #FECACA;
+    border-left: 4px solid #DC2626;
+    border-radius: 8px;
+    background: #FEF2F2;
+}
+
+.food-delete-notice-icon {
+    color: #DC2626;
+    font-size: 18px;
+    font-weight: 800;
+}
+
+.food-delete-notice strong {
+    display: block;
+    margin-bottom: 5px;
+    color: #991B1B;
+    font-size: 12px;
+}
+
+.food-delete-notice p {
+    margin: 0;
+    color: #991B1B;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* CONFIRMATION QUESTION */
+.food-delete-question {
+    margin: 0 0 25px;
+    color: #475569;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* ACTION BUTTONS */
+#foodDeleteForm .food-delete-actions {
+    display: flex !important;
+    flex-direction: row !important;
+    justify-content: flex-end !important;
+    align-items: center !important;
+    flex-wrap: nowrap !important;
+    gap: 11px;
+    width: 100%;
+    padding-top: 20px;
+    border-top: 1px solid #EAF0F6;
+}
+
+#foodDeleteForm .food-delete-cancel,
+#foodDeleteForm .food-delete-confirm {
+    display: inline-flex !important;
+    flex: 0 0 auto !important;
+    width: auto !important;
+    min-width: 115px;
+    max-width: max-content;
+    height: 38px;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 0 17px !important;
+    margin: 0 !important;
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 750;
+    line-height: 1;
+    text-decoration: none !important;
+    cursor: pointer;
+    transition: .2s;
+    white-space: nowrap;
+}
+
+#foodDeleteForm .food-delete-cancel {
+    border: 1px solid #CBD5E1 !important;
+    background: #FFFFFF !important;
+    color: #475569 !important;
+}
+
+#foodDeleteForm .food-delete-cancel:hover {
+    background: #F1F5F9 !important;
+}
+
+#foodDeleteForm .food-delete-confirm {
+    border: 1px solid #DC2626 !important;
+    background: #DC2626 !important;
+    color: #FFFFFF !important;
+}
+
+#foodDeleteForm .food-delete-confirm:hover {
+    background: #B91C1C !important;
+    border-color: #B91C1C !important;
+}
+
+/* RESPONSIVE DESIGN */
+@media (max-width: 768px) {
+    .food-delete-page {
+        padding: 20px 16px 30px;
+    }
+
+    .food-delete-header {
+        padding: 22px 20px;
+    }
+
+    .food-delete-card {
+        padding: 23px 20px;
+    }
+}
+
+@media (max-width: 480px) {
+    .food-delete-page {
+        padding: 16px 12px 25px;
+    }
+
+    .food-delete-header h1 {
+        font-size: 22px;
+    }
+
+    .food-delete-card-heading {
+        gap: 12px;
+    }
+
+    .food-delete-item-box {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    #foodDeleteForm .food-delete-actions {
+        justify-content: flex-end !important;
+        gap: 8px;
+    }
+
+    #foodDeleteForm .food-delete-cancel,
+    #foodDeleteForm .food-delete-confirm {
+        min-width: 0;
+        padding: 0 13px !important;
+    }
+
+    .food-delete-notice {
+        padding: 14px;
+    }
+}
+</style>
+
+<div class="food-delete-page">
+
+    <!-- BACK TO DASHBOARD -->
+    <div class="food-delete-back">
+        <a href="{% url 'hotel_manager_dashboard' %}">
+            ← Back to Dashboard
+        </a>
+    </div>
+
+    <!-- PAGE HEADER -->
+    <section class="food-delete-header">
+        <small>HOTEL MANAGEMENT / FOOD ITEMS</small>
+        <h1>Delete Food Item</h1>
+        <p>Review the food item details before confirming deletion.</p>
+    </section>
+
+    <!-- CONFIRMATION CARD -->
+    <section class="food-delete-card">
+
+        <div class="food-delete-card-heading">
+            <div class="food-delete-warning-symbol">!</div>
+
+            <div>
+                <h2>Confirm Food Item Deletion</h2>
+                <p>Are you sure you want to delete this food item?</p>
+            </div>
+        </div>
+
+        <!-- FOOD ITEM NAME -->
+        <div class="food-delete-details">
+            <span class="food-delete-details-label">Selected Food Item</span>
+
+            <div class="food-delete-item-box">
+                <strong>{{ item.name }}</strong>
+                <span>Food Item</span>
+            </div>
+        </div>
+
+        <!-- IMPORTANT NOTICE -->
+        <div class="food-delete-notice">
+            <div class="food-delete-notice-icon">!</div>
+
+            <div>
+                <strong>Important: This action cannot be undone</strong>
+                <p>
+                    The selected food item will be permanently deleted.
+                    Please verify the item name before proceeding.
+                </p>
+            </div>
+        </div>
+
+        <p class="food-delete-question">
+            Do you really want to delete
+            <strong>{{ item.name }}</strong>?
+        </p>
+
+        <!-- ACTION BUTTONS -->
+        <form id="foodDeleteForm" method="POST">
+            {% csrf_token %}
+
+            <div class="food-delete-actions">
+
+                <a href="{% url 'hotel_manager_dashboard' %}"
+                   class="food-delete-cancel">
+                    Cancel
+                </a>
+
+                <button type="submit" class="food-delete-confirm">
+                    Confirm Delete
+                </button>
+
+            </div>
+        </form>
+
+    </section>
+
 </div>
+
 {% endblock %}

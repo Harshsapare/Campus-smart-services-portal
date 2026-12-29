@@ -1,53 +1,527 @@
 
 {% extends "base.html" %}
 
+{% block title %}Order #{{ order.id }} | Hotel Manager{% endblock %}
+
 {% block content %}
-<div class="container">
-    <h2>Order #{{ order.id }}</h2>
+<style>
+.order-detail-page {
+    width: 100%;
+    max-width: none;
+    padding: 25px clamp(16px, 3vw, 45px) 35px;
+    background: #F8FAFC;
+    color: #14213D;
+    box-sizing: border-box;
+}
+.order-detail-page * {
+    box-sizing: border-box;
+}
 
-    <p><strong>Student:</strong> {{ order.student.username }}</p>
-    <p><strong>Ordered At:</strong> {{ order.ordered_at }}</p>
-    <p><strong>Current Status:</strong> {{ order.status }}</p>
+/* BACK BUTTON */
+.order-top-navigation {
+    margin-bottom: 19px;
+}
+.order-back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 10px 16px;
+    border: 1px solid #BFDBFE;
+    border-radius: 8px;
+    background: white;
+    color: #1D4ED8 !important;
+    font-size: 12px;
+    font-weight: 750;
+    text-decoration: none !important;
+    transition: .2s;
+}
+.order-back-btn:hover {
+    background: #DBEAFE;
+    transform: translateY(-1px);
+}
 
-    <h3>Ordered Items</h3>
+/* PAGE HEADER */
+.order-page-header {
+    width: 100%;
+    padding: 29px 33px;
+    margin-bottom: 25px;
+    border-radius: 15px;
+    background: linear-gradient(115deg, #14213D, #1E3A68);
+    box-shadow: 0 6px 18px rgba(20,33,61,.10);
+}
+.order-eyebrow {
+    color: #93C5FD;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.8px;
+    margin-bottom: 9px;
+}
+.order-page-header h1 {
+    color: white;
+    font-size: 28px;
+    font-weight: 800;
+    margin: 0 0 8px;
+}
+.order-page-header p {
+    color: #DBEAFE;
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 0;
+}
 
-    <table>
-        <thead>
-            <tr>
-                <th>Food Item</th>
-                <th>Quantity</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for order_item in order_items %}
-            <tr>
-                <td>{{ order_item.food_item.name }}</td>
-                <td>{{ order_item.quantity }}</td>
-            </tr>
-            {% empty %}
-            <tr>
-                <td colspan="2">No order items found.</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+/* ORDER INFORMATION */
+.order-info-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 23px;
+}
+.order-info-card {
+    min-width: 0;
+    padding: 21px;
+    background: white;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    box-shadow: 0 4px 14px rgba(20,33,61,.035);
+}
+.order-info-label {
+    color: #64748B;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .7px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+}
+.order-info-value {
+    color: #14213D;
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+.order-status-value {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 13px;
+    border-radius: 20px;
+    background: #DBEAFE;
+    color: #1D4ED8;
+    font-size: 11px;
+    font-weight: 800;
+}
 
-    <h3>Update Order Status</h3>
+/* CONTENT CARDS */
+.order-content-card {
+    width: 100%;
+    padding: 24px clamp(18px, 2.5vw, 30px);
+    margin-bottom: 21px;
+    background: white;
+    border: 1px solid #E2E8F0;
+    border-radius: 14px;
+    box-shadow: 0 4px 17px rgba(20,33,61,.035);
+}
+.order-section-heading {
+    padding-bottom: 16px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid #EAF0F6;
+}
+.order-section-heading h2 {
+    color: #14213D;
+    font-size: 18px;
+    font-weight: 800;
+    margin: 0 0 6px;
+}
+.order-section-heading p {
+    color: #64748B;
+    font-size: 12px;
+    line-height: 1.5;
+    margin: 0;
+}
 
-    <form method="POST" action="{% url 'manager_update_order_status' order.id %}">
-        {% csrf_token %}
+/* FOOD ITEMS TABLE */
+.order-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+}
+.order-items-table {
+    width: 100%;
+    min-width: 470px;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+.order-items-table thead {
+    background: #EFF6FF;
+}
+.order-items-table th {
+    padding: 13px 17px;
+    color: #1E3A68;
+    font-size: 11px;
+    font-weight: 800;
+    text-align: left;
+    text-transform: uppercase;
+    letter-spacing: .6px;
+}
+.order-items-table th:first-child,
+.order-items-table td:first-child {
+    width: 75px;
+    text-align: center;
+}
+.order-items-table th:last-child,
+.order-items-table td:last-child {
+    width: 120px;
+    text-align: center;
+}
+.order-items-table td {
+    padding: 12px 17px;
+    border-top: 1px solid #EAF0F6;
+    color: #334155;
+    font-size: 13px;
+    vertical-align: middle;
+}
+.order-items-table tbody tr:hover {
+    background: #F8FAFC;
+}
+.order-row-number {
+    display: inline-flex;
+    width: 28px;
+    height: 28px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    background: #EFF6FF;
+    color: #2563EB;
+    font-size: 12px;
+    font-weight: 800;
+}
 
-        <select name="status" required>
-            {% for value, label in status_choices %}
-            <option value="{{ value }}" {% if order.status == value %}selected{% endif %}>
-                {{ label }}
-            </option>
-            {% endfor %}
-        </select>
+/* FOOD IMAGE AND NAME */
+.order-food-details {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+}
+.order-food-image {
+    display: block;
+    width: 56px;
+    height: 56px;
+    flex: 0 0 56px;
+    object-fit: cover;
+    border-radius: 9px;
+    border: 1px solid #E2E8F0;
+    background: #F1F5F9;
+}
+.order-food-no-image {
+    display: flex;
+    width: 56px;
+    height: 56px;
+    flex: 0 0 56px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9px;
+    background: #EFF6FF;
+    color: #64748B;
+    font-size: 10px;
+    font-weight: 700;
+    text-align: center;
+}
+.order-food-name {
+    color: #14213D !important;
+    font-size: 13px !important;
+    font-weight: 750;
+    overflow-wrap: anywhere;
+}
+.order-quantity {
+    display: inline-flex;
+    min-width: 36px;
+    min-height: 30px;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 11px;
+    border-radius: 8px;
+    background: #DBEAFE;
+    color: #1D4ED8;
+    font-size: 12px;
+    font-weight: 800;
+}
+.order-empty {
+    padding: 28px !important;
+    color: #94A3B8 !important;
+    text-align: center !important;
+}
 
-        <button type="submit" class="btn">Update Status</button>
-    </form>
+/* COMPACT STATUS SECTION */
+.order-status-section {
+    padding: 19px 25px 22px;
+    background: linear-gradient(145deg, #FFFFFF, #F8FBFF);
+}
+.order-status-section .order-section-heading {
+    padding-bottom: 11px;
+    margin-bottom: 14px;
+}
+.order-status-section .order-section-heading h2 {
+    font-size: 17px;
+    margin-bottom: 4px;
+}
+.order-status-section .order-section-heading p {
+    font-size: 11px;
+}
+.order-status-form {
+    display: flex;
+    align-items: flex-end;
+    gap: 14px;
+    width: 100%;
+}
+.order-status-select-group {
+    flex: 1;
+    min-width: 0;
+}
+.order-status-form label {
+    display: block;
+    margin-bottom: 6px;
+    color: #475569;
+    font-size: 11px;
+    font-weight: 750;
+}
+.order-status-form select {
+    display: block;
+    width: 100% !important;
+    max-width: 100%;
+    min-height: 40px;
+    padding: 8px 12px;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+    background: white;
+    color: #14213D;
+    font-family: inherit;
+    font-size: 12px;
+    outline: none;
+    cursor: pointer;
+    transition: .2s;
+}
+.order-status-form select:focus {
+    border-color: #60A5FA;
+    box-shadow: 0 0 0 3px rgba(96,165,250,.14);
+}
+.order-update-btn {
+    display: inline-flex !important;
+    flex: 0 0 auto !important;
+    align-items: center;
+    justify-content: center;
+    width: auto !important;
+    min-width: 145px;
+    min-height: 40px;
+    padding: 9px 17px !important;
+    border: 1px solid #2563EB;
+    border-radius: 8px;
+    background: linear-gradient(110deg, #2563EB, #1D4ED8);
+    color: white !important;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: .2s;
+}
+.order-update-btn:hover {
+    background: #1D4ED8;
+    box-shadow: 0 5px 14px rgba(37,99,235,.2);
+    transform: translateY(-1px);
+}
 
-    <p><a href="{% url 'manager_orders' %}">Back to Orders</a></p>
+/* RESPONSIVE */
+@media (max-width: 850px) {
+    .order-info-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@media (max-width: 600px) {
+    .order-detail-page {
+        padding: 17px 12px 28px;
+    }
+    .order-page-header {
+        padding: 24px 20px;
+    }
+    .order-page-header h1 {
+        font-size: 23px;
+    }
+    .order-info-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+    .order-info-card {
+        padding: 18px;
+    }
+    .order-content-card {
+        padding: 20px 14px;
+    }
+    .order-status-section {
+        padding: 17px 15px 19px;
+    }
+    .order-status-form {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 11px;
+    }
+    .order-update-btn {
+        width: 100% !important;
+    }
+}
+@media (max-width: 380px) {
+    .order-items-table {
+        min-width: 440px;
+    }
+}
+</style>
+
+<div class="order-detail-page">
+
+    <div class="order-top-navigation">
+        <a href="{% url 'manager_orders' %}" class="order-back-btn">
+            ← Back to Orders
+        </a>
+    </div>
+
+    <section class="order-page-header">
+        <div class="order-eyebrow">
+            HOTEL MANAGEMENT / ORDER MANAGEMENT
+        </div>
+        <h1>Order #{{ order.id }}</h1>
+        <p>View order information, check ordered items and manage order status.</p>
+    </section>
+
+    <div class="order-info-grid">
+
+        <div class="order-info-card">
+            <div class="order-info-label">Student</div>
+            <div class="order-info-value">
+                {{ order.student.username }}
+            </div>
+        </div>
+
+        <div class="order-info-card">
+            <div class="order-info-label">Ordered At</div>
+            <div class="order-info-value">
+                {{ order.ordered_at }}
+            </div>
+        </div>
+
+        <div class="order-info-card">
+            <div class="order-info-label">Current Status</div>
+            <div class="order-info-value">
+                <span class="order-status-value">
+                    {{ order.status }}
+                </span>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ORDERED ITEMS -->
+    <section class="order-content-card">
+
+        <div class="order-section-heading">
+            <h2>Ordered Items</h2>
+            <p>Food images, item names and their quantities.</p>
+        </div>
+
+        <div class="order-table-wrapper">
+            <table class="order-items-table">
+                <thead>
+                    <tr>
+                        <th>No.</th>
+                        <th>Food Item</th>
+                        <th>Quantity</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for order_item in order_items %}
+                    <tr>
+                        <td>
+                            <span class="order-row-number">
+                                {{ forloop.counter }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <div class="order-food-details">
+
+                                {% if order_item.food_item.image %}
+                                    <img
+                                        src="{{ order_item.food_item.image.url }}"
+                                        alt="{{ order_item.food_item.name }}"
+                                        class="order-food-image"
+                                    >
+                                {% else %}
+                                    <div class="order-food-no-image">
+                                        No Image
+                                    </div>
+                                {% endif %}
+
+                                <span class="order-food-name">
+                                    {{ order_item.food_item.name }}
+                                </span>
+
+                            </div>
+                        </td>
+
+                        <td>
+                            <span class="order-quantity">
+                                {{ order_item.quantity }}
+                            </span>
+                        </td>
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="3" class="order-empty">
+                            No order items found.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+    <!-- UPDATE ORDER STATUS -->
+    <section class="order-content-card order-status-section">
+
+        <div class="order-section-heading">
+            <h2>Update Order Status</h2>
+            <p>Select the appropriate status and save the changes.</p>
+        </div>
+
+        <form method="POST"
+              action="{% url 'manager_update_order_status' order.id %}"
+              class="order-status-form">
+
+            {% csrf_token %}
+
+            <div class="order-status-select-group">
+                <label for="order-status">Select Order Status</label>
+
+                <select name="status" id="order-status" required>
+                    {% for value, label in status_choices %}
+                    <option value="{{ value }}"
+                        {% if order.status == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <button type="submit" class="order-update-btn">
+                ✓ Update Status
+            </button>
+
+        </form>
+
+    </section>
+
 </div>
 {% endblock %}

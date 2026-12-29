@@ -1,17 +1,22 @@
 
 from functools import wraps
+from decimal import Decimal
 
 from django import forms
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
-from django.db import transaction
+from django.db.models import Sum, F, DecimalField, ExpressionWrapper
 from django.db.models import ProtectedError
 from django.shortcuts import render, redirect, get_object_or_404
 from django.views.decorators.http import require_POST
+from django.utils import timezone
 
 from accounts.models import HotelManagerProfile
 from .models import FoodCategory, FoodItem, FoodOrder
+
+
+ACTIVE_ORDER_STATUSES = ["Placed", "Preparing", "Ready"]
 
 
 def hotel_manager_required(view_func):
@@ -40,9 +45,7 @@ class FoodCategoryForm(forms.ModelForm):
         model = FoodCategory
         fields = ["name", "description"]
         widgets = {
-            "name": forms.TextInput(
-                attrs={"class": "form-control"}
-            ),
+            "name": forms.TextInput(attrs={"class": "form-control"}),
             "description": forms.Textarea(
                 attrs={"class": "form-control", "rows": 3}
             ),
@@ -61,12 +64,8 @@ class FoodItemForm(forms.ModelForm):
             "available",
         ]
         widgets = {
-            "category": forms.Select(
-                attrs={"class": "form-control"}
-            ),
-            "name": forms.TextInput(
-                attrs={"class": "form-control"}
-            ),
+            "category": forms.Select(attrs={"class": "form-control"}),
+            "name": forms.TextInput(attrs={"class": "form-control"}),
             "description": forms.Textarea(
                 attrs={"class": "form-control", "rows": 3}
             ),
@@ -88,10 +87,12 @@ class FoodItemForm(forms.ModelForm):
 
     def clean_price(self):
         price = self.cleaned_data["price"]
+
         if price <= 0:
             raise forms.ValidationError(
                 "Price must be greater than zero."
             )
+
         return price
 
 
@@ -151,10 +152,52 @@ def hotel_manager_dashboard(request):
     )
 
     categories = FoodCategory.objects.all()
+    all_orders = FoodOrder.objects.all()
+
+    revenue_orders = all_orders.exclude(status="Cancelled")
+
+    item_amount = ExpressionWrapper(
+        F("items__food_item__price") * F("items__quantity"),
+        output_field=DecimalField(
+            max_digits=12,
+            decimal_places=2,
+        ),
+    )
+
+    total_revenue = (
+        revenue_orders.aggregate(total=Sum(item_amount))["total"]
+        or Decimal("0.00")
+    )
+
+    today = timezone.localdate()
+
+    today_revenue = (
+        revenue_orders
+        .filter(ordered_at__date=today)
+        .aggregate(total=Sum(item_amount))["total"]
+        or Decimal("0.00")
+    )
+
+    completed_revenue = (
+        all_orders
+        .filter(status="Completed")
+        .aggregate(total=Sum(item_amount))["total"]
+        or Decimal("0.00")
+    )
+
+    # CURRENT FOOD ITEMS: orders that still need action.
+    current_orders = (
+        all_orders
+        .filter(status__in=ACTIVE_ORDER_STATUSES)
+        .select_related("student")
+        .prefetch_related("items__food_item")
+        .order_by("-ordered_at")
+    )
 
     recent_orders = (
-        FoodOrder.objects
+        all_orders
         .select_related("student")
+        .prefetch_related("items__food_item")
         .order_by("-ordered_at")[:10]
     )
 
@@ -162,11 +205,17 @@ def hotel_manager_dashboard(request):
         "food_items": food_items,
         "categories": categories,
         "recent_orders": recent_orders,
+        "current_orders": current_orders,
+
         "total_food_items": food_items.count(),
         "available_items": food_items.filter(
             available=True
         ).count(),
-        "total_orders": FoodOrder.objects.count(),
+        "total_orders": all_orders.count(),
+
+        "total_revenue": total_revenue,
+        "today_revenue": today_revenue,
+        "completed_revenue": completed_revenue,
     }
 
     return render(
@@ -203,16 +252,10 @@ def manager_category_add(request):
 
 @hotel_manager_required
 def manager_category_edit(request, category_id):
-    category = get_object_or_404(
-        FoodCategory,
-        id=category_id,
-    )
+    category = get_object_or_404(FoodCategory, id=category_id)
 
     if request.method == "POST":
-        form = FoodCategoryForm(
-            request.POST,
-            instance=category,
-        )
+        form = FoodCategoryForm(request.POST, instance=category)
 
         if form.is_valid():
             form.save()
@@ -236,10 +279,7 @@ def manager_category_edit(request, category_id):
 
 @hotel_manager_required
 def manager_category_delete(request, category_id):
-    category = get_object_or_404(
-        FoodCategory,
-        id=category_id,
-    )
+    category = get_object_or_404(FoodCategory, id=category_id)
 
     if request.method == "POST":
         category.delete()
@@ -260,10 +300,7 @@ def manager_category_delete(request, category_id):
 @hotel_manager_required
 def manager_food_add(request):
     if request.method == "POST":
-        form = FoodItemForm(
-            request.POST,
-            request.FILES,
-        )
+        form = FoodItemForm(request.POST, request.FILES)
 
         if form.is_valid():
             form.save()
@@ -287,10 +324,7 @@ def manager_food_add(request):
 
 @hotel_manager_required
 def manager_food_edit(request, item_id):
-    item = get_object_or_404(
-        FoodItem,
-        id=item_id,
-    )
+    item = get_object_or_404(FoodItem, id=item_id)
 
     if request.method == "POST":
         form = FoodItemForm(
@@ -322,24 +356,18 @@ def manager_food_edit(request, item_id):
 
 @hotel_manager_required
 def manager_food_delete(request, item_id):
-    item = get_object_or_404(
-        FoodItem,
-        id=item_id,
-    )
+    item = get_object_or_404(FoodItem, id=item_id)
 
     if request.method == "POST":
         try:
             item.delete()
-
             messages.success(
                 request,
                 "Food item deleted successfully."
             )
-
         except ProtectedError:
             item.available = False
             item.save(update_fields=["available"])
-
             messages.warning(
                 request,
                 "This food item has previous orders. "
@@ -361,6 +389,7 @@ def manager_orders(request):
     orders = (
         FoodOrder.objects
         .select_related("student")
+        .prefetch_related("items__food_item")
         .order_by("-ordered_at")
     )
 
@@ -378,9 +407,7 @@ def manager_order_detail(request, order_id):
         id=order_id,
     )
 
-    order_items = order.items.select_related(
-        "food_item"
-    ).all()
+    order_items = order.items.select_related("food_item").all()
 
     return render(
         request,
@@ -398,32 +425,45 @@ def manager_order_detail(request, order_id):
 @hotel_manager_required
 @require_POST
 def manager_update_order_status(request, order_id):
-    order = get_object_or_404(
-        FoodOrder,
-        id=order_id,
-    )
-
+    order = get_object_or_404(FoodOrder, id=order_id)
     new_status = request.POST.get("status")
+
+    # Dashboard actions can only complete or cancel active orders.
+    if request.POST.get("source") == "dashboard":
+        if order.status not in ACTIVE_ORDER_STATUSES:
+            messages.error(
+                request,
+                "This order has already been completed or cancelled."
+            )
+            return redirect("hotel_manager_dashboard")
+
+        if new_status not in ["Completed", "Cancelled"]:
+            messages.error(
+                request,
+                "Invalid action for a current order."
+            )
+            return redirect("hotel_manager_dashboard")
+
+        order.status = new_status
+        order.save(update_fields=["status"])
+
+        messages.success(
+            request,
+            f"Order #{order.id} marked as {new_status}."
+        )
+        return redirect("hotel_manager_dashboard")
 
     valid_statuses = [
         choice[0]
-        for choice in FoodOrder._meta.get_field(
-            "status"
-        ).choices
+        for choice in FoodOrder._meta.get_field("status").choices
     ]
 
     if new_status in valid_statuses:
         order.status = new_status
         order.save(update_fields=["status"])
-        messages.success(
-            request,
-            "Order status updated."
-        )
+        messages.success(request, "Order status updated.")
     else:
-        messages.error(
-            request,
-            "Invalid order status."
-        )
+        messages.error(request, "Invalid order status.")
 
     return redirect(
         "manager_order_detail",

@@ -1,27 +1,127 @@
+
 {% extends "base.html" %}
+
 {% block content %}
-<div class="form-card">
-<h1>Place Food Order</h1>
-<p>Select the quantity for each food item you want.</p>
-<form method="POST">
-{% csrf_token %}
-{{ form.non_field_errors }}
-{% for field in form %}
-<div class="food-order-row">
-<div>
-<strong>{{ field.label }}</strong>
-</div>
-<div>
-{{ field }}
-</div>
-</div>
-{% if field.errors %}
-<div class="error">{{ field.errors }}</div>
-{% endif %}
-{% endfor %}
-<button type="submit">Place Order</button>
-</form>
-<br>
-<a href="{% url 'food_menu' %}">← Back to Food Menu</a>
+<style>
+.food-checkout-page {
+    max-width: 850px;
+    margin: 30px auto;
+    padding: 20px;
+}
+.food-checkout-card {
+    background: #ffffff;
+    padding: 30px;
+    border-radius: 18px;
+    box-shadow: 0 5px 25px rgba(0,0,0,0.08);
+}
+.food-checkout-card h1 {
+    color: #14213d;
+    margin-bottom: 8px;
+}
+.food-checkout-card .subtitle {
+    color: #64748b;
+    margin-bottom: 25px;
+}
+.food-order-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 15px;
+    margin-bottom: 10px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+}
+.food-order-row input {
+    width: 85px;
+    padding: 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+}
+.food-order-row strong {
+    color: #1e293b;
+}
+.food-submit-button {
+    width: 100%;
+    padding: 14px;
+    margin-top: 20px;
+    border: none;
+    border-radius: 10px;
+    background: #2563eb;
+    color: white;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.food-submit-button:hover {
+    background: #1d4ed8;
+}
+.food-back-link {
+    display: inline-block;
+    margin-top: 20px;
+    color: #2563eb;
+    text-decoration: none;
+    font-weight: 600;
+}
+.food-error {
+    color: #dc2626;
+    margin: 8px 0;
+}
+@media (max-width: 600px) {
+    .food-checkout-page {
+        padding: 10px;
+    }
+    .food-checkout-card {
+        padding: 18px;
+    }
+    .food-order-row {
+        align-items: flex-start;
+    }
+}
+</style>
+
+<div class="food-checkout-page">
+    <div class="food-checkout-card">
+        <h1>Place Food Order</h1>
+        <p class="subtitle">
+            Select the quantity for each food item you want.
+        </p>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="food-error">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            {% for field in form %}
+                <div class="food-order-row">
+                    <div>
+                        <strong>{{ field.label }}</strong>
+                        {% if field.errors %}
+                            <div class="food-error">
+                                {{ field.errors }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        {{ field }}
+                    </div>
+                </div>
+            {% endfor %}
+
+            <button type="submit" class="food-submit-button">
+                Continue to Checkout
+            </button>
+        </form>
+
+        <a href="{% url 'food_menu' %}" class="food-back-link">
+            ← Back to Food Menu
+        </a>
+    </div>
 </div>
 {% endblock %}

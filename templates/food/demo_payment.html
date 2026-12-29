@@ -1,0 +1,490 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+/* =========================================
+   DEMO PAYMENT PAGE
+========================================= */
+
+.demo-payment-page {
+    max-width: 850px;
+    width: calc(100% - 40px);
+    margin: 35px auto;
+    padding: 10px 0 35px;
+    color: #1e293b;
+    box-sizing: border-box;
+}
+
+/* Back to cart */
+
+.demo-payment-top-nav {
+    margin-bottom: 20px;
+}
+
+.demo-payment-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 12px 20px;
+    background: #ffffff;
+    color: #14213d;
+    border: 1px solid #dbeafe;
+    border-radius: 10px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(20, 33, 61, 0.06);
+    transition: all 0.25s ease;
+}
+
+.demo-payment-back:hover {
+    background: #14213d;
+    color: #ffffff;
+    border-color: #14213d;
+    transform: translateX(-3px);
+}
+
+/* Main card */
+
+.demo-payment-card {
+    background: #ffffff;
+    padding: 35px;
+    border: 1px solid #e2e8f0;
+    border-radius: 22px;
+    box-shadow: 0 10px 35px rgba(15, 23, 42, 0.07);
+}
+
+/* Header */
+
+.demo-payment-header {
+    position: relative;
+    overflow: hidden;
+    text-align: center;
+    padding: 38px 25px;
+    margin-bottom: 32px;
+    background: linear-gradient(125deg, #14213d, #1e3a68, #2563eb);
+    border-radius: 17px;
+}
+
+.demo-payment-header::before {
+    content: "";
+    position: absolute;
+    width: 190px;
+    height: 190px;
+    top: -100px;
+    right: -55px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.07);
+}
+
+.demo-payment-header::after {
+    content: "";
+    position: absolute;
+    width: 150px;
+    height: 150px;
+    bottom: -100px;
+    left: -35px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.demo-payment-label {
+    position: relative;
+    z-index: 1;
+    display: inline-block;
+    padding: 8px 17px;
+    background: rgba(219, 234, 254, 0.15);
+    color: #dbeafe;
+    border: 1px solid rgba(219, 234, 254, 0.3);
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+}
+
+.demo-payment-header h1 {
+    position: relative;
+    z-index: 1;
+    color: #ffffff;
+    font-size: 30px;
+    font-weight: 800;
+    margin: 17px 0 9px;
+}
+
+.demo-payment-header p {
+    position: relative;
+    z-index: 1;
+    color: #dbeafe;
+    font-size: 14px;
+    margin: 0;
+}
+
+/* Order section */
+
+.demo-payment-section-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #14213d;
+    font-size: 20px;
+    font-weight: 800;
+    margin: 0 0 15px;
+}
+
+.demo-payment-section-title::before {
+    content: "";
+    width: 5px;
+    height: 23px;
+    background: #2563eb;
+    border-radius: 5px;
+}
+
+.demo-payment-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding: 19px 16px;
+    margin-bottom: 9px;
+    background: #f8fafc;
+    border: 1px solid #edf2f7;
+    border-radius: 12px;
+    transition: all 0.2s ease;
+}
+
+.demo-payment-item:hover {
+    background: #eff6ff;
+    border-color: #dbeafe;
+    transform: translateX(3px);
+}
+
+.demo-payment-item-info {
+    min-width: 0;
+}
+
+.demo-payment-item strong {
+    color: #14213d;
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.demo-payment-item small {
+    display: inline-block;
+    color: #64748b;
+    font-size: 13px;
+    margin-top: 7px;
+}
+
+.demo-payment-item-price {
+    color: #2563eb !important;
+    font-size: 16px !important;
+    white-space: nowrap;
+}
+
+/* Total */
+
+.demo-payment-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-top: 25px;
+    padding: 24px;
+    background: linear-gradient(120deg, #eff6ff, #dbeafe);
+    border: 1px solid #bfdbfe;
+    border-radius: 14px;
+}
+
+.demo-payment-total span {
+    color: #14213d;
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.demo-payment-total strong {
+    color: #2563eb;
+    font-size: 28px;
+    font-weight: 900;
+    white-space: nowrap;
+}
+
+/* Demo information */
+
+.demo-payment-note {
+    display: flex;
+    gap: 13px;
+    padding: 19px;
+    margin-top: 24px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #2563eb;
+    border-radius: 12px;
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.demo-payment-note-icon {
+    flex-shrink: 0;
+    font-size: 22px;
+}
+
+.demo-payment-note strong {
+    display: block;
+    color: #14213d;
+    font-size: 14px;
+    margin-bottom: 5px;
+}
+
+.demo-payment-note p {
+    margin: 0;
+}
+
+/* Confirm payment */
+
+.demo-payment-form {
+    margin: 0;
+    padding: 0;
+}
+
+.demo-payment-page button.demo-payment-button {
+    display: flex !important;
+    width: 100% !important;
+    min-height: 56px;
+    justify-content: center;
+    align-items: center;
+    margin: 27px 0 0 !important;
+    padding: 15px 20px;
+    background: linear-gradient(120deg, #16a34a, #15803d);
+    color: #ffffff;
+    border: none;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    box-shadow: 0 5px 13px rgba(22, 163, 74, 0.13);
+}
+
+.demo-payment-page button.demo-payment-button:hover {
+    background: linear-gradient(120deg, #15803d, #166534);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgba(22, 163, 74, 0.22);
+}
+
+.demo-payment-page button.demo-payment-button:active {
+    transform: translateY(0);
+}
+
+/* Responsive */
+
+@media (max-width: 768px) {
+
+    .demo-payment-page {
+        width: calc(100% - 26px);
+        margin: 20px auto;
+    }
+
+    .demo-payment-card {
+        padding: 23px;
+    }
+
+    .demo-payment-header {
+        padding: 32px 18px;
+    }
+
+    .demo-payment-header h1 {
+        font-size: 25px;
+    }
+}
+
+@media (max-width: 480px) {
+
+    .demo-payment-page {
+        width: calc(100% - 20px);
+        margin: 14px auto;
+        padding-top: 5px;
+    }
+
+    .demo-payment-card {
+        padding: 15px;
+        border-radius: 16px;
+    }
+
+    .demo-payment-back {
+        padding: 10px 15px;
+        font-size: 13px;
+    }
+
+    .demo-payment-header {
+        padding: 27px 13px;
+        margin-bottom: 23px;
+        border-radius: 13px;
+    }
+
+    .demo-payment-header h1 {
+        font-size: 22px;
+    }
+
+    .demo-payment-header p {
+        font-size: 12px;
+    }
+
+    .demo-payment-section-title {
+        font-size: 18px;
+    }
+
+    .demo-payment-item {
+        padding: 15px 11px;
+        gap: 8px;
+    }
+
+    .demo-payment-item strong {
+        font-size: 13px;
+    }
+
+    .demo-payment-item small {
+        font-size: 11px;
+    }
+
+    .demo-payment-item-price {
+        font-size: 14px !important;
+    }
+
+    .demo-payment-total {
+        padding: 18px 15px;
+    }
+
+    .demo-payment-total span {
+        font-size: 14px;
+    }
+
+    .demo-payment-total strong {
+        font-size: 22px;
+    }
+
+    .demo-payment-note {
+        padding: 14px;
+        font-size: 12px;
+    }
+
+    .demo-payment-page button.demo-payment-button {
+        min-height: 50px;
+        padding: 12px;
+        font-size: 13px;
+    }
+}
+
+@media (max-width: 350px) {
+    .demo-payment-total {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 8px;
+    }
+}
+</style>
+
+<div class="demo-payment-page">
+
+    <!-- Back to Cart -->
+    <div class="demo-payment-top-nav">
+        <a href="{% url 'view_cart' %}" class="demo-payment-back">
+            ← Back to Cart
+        </a>
+    </div>
+
+    <div class="demo-payment-card">
+
+        <!-- Payment Header -->
+        <div class="demo-payment-header">
+
+            <span class="demo-payment-label">
+                DEMO PAYMENT
+            </span>
+
+            <h1>Confirm Your Order</h1>
+
+            <p>
+                Review your order before confirming payment.
+            </p>
+
+        </div>
+
+        <!-- Order Summary -->
+        <h3 class="demo-payment-section-title">
+            Order Summary
+        </h3>
+
+        {% for item in cart_items %}
+
+            <div class="demo-payment-item">
+
+                <div class="demo-payment-item-info">
+
+                    <strong>
+                        {{ item.food_item.name }}
+                    </strong>
+
+                    <br>
+
+                    <small>
+                        ₹{{ item.food_item.price|floatformat:2 }}
+                        × {{ item.quantity }}
+                    </small>
+
+                </div>
+
+                <strong class="demo-payment-item-price">
+                    ₹{{ item.item_total|floatformat:2 }}
+                </strong>
+
+            </div>
+
+        {% endfor %}
+
+        <!-- Total Payable -->
+        <div class="demo-payment-total">
+
+            <span>Total Payable</span>
+
+            <strong>
+                ₹{{ total_amount|floatformat:2 }}
+            </strong>
+
+        </div>
+
+        <!-- Demo Information -->
+        <div class="demo-payment-note">
+
+            <div class="demo-payment-note-icon">
+                ℹ️
+            </div>
+
+            <div>
+                <strong>Demo Payment Information</strong>
+
+                <p>
+                    This is a simulated payment for the Campus Smart Services
+                    Portal. No real money will be transferred. Confirming
+                    below will create your food order.
+                </p>
+            </div>
+
+        </div>
+
+        <!-- Confirm Payment -->
+        <form method="POST" class="demo-payment-form">
+
+            {% csrf_token %}
+
+            <button type="submit" class="demo-payment-button">
+                Confirm Payment – ₹{{ total_amount|floatformat:2 }}
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+{% endblock %}

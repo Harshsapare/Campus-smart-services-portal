@@ -145,6 +145,17 @@
             flex: 1 0 auto;
         }
 
+        /* Hotel Manager Dashboard Full Width */
+        main.hotel-manager-page-container {
+            width: 100% !important;
+            max-width: none !important;
+            min-width: 0;
+            box-sizing: border-box;
+            margin: 0 !important;
+            padding: 0 !important;
+            flex: 1 0 auto;
+        }
+
         /* ==========================================
            STUDENT NAVIGATION ONLY
         ========================================== */
@@ -337,6 +348,7 @@
         }
     </style>
 
+    <!-- ANDROID APP DETECTION -->
     <script>
         if (navigator.userAgent.includes("CampusSmartApp")) {
             document.documentElement.classList.add("android-app");
@@ -346,6 +358,172 @@
             });
         }
     </script>
+
+    <!-- GLOBAL SCROLL POSITION RESTORATION -->
+    <script>
+        (function () {
+            "use strict";
+
+            // Let our script control scroll restoration.
+            if ("scrollRestoration" in history) {
+                history.scrollRestoration = "manual";
+            }
+
+            const STORAGE_PREFIX = "campus_scroll_";
+            const RESTORE_FLAG = "campus_restore_target";
+
+            let saveTimer = null;
+
+            function getPageKey(url) {
+                const pageURL = url || window.location.href;
+                return STORAGE_PREFIX + pageURL;
+            }
+
+            function saveScrollPosition() {
+                try {
+                    const position = {
+                        x: window.scrollX || window.pageXOffset || 0,
+                        y: window.scrollY || window.pageYOffset || 0
+                    };
+
+                    sessionStorage.setItem(
+                        getPageKey(),
+                        JSON.stringify(position)
+                    );
+                } catch (error) {
+                    // Continue normally if browser storage is unavailable.
+                }
+            }
+
+            function restoreScrollPosition() {
+                try {
+                    const currentKey = getPageKey();
+                    const shouldRestore =
+                        performance.getEntriesByType("navigation")[0]?.type === "back_forward" ||
+                        sessionStorage.getItem(RESTORE_FLAG) === currentKey;
+
+                    if (!shouldRestore) {
+                        return;
+                    }
+
+                    sessionStorage.removeItem(RESTORE_FLAG);
+
+                    const savedPosition = sessionStorage.getItem(currentKey);
+
+                    if (!savedPosition) {
+                        return;
+                    }
+
+                    const position = JSON.parse(savedPosition);
+
+                    // Wait for the page layout and content to become available.
+                    requestAnimationFrame(function () {
+                        requestAnimationFrame(function () {
+                            window.scrollTo({
+                                left: position.x || 0,
+                                top: position.y || 0,
+                                behavior: "instant"
+                            });
+                        });
+                    });
+
+                } catch (error) {
+                    // Do not interrupt normal page navigation.
+                }
+            }
+
+            // Save while scrolling, with a small delay to reduce storage writes.
+            window.addEventListener("scroll", function () {
+                clearTimeout(saveTimer);
+
+                saveTimer = setTimeout(saveScrollPosition, 100);
+            }, { passive: true });
+
+            // Save before leaving the current page.
+            window.addEventListener("pagehide", function () {
+                clearTimeout(saveTimer);
+                saveScrollPosition();
+            });
+
+            // Save when the page becomes hidden.
+            document.addEventListener("visibilitychange", function () {
+                if (document.visibilityState === "hidden") {
+                    clearTimeout(saveTimer);
+                    saveScrollPosition();
+                }
+            });
+
+            // Restore when returning through browser Back/Forward.
+            window.addEventListener("pageshow", function () {
+                restoreScrollPosition();
+            });
+
+            // Handle custom Back links throughout the portal.
+            document.addEventListener("click", function (event) {
+                const link = event.target.closest("a[href]");
+
+                if (!link) {
+                    return;
+                }
+
+                // Ignore new tabs, downloads and external links.
+                if (
+                    event.defaultPrevented ||
+                    event.button !== 0 ||
+                    event.ctrlKey ||
+                    event.shiftKey ||
+                    event.altKey ||
+                    event.metaKey ||
+                    link.target === "_blank" ||
+                    link.hasAttribute("download")
+                ) {
+                    return;
+                }
+
+                let destination;
+
+                try {
+                    destination = new URL(link.href, window.location.href);
+                } catch (error) {
+                    return;
+                }
+
+                if (destination.origin !== window.location.origin) {
+                    return;
+                }
+
+                const linkText = (
+                    link.innerText ||
+                    link.textContent ||
+                    ""
+                ).trim().toLowerCase();
+
+                const isBackLink =
+                    linkText.includes("back") ||
+                    link.classList.contains("notification-back-button") ||
+                    link.classList.contains("food-back-button");
+
+                if (!isBackLink) {
+                    return;
+                }
+
+                saveScrollPosition();
+
+                const destinationKey = getPageKey(destination.href);
+
+                try {
+                    sessionStorage.setItem(
+                        RESTORE_FLAG,
+                        destinationKey
+                    );
+                } catch (error) {
+                    // Continue with normal navigation.
+                }
+            }, true);
+
+        })();
+    </script>
+
 </head>
 
 <body>
@@ -414,7 +592,7 @@
 
 </header>
 
-<main class="container {% if user.is_authenticated and user.staff_profile %}staff-page-container{% elif user.is_authenticated and not user.is_superuser and not user.is_staff and not user.hotel_manager_profile %}student-page-container{% endif %}">
+<main class="container {% if user.is_authenticated and user.hotel_manager_profile %}hotel-manager-page-container{% elif user.is_authenticated and user.staff_profile %}staff-page-container{% elif user.is_authenticated and not user.is_superuser and not user.is_staff and not user.hotel_manager_profile %}student-page-container{% endif %}">
 
     {% if messages %}
         <div class="messages-container">

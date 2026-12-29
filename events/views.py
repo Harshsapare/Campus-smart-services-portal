@@ -7,7 +7,7 @@ from django.db import IntegrityError, transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
-
+from django.shortcuts import get_object_or_404, redirect, render, reverse
 from accounts.models import (
     StaffProfile,
     StudentProfile,
@@ -99,7 +99,7 @@ def event_list(request):
 
     return render(
         request,
-        "events/event_list.html",
+        "events/student_events/event_list.html",
         {"event_data": event_data},
     )
 
@@ -120,15 +120,21 @@ def event_detail(request, event_id):
         student=request.user,
     ).exists()
 
+    source = request.GET.get("from", "events")
+
+    if source not in ("events", "my-events"):
+        source = "events"
+
     return render(
         request,
-        "events/event_detail.html",
+        "events/student_events/event_detail.html",
         {
             "event": event,
             "registered": registered,
             "registration_count": event.registered_count,
             "seats_remaining": event.available_seats,
             "is_full": event.is_full,
+            "source": source,
         },
     )
 
@@ -137,6 +143,11 @@ def event_detail(request, event_id):
 @require_POST
 def register_event(request, event_id):
     student = StudentProfile.objects.get(user=request.user)
+
+    source = request.POST.get("source", "events")
+
+    if source not in ("events", "my-events"):
+        source = "events"
 
     try:
         with transaction.atomic():
@@ -197,7 +208,9 @@ def register_event(request, event_id):
             "You are already registered for this event."
         )
 
-    return redirect("event_list")
+    return redirect(
+        f"{reverse('event_detail', args=[event_id])}?from={source}"
+    )
 
 
 @student_required
@@ -214,7 +227,7 @@ def my_events(request):
 
     return render(
         request,
-        "events/my_events.html",
+        "events/student_event_registrations/my_events.html",
         {"registrations": registrations},
     )
 

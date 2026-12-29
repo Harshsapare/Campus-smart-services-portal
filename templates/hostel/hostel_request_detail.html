@@ -1,54 +1,583 @@
-
 {% extends "base.html" %}
 
 {% block content %}
-<div class="detail-card">
-    <div class="detail-header">
+
+<style>
+/* =========================================
+   HOSTEL REQUEST DETAIL PAGE
+   TEAL / MINT THEME
+========================================= */
+
+.hostel-detail-page {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px 18px 48px;
+    color: #23443f;
+    box-sizing: border-box;
+}
+
+.hostel-detail-page * {
+    box-sizing: border-box;
+}
+
+/* NAVIGATION */
+
+.hostel-detail-navigation {
+    margin-bottom: 20px;
+}
+
+.hostel-detail-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 11px 17px;
+    background: #e5f5ee;
+    color: #26775f !important;
+    border: 1px solid #cce9dc;
+    border-radius: 10px;
+    text-decoration: none !important;
+    font-size: 13px;
+    font-weight: 750;
+    transition: all .25s ease;
+}
+
+.hostel-detail-back:hover {
+    background: #d3eddf;
+    transform: translateX(-3px);
+    box-shadow: 0 4px 10px rgba(32,119,95,.08);
+}
+
+/* HEADER */
+
+.hostel-detail-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 29px 32px;
+    margin-bottom: 23px;
+    border: 1px solid #c9e9dd;
+    border-radius: 19px;
+    background: linear-gradient(120deg, #e5f8f0, #d7f2e6 55%, #cceee0);
+}
+
+.hostel-detail-hero-content {
+    display: flex;
+    align-items: center;
+    gap: 17px;
+    min-width: 0;
+}
+
+.hostel-detail-hero-icon {
+    width: 68px;
+    height: 68px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border: 1px solid rgba(255,255,255,.8);
+    border-radius: 19px;
+    background: rgba(255,255,255,.75);
+    font-size: 33px;
+}
+
+.hostel-detail-hero h1 {
+    margin: 0 0 8px;
+    color: #20483f;
+    font-size: 27px;
+    font-weight: 850;
+    overflow-wrap: anywhere;
+}
+
+.hostel-detail-hero p {
+    margin: 0;
+    color: #52796d;
+    font-size: 13px;
+}
+
+/* REQUEST ID */
+
+.hostel-detail-id {
+    flex-shrink: 0;
+    padding: 11px 15px;
+    border: 1px solid #bfe2d2;
+    border-radius: 10px;
+    background: rgba(255,255,255,.65);
+    color: #26775f;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+/* STATUS CARD */
+
+.hostel-detail-status-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+    padding: 21px 24px;
+    margin-bottom: 23px;
+    border: 1px solid #d2ecdf;
+    border-radius: 15px;
+    background: #fff;
+    box-shadow: 0 4px 16px rgba(32,92,78,.04);
+}
+
+.hostel-detail-status-label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #52796d;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.hostel-detail-status-icon {
+    width: 39px;
+    height: 39px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 11px;
+    background: #e3f5ee;
+    color: #168879;
+    font-size: 19px;
+}
+
+.hostel-detail-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 16px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #26775f;
+    background: #eaf7f2;
+}
+
+.hostel-detail-status::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.hostel-status-submitted {
+    color: #bd6400;
+    background: #fff0d5;
+}
+
+.hostel-status-in-progress {
+    color: #2459a8;
+    background: #e0edff;
+}
+
+.hostel-status-resolved {
+    color: #087b4b;
+    background: #dcf6e9;
+}
+
+.hostel-status-rejected {
+    color: #b52c3b;
+    background: #ffe4e5;
+}
+
+/* MAIN CONTENT GRID */
+
+.hostel-detail-content-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(260px, .8fr);
+    gap: 22px;
+    align-items: start;
+}
+
+/* COMMON CARDS */
+
+.hostel-detail-card {
+    padding: 25px;
+    margin-bottom: 22px;
+    border: 1px solid #dceee8;
+    border-radius: 17px;
+    background: #fff;
+    box-shadow: 0 5px 18px rgba(32,92,78,.045);
+}
+
+.hostel-detail-card:last-child {
+    margin-bottom: 0;
+}
+
+.hostel-detail-card-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 21px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #e5eee9;
+}
+
+.hostel-detail-card-icon {
+    width: 41px;
+    height: 41px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: #e3f5ee;
+    color: #168879;
+    font-size: 20px;
+}
+
+.hostel-detail-card-heading h2 {
+    margin: 0 0 4px;
+    color: #285d4d;
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.hostel-detail-card-heading p {
+    margin: 0;
+    color: #81958d;
+    font-size: 11px;
+}
+
+/* INFORMATION GRID */
+
+.hostel-detail-info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 17px;
+}
+
+.hostel-detail-info-item {
+    min-width: 0;
+    padding: 15px;
+    border: 1px solid #e1eee8;
+    border-radius: 12px;
+    background: #f8fcfa;
+}
+
+.hostel-detail-info-item.full-width {
+    grid-column: 1 / -1;
+}
+
+.hostel-detail-info-label {
+    display: block;
+    margin-bottom: 8px;
+    color: #81958d;
+    font-size: 11px;
+    font-weight: 750;
+    text-transform: uppercase;
+    letter-spacing: .45px;
+}
+
+.hostel-detail-info-value {
+    display: block;
+    color: #365d50;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+/* DESCRIPTION */
+
+.hostel-detail-description {
+    padding: 17px;
+    border: 1px solid #dceee5;
+    border-radius: 12px;
+    background: #f7fcf9;
+    color: #647b72;
+    font-size: 13px;
+    line-height: 1.85;
+    overflow-wrap: anywhere;
+}
+
+.hostel-detail-description p:last-child {
+    margin-bottom: 0;
+}
+
+/* TIMELINE */
+
+.hostel-timeline-list {
+    display: flex;
+    flex-direction: column;
+    gap: 19px;
+}
+
+.hostel-timeline-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.hostel-timeline-icon {
+    width: 35px;
+    height: 35px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 10px;
+    background: #e3f5ee;
+    color: #168879;
+    font-size: 16px;
+}
+
+.hostel-timeline-item strong {
+    display: block;
+    margin-bottom: 5px;
+    color: #365d50;
+    font-size: 12px;
+}
+
+.hostel-timeline-item span {
+    color: #789087;
+    font-size: 12px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 850px) {
+    .hostel-detail-content-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .hostel-detail-page {
+        padding: 16px 12px 32px;
+    }
+
+    .hostel-detail-hero {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 22px;
+    }
+
+    .hostel-detail-hero-icon {
+        width: 55px;
+        height: 55px;
+        font-size: 27px;
+    }
+
+    .hostel-detail-hero h1 {
+        font-size: 22px;
+    }
+
+    .hostel-detail-status-card {
+        padding: 17px;
+    }
+
+    .hostel-detail-card {
+        padding: 19px 15px;
+    }
+
+    .hostel-detail-info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .hostel-detail-info-item.full-width {
+        grid-column: auto;
+    }
+}
+
+@media (max-width: 380px) {
+    .hostel-detail-status-card {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .hostel-detail-id {
+        align-self: flex-start;
+    }
+}
+</style>
+
+<div class="hostel-detail-page">
+
+    <!-- BACK BUTTON -->
+    <div class="hostel-detail-navigation">
+        <a href="{% url 'hostel_request_list' %}"
+           class="hostel-detail-back">
+            ← Back to Hostel Requests
+        </a>
+    </div>
+
+    <!-- HEADER -->
+    <div class="hostel-detail-hero">
+
+        <div class="hostel-detail-hero-content">
+
+            <div class="hostel-detail-hero-icon">🏠</div>
+
+            <div>
+                <h1>{{ hostel_request.request_type }}</h1>
+                <p>Hostel request details and progress information</p>
+            </div>
+
+        </div>
+
+        <div class="hostel-detail-id">
+            Request #{{ hostel_request.id }}
+        </div>
+
+    </div>
+
+    <!-- CURRENT STATUS -->
+    <div class="hostel-detail-status-card">
+
+        <div class="hostel-detail-status-label">
+            <div class="hostel-detail-status-icon">◷</div>
+            Current Request Status
+        </div>
+
+        {% with status=hostel_request.status|lower %}
+            {% if status == "submitted" %}
+                <span class="hostel-detail-status hostel-status-submitted">
+                    {{ hostel_request.status }}
+                </span>
+            {% elif status == "in progress" %}
+                <span class="hostel-detail-status hostel-status-in-progress">
+                    {{ hostel_request.status }}
+                </span>
+            {% elif status == "resolved" %}
+                <span class="hostel-detail-status hostel-status-resolved">
+                    {{ hostel_request.status }}
+                </span>
+            {% elif status == "rejected" %}
+                <span class="hostel-detail-status hostel-status-rejected">
+                    {{ hostel_request.status }}
+                </span>
+            {% else %}
+                <span class="hostel-detail-status">
+                    {{ hostel_request.status }}
+                </span>
+            {% endif %}
+        {% endwith %}
+
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="hostel-detail-content-grid">
+
+        <!-- LEFT COLUMN -->
         <div>
-            <h1>{{ hostel_request.request_type }}</h1>
-            <p>Hostel Request #{{ hostel_request.id }}</p>
+
+            <!-- REQUEST INFORMATION -->
+            <div class="hostel-detail-card">
+
+                <div class="hostel-detail-card-heading">
+
+                    <div class="hostel-detail-card-icon">📝</div>
+
+                    <div>
+                        <h2>Request Information</h2>
+                        <p>Details provided when submitting your request</p>
+                    </div>
+
+                </div>
+
+                <div class="hostel-detail-info-grid">
+
+                    <div class="hostel-detail-info-item">
+                        <span class="hostel-detail-info-label">
+                            Request Type
+                        </span>
+
+                        <span class="hostel-detail-info-value">
+                            {{ hostel_request.request_type }}
+                        </span>
+                    </div>
+
+                    <div class="hostel-detail-info-item">
+                        <span class="hostel-detail-info-label">
+                            Room Number
+                        </span>
+
+                        <span class="hostel-detail-info-value">
+                            {{ hostel_request.room_number }}
+                        </span>
+                    </div>
+
+                    <div class="hostel-detail-info-item full-width">
+
+                        <span class="hostel-detail-info-label">
+                            Description
+                        </span>
+
+                        <div class="hostel-detail-description">
+                            {{ hostel_request.description|linebreaks }}
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
         </div>
-    </div>
 
-    <div class="complaint-detail-status hostel-detail-status">
-        <span>Current Status</span>
-        <strong>{{ hostel_request.status }}</strong>
-    </div>
+        <!-- RIGHT COLUMN -->
+        <div>
 
-    <hr>
+            <!-- REQUEST TIMELINE -->
+            <div class="hostel-detail-card">
 
-    <div class="detail-info">
-        <p>
-            <strong>Request Type:</strong>
-            {{ hostel_request.request_type }}
-        </p>
+                <div class="hostel-detail-card-heading">
 
-        <p>
-            <strong>Room Number:</strong>
-            {{ hostel_request.room_number }}
-        </p>
+                    <div class="hostel-detail-card-icon">🕒</div>
 
-        <p><strong>Description:</strong></p>
+                    <div>
+                        <h2>Request Timeline</h2>
+                        <p>Submission and update information</p>
+                    </div>
 
-        <div class="description-box">
-            {{ hostel_request.description|linebreaks }}
+                </div>
+
+                <div class="hostel-timeline-list">
+
+                    <div class="hostel-timeline-item">
+
+                        <div class="hostel-timeline-icon">＋</div>
+
+                        <div>
+                            <strong>Submitted On</strong>
+
+                            <span>
+                                {{ hostel_request.created_at|date:"d M Y, h:i A" }}
+                            </span>
+                        </div>
+
+                    </div>
+
+                    <div class="hostel-timeline-item">
+
+                        <div class="hostel-timeline-icon">↻</div>
+
+                        <div>
+                            <strong>Last Updated</strong>
+
+                            <span>
+                                {{ hostel_request.updated_at|date:"d M Y, h:i A" }}
+                            </span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
         </div>
 
-        <p>
-            <strong>Submitted:</strong>
-            {{ hostel_request.created_at|date:"d M Y, h:i A" }}
-        </p>
-
-        <p>
-            <strong>Last Updated:</strong>
-            {{ hostel_request.updated_at|date:"d M Y, h:i A" }}
-        </p>
     </div>
 
-    <br>
-
-    <a href="{% url 'hostel_request_list' %}">
-        ← Back to Hostel Requests
-    </a>
 </div>
+
 {% endblock %}

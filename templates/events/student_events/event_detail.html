@@ -1,0 +1,445 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+.event-detail-page {
+    min-height: 85vh;
+    padding: 28px 20px 60px;
+    background:
+        radial-gradient(circle at 10% 5%, rgba(255, 220, 208, .45), transparent 28%),
+        linear-gradient(135deg, #fff9f6, #fff3ed);
+    color: #493b39;
+}
+
+.event-detail-container {
+    max-width: 1000px;
+    margin: auto;
+}
+
+/* Back Button */
+.event-back-top {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 11px 18px;
+    margin-bottom: 22px;
+    background: #fff;
+    color: #c96555;
+    border: 1px solid #f2d8cf;
+    border-radius: 12px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 800;
+    box-shadow: 0 4px 13px rgba(130, 75, 60, .05);
+    transition: .25s ease;
+}
+
+.event-back-top:hover {
+    background: #fff0e9;
+    color: #b95345;
+    border-color: #edbfb2;
+    transform: translateX(-4px);
+}
+
+/* Hero */
+.event-detail-hero {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(120deg, #ffded2, #fff0e8 65%, #ffe8df);
+    padding: 43px 42px;
+    border: 1px solid #f7d9ce;
+    border-radius: 25px;
+    margin-bottom: 25px;
+    box-shadow: 0 10px 30px rgba(160, 91, 73, .07);
+}
+
+.event-detail-hero::after {
+    content: "✦";
+    position: absolute;
+    right: 45px;
+    top: 15px;
+    font-size: 105px;
+    color: rgba(226, 111, 91, .10);
+    transform: rotate(15deg);
+}
+
+.event-detail-label {
+    display: inline-block;
+    padding: 8px 15px;
+    background: rgba(255, 255, 255, .85);
+    color: #df705f;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 1.2px;
+    margin-bottom: 17px;
+}
+
+.event-detail-hero h1 {
+    position: relative;
+    z-index: 1;
+    font-size: clamp(28px, 4vw, 42px);
+    font-weight: 850;
+    line-height: 1.25;
+    color: #593b35;
+    margin: 0 0 13px;
+}
+
+.event-detail-hero p {
+    position: relative;
+    z-index: 1;
+    color: #80645c;
+    font-size: 15px;
+    line-height: 1.7;
+    margin: 0;
+}
+
+/* Main Card */
+.event-detail-card {
+    background: rgba(255, 255, 255, .96);
+    border: 1px solid #f2ded7;
+    border-radius: 23px;
+    padding: 34px;
+    box-shadow: 0 10px 32px rgba(130, 75, 60, .07);
+}
+
+.event-detail-heading {
+    font-size: 21px;
+    font-weight: 850;
+    margin: 0 0 19px;
+    color: #493b39;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.event-detail-heading::before {
+    content: "";
+    width: 5px;
+    height: 23px;
+    border-radius: 5px;
+    background: #ed7968;
+}
+
+.event-detail-description {
+    color: #786b66;
+    line-height: 1.95;
+    font-size: 15px;
+    white-space: pre-line;
+    margin-bottom: 28px;
+}
+
+.event-detail-divider {
+    border: 0;
+    border-top: 1px solid #f3e6e0;
+    margin: 28px 0;
+}
+
+/* Information Grid */
+.event-detail-info {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.event-info-box {
+    background: linear-gradient(145deg, #fffaf7, #fff5f0);
+    border: 1px solid #f4e3dc;
+    border-radius: 17px;
+    padding: 21px;
+    transition: .25s ease;
+}
+
+.event-info-box:hover {
+    transform: translateY(-3px);
+    border-color: #efc3b6;
+    box-shadow: 0 8px 19px rgba(180, 103, 84, .08);
+}
+
+.event-info-icon {
+    width: 43px;
+    height: 43px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #ffe9e1;
+    border-radius: 13px;
+    font-size: 21px;
+    margin-bottom: 13px;
+}
+
+.event-info-label {
+    color: #a18b84;
+    font-size: 11px;
+    font-weight: 850;
+    letter-spacing: .7px;
+    margin-bottom: 7px;
+}
+
+.event-info-value {
+    color: #57423d;
+    font-size: 15px;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+    line-height: 1.5;
+}
+
+/* Status Messages */
+.event-detail-status {
+    border-radius: 14px;
+    padding: 17px 19px;
+    margin: 25px 0 20px;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.7;
+}
+
+.event-status-success {
+    background: #edf8f0;
+    color: #267b48;
+    border: 1px solid #d1edda;
+}
+
+.event-status-warning {
+    background: #fff0eb;
+    color: #c65d4d;
+    border: 1px solid #f6d7cd;
+}
+
+.event-status-info {
+    background: #fff6e9;
+    color: #a56c2c;
+    border: 1px solid #f4e0bf;
+}
+
+.event-detail-messages {
+    margin: 22px 0;
+}
+
+.event-detail-message {
+    padding: 14px 17px;
+    background: #fff5e8;
+    border-left: 4px solid #ed7968;
+    border-radius: 10px;
+    margin-bottom: 10px;
+    font-size: 14px;
+    color: #80604d;
+}
+
+/* Action Buttons */
+.event-detail-button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    border: 0;
+    border-radius: 12px;
+    padding: 14px 23px;
+    font-size: 14px;
+    font-weight: 850;
+    cursor: pointer;
+    transition: .25s ease;
+}
+
+.event-register-button {
+    background: linear-gradient(135deg, #ed7968, #dc6858);
+    color: #fff;
+    box-shadow: 0 6px 15px rgba(220, 104, 88, .20);
+}
+
+.event-register-button:hover {
+    background: linear-gradient(135deg, #df6b5a, #ca5749);
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 9px 19px rgba(220, 104, 88, .25);
+}
+
+@media(max-width: 600px) {
+    .event-detail-page {
+        padding: 20px 13px 40px;
+    }
+
+    .event-detail-hero {
+        padding: 29px 22px;
+        border-radius: 19px;
+    }
+
+    .event-detail-hero::after {
+        right: 15px;
+        font-size: 75px;
+    }
+
+    .event-detail-card {
+        padding: 22px 18px;
+        border-radius: 18px;
+    }
+
+    .event-detail-info {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .event-info-box {
+        padding: 17px;
+    }
+
+    .event-back-top {
+        margin-bottom: 17px;
+    }
+
+    .event-detail-button {
+        width: 100%;
+    }
+}
+</style>
+
+<div class="event-detail-page">
+<div class="event-detail-container">
+
+    <!-- Back Button at Top Left -->
+    {% if source == "my-events" %}
+        <a href="{% url 'my_events' %}" class="event-back-top">
+            ← Back to My Registered Events
+        </a>
+    {% else %}
+        <a href="{% url 'event_list' %}" class="event-back-top">
+            ← Back to Events
+        </a>
+    {% endif %}
+
+    <!-- Hero Section -->
+    <section class="event-detail-hero">
+        <span class="event-detail-label">CAMPUS EVENT DETAILS</span>
+        <h1>{{ event.title }}</h1>
+        <p>
+            Everything you need to know before joining this campus event.
+        </p>
+    </section>
+
+    <!-- Event Details -->
+    <section class="event-detail-card">
+
+        <h2 class="event-detail-heading">About This Event</h2>
+
+        <div class="event-detail-description">
+            {{ event.description }}
+        </div>
+
+        <hr class="event-detail-divider">
+
+        <h2 class="event-detail-heading">Event Information</h2>
+
+        <div class="event-detail-info">
+
+            <div class="event-info-box">
+                <div class="event-info-icon">📍</div>
+                <div class="event-info-label">LOCATION</div>
+                <div class="event-info-value">
+                    {{ event.get_location_display }}
+                </div>
+            </div>
+
+            <div class="event-info-box">
+                <div class="event-info-icon">📅</div>
+                <div class="event-info-label">DATE AND TIME</div>
+                <div class="event-info-value">
+                    {{ event.event_date|date:"d M Y, h:i A" }}
+                </div>
+            </div>
+
+            <div class="event-info-box">
+                <div class="event-info-icon">👥</div>
+                <div class="event-info-label">TOTAL CAPACITY</div>
+                <div class="event-info-value">
+                    {{ event.capacity }} Participants
+                </div>
+            </div>
+
+            <div class="event-info-box">
+                <div class="event-info-icon">🎟️</div>
+                <div class="event-info-label">REGISTERED PARTICIPANTS</div>
+                <div class="event-info-value">
+                    {{ registration_count }}
+                </div>
+            </div>
+
+            <div class="event-info-box">
+                <div class="event-info-icon">🪑</div>
+                <div class="event-info-label">AVAILABLE SEATS</div>
+                <div class="event-info-value">
+                    {{ seats_remaining }}
+                </div>
+            </div>
+
+            <div class="event-info-box">
+                <div class="event-info-icon">✨</div>
+                <div class="event-info-label">REGISTRATION STATUS</div>
+                <div class="event-info-value">
+                    {% if registered %}
+                        Registered
+                    {% elif is_full %}
+                        Full
+                    {% elif event.is_past %}
+                        Closed
+                    {% else %}
+                        Open
+                    {% endif %}
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Django Messages -->
+        {% if messages %}
+        <div class="event-detail-messages">
+            {% for message in messages %}
+            <div class="event-detail-message">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Registration Status -->
+        {% if registered %}
+
+            <div class="event-detail-status event-status-success">
+                ✓ You are already registered for this event. We look forward to seeing you!
+            </div>
+
+        {% elif is_full %}
+
+            <div class="event-detail-status event-status-warning">
+                This event is currently full. Registration is unavailable.
+            </div>
+
+        {% elif event.is_past %}
+
+            <div class="event-detail-status event-status-warning">
+                Registration for this event is closed.
+            </div>
+
+        {% else %}
+
+            <div class="event-detail-status event-status-info">
+                Registration is open! Secure your place before all seats are filled.
+            </div>
+
+            <form method="POST" action="{% url 'register_event' event.id %}">
+                {% csrf_token %}
+                <input type="hidden" name="source" value="{{ source }}">
+
+                <button type="submit" class="event-detail-button event-register-button">
+                    Register for Event →
+                </button>
+            </form>
+
+        {% endif %}
+
+    </section>
+
+</div>
+</div>
+{% endblock %}

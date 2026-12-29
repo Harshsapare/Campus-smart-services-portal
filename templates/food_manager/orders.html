@@ -1,51 +1,339 @@
 
 {% extends "base.html" %}
 
+{% block title %}Food Orders | Hotel Manager{% endblock %}
+
 {% block content %}
-<div class="container">
-    <h2>Food Orders</h2>
+<style>
+.food-orders-page {
+    width: 100%;
+    padding: 25px clamp(16px, 3vw, 45px) 40px;
+    background: #F8FAFC;
+    color: #14213D;
+    box-sizing: border-box;
+}
+.food-orders-page * { box-sizing: border-box; }
 
-    <p>
-        <a href="{% url 'hotel_manager_dashboard' %}">Back to Dashboard</a>
-    </p>
+/* BACK BUTTON */
+.orders-back-navigation {
+    margin-bottom: 18px;
+}
+.orders-back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 10px 16px;
+    border: 1px solid #BFDBFE;
+    border-radius: 8px;
+    background: white;
+    color: #1D4ED8 !important;
+    font-size: 12px;
+    font-weight: 750;
+    text-decoration: none !important;
+    transition: .2s;
+}
+.orders-back-btn:hover {
+    background: #DBEAFE;
+    transform: translateY(-1px);
+}
 
-    <form method="POST" action="{% url 'hotel_manager_logout' %}">
-        {% csrf_token %}
-        <button type="submit" class="btn">Logout</button>
-    </form>
+/* PAGE HEADER */
+.orders-header {
+    width: 100%;
+    padding: 27px 32px;
+    margin-bottom: 24px;
+    border-radius: 15px;
+    background: linear-gradient(115deg, #14213D, #1E3A68);
+    box-shadow: 0 6px 18px rgba(20,33,61,.10);
+}
+.orders-eyebrow {
+    margin-bottom: 9px;
+    color: #93C5FD;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.7px;
+}
+.orders-header h1 {
+    margin: 0 0 7px;
+    color: white;
+    font-size: 27px;
+    font-weight: 800;
+}
+.orders-header p {
+    margin: 0;
+    color: #DBEAFE;
+    font-size: 12px;
+    line-height: 1.6;
+}
 
-    <div class="table-responsive">
-        <table>
-            <thead>
-                <tr>
-                    <th>Order ID</th>
-                    <th>Student</th>
-                    <th>Status</th>
-                    <th>Ordered At</th>
-                    <th>Action</th>
-                </tr>
-            </thead>
+/* TABLE CARD */
+.orders-table-card {
+    width: 100%;
+    padding: 25px clamp(16px, 2.5vw, 30px);
+    border: 1px solid #E2E8F0;
+    border-radius: 14px;
+    background: white;
+    box-shadow: 0 4px 17px rgba(20,33,61,.035);
+}
+.orders-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-bottom: 17px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid #EAF0F6;
+}
+.orders-section-heading h2 {
+    margin: 0 0 5px;
+    color: #14213D;
+    font-size: 18px;
+    font-weight: 800;
+}
+.orders-section-heading p {
+    margin: 0;
+    color: #64748B;
+    font-size: 12px;
+}
+.orders-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 7px 12px;
+    border-radius: 20px;
+    background: #DBEAFE;
+    color: #1D4ED8;
+    font-size: 11px;
+    font-weight: 800;
+}
 
-            <tbody>
-                {% for order in orders %}
-                <tr>
-                    <td>#{{ order.id }}</td>
-                    <td>{{ order.student.username }}</td>
-                    <td>{{ order.status }}</td>
-                    <td>{{ order.ordered_at|date:"d M Y, h:i A" }}</td>
-                    <td>
-                        <a href="{% url 'manager_order_detail' order.id %}">
-                            View Order
-                        </a>
-                    </td>
-                </tr>
-                {% empty %}
-                <tr>
-                    <td colspan="5">No orders found.</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+/* TABLE */
+.orders-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+}
+.orders-table {
+    width: 100%;
+    min-width: 650px;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+.orders-table thead { background: #EFF6FF; }
+.orders-table th {
+    padding: 15px 17px;
+    color: #1E3A68;
+    font-size: 11px;
+    font-weight: 800;
+    text-align: left;
+    text-transform: uppercase;
+    letter-spacing: .55px;
+    white-space: nowrap;
+}
+.orders-table td {
+    padding: 15px 17px;
+    border-top: 1px solid #EAF0F6;
+    color: #475569;
+    font-size: 12px;
+    vertical-align: middle;
+}
+.orders-table tbody tr { transition: background .2s; }
+.orders-table tbody tr:hover { background: #F8FAFC; }
+.orders-table th:first-child,
+.orders-table td:first-child { width: 100px; }
+.orders-table th:last-child,
+.orders-table td:last-child { width: 145px; }
+.order-id {
+    color: #1D4ED8;
+    font-size: 13px;
+    font-weight: 800;
+}
+.order-student {
+    color: #14213D;
+    font-weight: 750;
+    overflow-wrap: anywhere;
+}
+.order-date {
+    color: #64748B;
+    white-space: nowrap;
+}
+
+/* STATUS BADGES */
+.order-status-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 11px;
+    border-radius: 20px;
+    background: #EFF6FF;
+    color: #1D4ED8;
+    font-size: 10px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+.order-status-badge[data-status="Placed"] {
+    background: #FEF3C7;
+    color: #92400E;
+}
+.order-status-badge[data-status="Preparing"] {
+    background: #EDE9FE;
+    color: #6D28D9;
+}
+.order-status-badge[data-status="Ready"] {
+    background: #D1FAE5;
+    color: #047857;
+}
+.order-status-badge[data-status="Completed"] {
+    background: #DBEAFE;
+    color: #1D4ED8;
+}
+.order-status-badge[data-status="Cancelled"] {
+    background: #FEE2E2;
+    color: #B91C1C;
+}
+
+/* VIEW ORDER BUTTON */
+.view-order-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 9px 13px;
+    border: 1px solid #BFDBFE;
+    border-radius: 8px;
+    background: #EFF6FF;
+    color: #1D4ED8 !important;
+    font-size: 11px;
+    font-weight: 800;
+    text-decoration: none !important;
+    white-space: nowrap;
+    transition: .2s;
+}
+.view-order-btn:hover {
+    background: #2563EB;
+    border-color: #2563EB;
+    color: white !important;
+    transform: translateY(-1px);
+}
+
+/* EMPTY STATE */
+.orders-empty {
+    padding: 45px 20px !important;
+    text-align: center;
+}
+.orders-empty-icon {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 30px;
+}
+.orders-empty strong {
+    display: block;
+    margin-bottom: 5px;
+    color: #334155;
+    font-size: 14px;
+}
+.orders-empty span {
+    color: #94A3B8;
+    font-size: 12px;
+}
+
+/* RESPONSIVE */
+@media (max-width: 650px) {
+    .food-orders-page { padding: 17px 12px 28px; }
+    .orders-header { padding: 23px 19px; }
+    .orders-header h1 { font-size: 23px; }
+    .orders-table-card { padding: 19px 13px; }
+}
+</style>
+
+<div class="food-orders-page">
+
+    <!-- BACK TO DASHBOARD -->
+    <div class="orders-back-navigation">
+        <a href="{% url 'hotel_manager_dashboard' %}" class="orders-back-btn">
+            ← Back to Dashboard
+        </a>
     </div>
+
+    <!-- PAGE HEADER -->
+    <section class="orders-header">
+        <div class="orders-eyebrow">
+            HOTEL MANAGEMENT / ORDER MANAGEMENT
+        </div>
+        <h1>Food Orders</h1>
+        <p>View student food orders and manage their order status.</p>
+    </section>
+
+    <!-- ORDERS TABLE -->
+    <section class="orders-table-card">
+
+        <div class="orders-section-heading">
+            <div>
+                <h2>All Food Orders</h2>
+                <p>Check order details, student information and current status.</p>
+            </div>
+            <span class="orders-count">
+                {{ orders|length }} Orders
+            </span>
+        </div>
+
+        <div class="orders-table-wrapper">
+            <table class="orders-table">
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Student</th>
+                        <th>Status</th>
+                        <th>Ordered At</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for order in orders %}
+                    <tr>
+                        <td>
+                            <span class="order-id">#{{ order.id }}</span>
+                        </td>
+                        <td>
+                            <span class="order-student">
+                                {{ order.student.username }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="order-status-badge"
+                                  data-status="{{ order.status }}">
+                                {{ order.status }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="order-date">
+                                {{ order.ordered_at|date:"d M Y, h:i A" }}
+                            </span>
+                        </td>
+                        <td>
+                            <a href="{% url 'manager_order_detail' order.id %}"
+                               class="view-order-btn">
+                                View Order →
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="orders-empty">
+                            <span class="orders-empty-icon">📦</span>
+                            <strong>No orders found</strong>
+                            <span>Student food orders will appear here.</span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
 </div>
 {% endblock %}

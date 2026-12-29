@@ -1829,6 +1829,128 @@ th {
     cursor: pointer;
 }
 
+/* =========================================
+   STUDENT FOOD CART - REMOVE BUTTON ALIGNMENT FIX
+========================================= */
+
+/* Keep quantity and Remove controls aligned */
+.cart-item-details {
+    min-width: 0;
+    width: 100%;
+}
+
+.cart-controls {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 12px;
+    width: 100%;
+    margin-top: 14px;
+}
+
+.cart-quantity-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 0 0 auto;
+}
+
+.cart-quantity-label {
+    display: inline-block;
+    margin: 0 !important;
+    white-space: nowrap;
+}
+
+.cart-quantity-form,
+.cart-remove-form {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 !important;
+    padding: 0;
+    width: auto;
+}
+
+.cart-quantity-input {
+    width: 65px !important;
+    height: 40px;
+    margin: 0;
+    flex: 0 0 65px;
+}
+
+.cart-remove-button {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    width: auto !important;
+    min-width: 95px;
+    height: 40px;
+    margin: 0 !important;
+    padding: 0 13px;
+    flex: 0 0 auto;
+    white-space: nowrap;
+    line-height: 1;
+    box-sizing: border-box;
+}
+
+/* Prevent global button hover styles affecting cart controls */
+.cart-remove-button:hover {
+    background: #dc2626;
+    color: #ffffff;
+}
+
+/* Keep cart item columns from pushing controls out */
+.cart-item {
+    min-width: 0;
+}
+
+.cart-item-details {
+    overflow-wrap: anywhere;
+}
+
+/* Tablet */
+@media (max-width: 768px) {
+    .cart-controls {
+        gap: 10px;
+    }
+
+    .cart-remove-button {
+        min-width: 90px;
+    }
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+    .cart-controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 9px;
+    }
+
+    .cart-quantity-group {
+        gap: 5px;
+    }
+
+    .cart-quantity-label {
+        font-size: 12px;
+    }
+
+    .cart-quantity-input {
+        width: 55px !important;
+        height: 38px;
+        flex-basis: 55px;
+    }
+
+    .cart-remove-button {
+        min-width: 82px;
+        height: 38px;
+        padding: 0 9px;
+        font-size: 11px;
+    }
+}
 
 
 

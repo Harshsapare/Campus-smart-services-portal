@@ -20,7 +20,7 @@ def complaint_list(request):
 
     return render(
         request,
-        "complaints/complaint_list.html",
+        "complaints/student_complaints/complaint_list.html",
         {"complaints": complaints},
     )
 
@@ -74,7 +74,7 @@ def create_complaint(request):
 
     return render(
         request,
-        "complaints/create_complaint.html",
+        "complaints/student_complaints/create_complaint.html",
         {"form": form},
     )
 
@@ -89,7 +89,7 @@ def complaint_detail(request, complaint_id):
 
     return render(
         request,
-        "complaints/complaint_detail.html",
+        "complaints/student_complaints/complaint_detail.html",
         {"complaint": complaint},
     )
 
@@ -239,7 +239,7 @@ def admin_complaints(request):
 
     return render(
         request,
-        "complaints/admin_complaints.html",
+        "complaints/admin_complaints/admin_complaints.html",
         {
             "complaints": complaints,
         },

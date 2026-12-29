@@ -1,0 +1,474 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<style>
+.events-page {
+    min-height: 85vh;
+    padding: 30px 20px 60px;
+    background: linear-gradient(180deg, #fff8f5 0%, #fffdfb 100%);
+    color: #493b39;
+}
+
+.events-container {
+    max-width: 1200px;
+    margin: auto;
+}
+
+/* BACK TO DASHBOARD */
+.events-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 11px 18px;
+    margin-bottom: 25px;
+    background: #fff;
+    color: #c96655 !important;
+    border: 1px solid #f2d6cd;
+    border-radius: 12px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(130, 75, 60, .05);
+    transition: .25s ease;
+}
+
+.events-back:hover {
+    background: #ed7968;
+    color: #fff !important;
+    border-color: #ed7968;
+    transform: translateX(-3px);
+}
+
+/* HERO */
+.events-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 43px;
+    border-radius: 25px;
+    background: linear-gradient(120deg, #ffe0d5, #fff0e9, #fff7f2);
+    border: 1px solid #f8ded5;
+    margin-bottom: 35px;
+    box-shadow: 0 10px 30px rgba(130, 75, 60, .06);
+}
+
+.events-hero::after {
+    content: "✦";
+    position: absolute;
+    right: 55px;
+    top: 20px;
+    font-size: 100px;
+    color: rgba(237, 121, 104, .12);
+    transform: rotate(15deg);
+}
+
+.events-label {
+    display: inline-block;
+    background: #fff;
+    color: #e66f5d;
+    padding: 8px 15px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    margin-bottom: 16px;
+}
+
+.events-hero h1 {
+    font-size: clamp(28px, 4vw, 41px);
+    font-weight: 800;
+    margin: 0 0 12px;
+    color: #593b35;
+    letter-spacing: -.7px;
+}
+
+.events-hero p {
+    margin: 0;
+    color: #80645c;
+    font-size: 15px;
+    line-height: 1.8;
+    max-width: 650px;
+}
+
+/* SECTION HEADING */
+.events-section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin: 35px 0 22px;
+}
+
+.events-section-heading h2 {
+    font-size: 24px;
+    font-weight: 800;
+    margin: 0;
+    color: #493b39;
+}
+
+.events-count {
+    background: #ffe5dc;
+    color: #d65e4d;
+    padding: 8px 15px;
+    border-radius: 30px;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+/* EVENT GRID */
+.events-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    gap: 24px;
+}
+
+.event-card {
+    position: relative;
+    background: #fff;
+    border: 1px solid #f3dfd8;
+    border-radius: 21px;
+    padding: 25px;
+    box-shadow: 0 5px 20px rgba(130, 75, 60, .055);
+    transition: transform .25s ease, box-shadow .25s ease;
+    display: flex;
+    flex-direction: column;
+}
+
+.event-card:hover {
+    transform: translateY(-7px);
+    box-shadow: 0 15px 32px rgba(130, 75, 60, .12);
+    border-color: #edc5b9;
+}
+
+.event-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.event-icon {
+    width: 51px;
+    height: 51px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #fff0e9, #ffe1d6);
+    display: grid;
+    place-items: center;
+    font-size: 24px;
+}
+
+.event-status {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .5px;
+    padding: 8px 12px;
+    border-radius: 30px;
+}
+
+.status-open {
+    background: #e7f7ed;
+    color: #26834b;
+}
+
+.status-full {
+    background: #ffe9e5;
+    color: #d65d50;
+}
+
+.event-card h3 {
+    font-size: 19px;
+    font-weight: 800;
+    line-height: 1.45;
+    margin: 0 0 11px;
+    color: #493b39;
+}
+
+.event-description {
+    color: #887a76;
+    font-size: 13px;
+    line-height: 1.8;
+    margin-bottom: 20px;
+    flex-grow: 1;
+}
+
+.event-info {
+    border-top: 1px solid #f5e9e4;
+    padding-top: 17px;
+    display: grid;
+    gap: 13px;
+    margin-bottom: 22px;
+}
+
+.event-info-row {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    font-size: 13px;
+    color: #766762;
+}
+
+.event-info-row span:first-child {
+    width: 23px;
+    text-align: center;
+    font-size: 15px;
+}
+
+/* IMPROVED EVENT BUTTONS */
+.event-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    margin-top: auto;
+    padding-top: 10px;
+}
+
+.event-btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    border-radius: 10px;
+    min-height: 39px;
+    padding: 9px 15px;
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+    transition: .2s ease;
+}
+
+.event-btn-primary {
+    background: linear-gradient(135deg, #ed7968, #df6858);
+    color: #fff !important;
+    box-shadow: 0 4px 10px rgba(237, 121, 104, .16);
+}
+
+.event-btn-primary:hover {
+    background: #cf5d4e;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 13px rgba(237, 121, 104, .23);
+}
+
+.event-btn-secondary {
+    background: #fff;
+    color: #cb6858 !important;
+    border: 1px solid #efcfc5;
+}
+
+.event-btn-secondary:hover {
+    background: #fff0e9;
+    border-color: #e9ad9e;
+}
+
+.event-btn-disabled {
+    background: #eee9e7;
+    color: #938985;
+    cursor: not-allowed;
+}
+
+/* EMPTY STATE */
+.events-empty {
+    background: #fff;
+    border: 1px dashed #edc9bd;
+    border-radius: 22px;
+    text-align: center;
+    padding: 65px 20px;
+    box-shadow: 0 5px 20px rgba(130, 75, 60, .04);
+}
+
+.events-empty-icon {
+    font-size: 50px;
+    margin-bottom: 15px;
+}
+
+.events-empty h3 {
+    font-size: 22px;
+    font-weight: 800;
+    color: #593b35;
+    margin-bottom: 10px;
+}
+
+.events-empty p {
+    color: #887a76;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+/* MESSAGES */
+.event-messages {
+    margin-bottom: 22px;
+}
+
+.event-message {
+    background: #fff;
+    border-left: 4px solid #ed7968;
+    border-radius: 10px;
+    padding: 14px 17px;
+    margin-bottom: 10px;
+    font-size: 14px;
+    box-shadow: 0 3px 12px rgba(130, 75, 60, .04);
+}
+
+/* MOBILE */
+@media(max-width: 600px) {
+    .events-page {
+        padding: 20px 13px 40px;
+    }
+
+    .events-hero {
+        padding: 28px 21px;
+        border-radius: 19px;
+    }
+
+    .events-hero::after {
+        right: 15px;
+        font-size: 65px;
+    }
+
+    .events-section-heading h2 {
+        font-size: 20px;
+    }
+
+    .events-grid {
+        grid-template-columns: 1fr;
+        gap: 17px;
+    }
+
+    .event-card {
+        padding: 20px;
+    }
+
+    .event-actions {
+        flex-wrap: wrap;
+    }
+}
+</style>
+
+<div class="events-page">
+<div class="events-container">
+
+    <a href="{% url 'dashboard' %}" class="events-back">
+        ← Back to Dashboard
+    </a>
+
+    <section class="events-hero">
+        <span class="events-label">CAMPUS LIFE</span>
+        <h1>Discover Campus Events ✨</h1>
+        <p>
+            Explore what's happening around your campus.
+            Find events, participate and create memorable experiences.
+        </p>
+    </section>
+
+    {% if messages %}
+    <div class="event-messages">
+        {% for message in messages %}
+        <div class="event-message">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="events-section-heading">
+        <h2>Explore Events</h2>
+        <span class="events-count">
+            {{ event_data|length }} Events
+        </span>
+    </div>
+
+    {% if event_data %}
+    <div class="events-grid">
+
+        {% for item in event_data %}
+        <article class="event-card">
+
+            <div class="event-card-top">
+                <div class="event-icon">🎉</div>
+
+                {% if item.is_full %}
+                <span class="event-status status-full">
+                    FULL
+                </span>
+                {% else %}
+                <span class="event-status status-open">
+                    REGISTRATION OPEN
+                </span>
+                {% endif %}
+            </div>
+
+            <h3>{{ item.event.title }}</h3>
+
+            <p class="event-description">
+                {{ item.event.description|truncatechars:115 }}
+            </p>
+
+            <div class="event-info">
+
+                <div class="event-info-row">
+                    <span>📅</span>
+                    <span>{{ item.event.event_date|date:"d M Y, h:i A" }}</span>
+                </div>
+
+                <div class="event-info-row">
+                    <span>📍</span>
+                    <span>{{ item.event.get_location_display }}</span>
+                </div>
+
+                <div class="event-info-row">
+                    <span>👥</span>
+                    <span>
+                        {{ item.registered_count }} / {{ item.event.capacity }}
+                        Registered
+                    </span>
+                </div>
+
+                <div class="event-info-row">
+                    <span>🎟️</span>
+                    <span>
+                        {{ item.seats_remaining }} Seats Remaining
+                    </span>
+                </div>
+
+            </div>
+
+            <div class="event-actions">
+                <span></span>
+
+                {% if item.is_full %}
+                    <span class="event-btn event-btn-disabled">
+                        Event Full
+                    </span>
+                {% else %}
+                    <a href="{% url 'event_detail' item.event.id %}?from=events"
+                       class="event-btn event-btn-primary">
+                        Explore Event →
+                    </a>
+                {% endif %}
+            </div>
+
+        </article>
+
+        {% endfor %}
+
+    </div>
+
+    {% else %}
+    <div class="events-empty">
+        <div class="events-empty-icon">🌸</div>
+        <h3>No Upcoming Events</h3>
+        <p>
+            There are no upcoming events available for you right now.
+            Please check again later!
+        </p>
+    </div>
+    {% endif %}
+
+</div>
+</div>
+
+{% endblock %}

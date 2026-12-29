@@ -24,6 +24,11 @@ from .models import (
 # COURSE DETAILS
 # --------------------------------------------------
 
+
+# --------------------------------------------------
+# COURSE DETAILS - PAGE 1: SEMESTER SELECTION
+# --------------------------------------------------
+
 @login_required
 def course_details(request):
     user = request.user
@@ -36,8 +41,6 @@ def course_details(request):
     )
 
     selected_department = ""
-    current_semester = 8
-    semester_limit = 8
 
     if is_staff_user:
         departments = list(
@@ -47,7 +50,9 @@ def course_details(request):
             .order_by("department")
         )
 
-        selected_department = request.GET.get("department", "")
+        selected_department = request.GET.get(
+            "department", ""
+        )
 
         if selected_department not in departments:
             selected_department = ""
@@ -59,89 +64,170 @@ def course_details(request):
             .order_by("department")
         )
 
+        department_subject_count = 0
+
+        if selected_department:
+            department_subject_count = base_subjects.filter(
+                department=selected_department
+            ).count()
+
     else:
         try:
             profile = user.student_profile
+
             selected_department = profile.department
 
-            academic_record = StudentAcademicRecord.objects.get(
-                student=profile
-            )
-
-            current_semester = academic_record.current_semester
-
-        except (
-            AttributeError,
-            StudentAcademicRecord.DoesNotExist
-        ):
+        except AttributeError:
             return render(
                 request,
-                "academics/course_details.html",
+                "academics/course_details/course_details.html",
                 {
-                    "error": "Your academic record is not available."
+                    "error": "Your student profile is not available."
                 }
             )
 
-        # Students can access only their own department.
         departments = [selected_department]
 
-        department_subject_counts = list(
-            base_subjects
-            .filter(department=selected_department)
-            .values("department")
-            .annotate(total_subjects=Count("id"))
-        )
+        department_subject_count = base_subjects.filter(
+            department=selected_department
+        ).count()
 
-    selected_semester = request.GET.get("semester", "")
-    subjects = Subject.objects.none()
-
-    if selected_department:
-        subjects = base_subjects.filter(
-            department=selected_department,
-            semester__lte=semester_limit
-        ).order_by(
-            "semester",
-            "subject_code"
-        )
-
-        if selected_semester:
-            try:
-                semester_number = int(selected_semester)
-
-                if 1 <= semester_number <= semester_limit:
-                    subjects = subjects.filter(
-                        semester=semester_number
-                    )
-                else:
-                    selected_semester = ""
-
-            except (TypeError, ValueError):
-                selected_semester = ""
-
-    # Total count for the student's own department.
-    department_subject_count = 0
-
-    if not is_staff_user and department_subject_counts:
-        department_subject_count = (
-            department_subject_counts[0]["total_subjects"]
-        )
+        department_subject_counts = []
 
     context = {
         "departments": departments,
         "selected_department": selected_department,
-        "selected_semester": selected_semester,
-        "subjects": subjects,
-        "semesters": range(1, semester_limit + 1),
         "is_superuser": is_superuser,
         "is_staff_user": is_staff_user,
-        "current_semester": current_semester,
         "department_subject_counts": department_subject_counts,
         "department_subject_count": department_subject_count,
     }
 
     return render(
         request,
-        "academics/course_details.html",
+        "academics/course_details/course_details.html",
+        context
+    )
+
+
+# --------------------------------------------------
+# COURSE DETAILS - PAGE 2: SUBJECT DETAILS
+# --------------------------------------------------
+
+@login_required
+def course_semester_details(request, semester):
+    user = request.user
+    is_superuser = user.is_superuser
+    is_staff_user = user.is_staff or is_superuser
+
+    base_subjects = Subject.objects.filter(
+        regulation="R23",
+        is_active=True
+    )
+
+    # ----------------------------------------------
+    # DEPARTMENT ACCESS
+    # ----------------------------------------------
+
+    if is_staff_user:
+
+        departments = list(
+            base_subjects
+            .values_list("department", flat=True)
+            .distinct()
+            .order_by("department")
+        )
+
+        selected_department = request.GET.get(
+            "department", ""
+        )
+
+        if selected_department not in departments:
+            messages.error(
+                request,
+                "Please select a valid department."
+            )
+            return redirect("academics:course_details")
+
+    else:
+        try:
+            profile = user.student_profile
+            selected_department = profile.department
+
+        except AttributeError:
+            messages.error(
+                request,
+                "Your student profile is not available."
+            )
+            return redirect("dashboard")
+
+    # ----------------------------------------------
+    # VALIDATE SEMESTER
+    # ----------------------------------------------
+
+    if semester == "all":
+        selected_semester = "all"
+        subjects = base_subjects.filter(
+            department=selected_department
+        ).order_by(
+            "semester",
+            "subject_code"
+        )
+
+        page_heading = "All Semester Details"
+
+    else:
+        try:
+            semester_number = int(semester)
+
+        except (TypeError, ValueError):
+            messages.error(
+                request,
+                "Invalid semester selected."
+            )
+            return redirect(
+                "academics:course_details"
+            )
+
+        if semester_number not in range(1, 9):
+            messages.error(
+                request,
+                "Please select a valid semester."
+            )
+            return redirect(
+                "academics:course_details"
+            )
+
+        selected_semester = semester_number
+
+        subjects = base_subjects.filter(
+            department=selected_department,
+            semester=semester_number
+        ).order_by(
+            "subject_code"
+        )
+
+        page_heading = f"Semester {semester_number} Details"
+
+    # ----------------------------------------------
+    # SUBJECT COUNTS
+    # ----------------------------------------------
+
+    total_subjects = subjects.count()
+
+    context = {
+        "subjects": subjects,
+        "selected_department": selected_department,
+        "selected_semester": selected_semester,
+        "page_heading": page_heading,
+        "total_subjects": total_subjects,
+        "is_superuser": is_superuser,
+        "is_staff_user": is_staff_user,
+    }
+
+    return render(
+        request,
+        "academics/course_details/semester_details.html",
         context
     )
 
@@ -812,7 +898,7 @@ def student_marks(request):
 
     return render(
         request,
-        "academics/student_marks.html",
+        "academics/student_marks/student_marks.html",
         context
     )
 

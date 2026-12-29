@@ -11,7 +11,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods
-
+from django.core.paginator import Paginator
 from attendance.services import (
     ensure_semester_calendars_for_student,
     get_semester_calendar_dates,
@@ -810,6 +810,35 @@ def attendance_history(request):
         allow_semester_selection=True,
         apply_date_filter=True,
     )
+
+    # Records per page: default 10, allowed 10 / 50 / 100
+    allowed_page_sizes = [10, 50, 100]
+
+    try:
+        per_page = int(request.GET.get("per_page", 10))
+    except (ValueError, TypeError):
+        per_page = 10
+
+    if per_page not in allowed_page_sizes:
+        per_page = 10
+
+    # Paginate only the attendance history records
+    if context.get("attendance_available"):
+        paginator = Paginator(
+            context["records"],
+            per_page,
+        )
+
+        page_obj = paginator.get_page(
+            request.GET.get("page", 1)
+        )
+
+        context.update({
+            "page_obj": page_obj,
+            "records": page_obj.object_list,
+            "per_page": per_page,
+            "page_sizes": allowed_page_sizes,
+        })
 
     return render(
         request,

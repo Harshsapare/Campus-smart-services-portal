@@ -1,29 +1,496 @@
 
 {% extends "base.html" %}
 
+{% block title %}Hotel Manager Login{% endblock %}
+
 {% block content %}
-<div class="auth-container">
-    <div class="auth-card">
-        <h2>Hotel Manager Login</h2>
-        <p>Sign in to manage food items and orders.</p>
 
-        {% if messages %}
-            {% for message in messages %}
-                <div class="message {{ message.tags }}">{{ message }}</div>
-            {% endfor %}
-        {% endif %}
+<style>
+.auth-page {
+    width: 100vw;
+    position: relative;
+    left: 50%;
+    margin-left: -50vw;
+    min-height: calc(100vh - 155px);
+    box-sizing: border-box;
+    padding: 85px 6% 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f4f7fc;
+}
 
-        <form method="POST">
-            {% csrf_token %}
+/* BACK TO HOME */
 
-            <label>Username</label>
-            <input type="text" name="username" required>
+.auth-home-link {
+    position: absolute;
+    top: 22px;
+    left: 7%;
+    z-index: 5;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 18px;
+    border: 1px solid #dce5f2;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #1e3a68;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 0 4px 14px rgba(20, 33, 61, 0.06);
+    transition: all 0.25s ease;
+}
 
-            <label>Password</label>
-            <input type="password" name="password" required>
+.back-arrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 23px;
+    height: 23px;
+    border-radius: 7px;
+    background: #eaf1ff;
+    color: #2563eb;
+    font-size: 17px;
+    transition: all 0.25s ease;
+}
 
-            <button type="submit" class="btn">Login</button>
-        </form>
+.auth-home-link:hover {
+    background: #1e3a68;
+    color: #ffffff;
+    border-color: #1e3a68;
+    transform: translateX(-3px);
+    box-shadow: 0 7px 18px rgba(30, 58, 104, 0.18);
+}
+
+.auth-home-link:hover .back-arrow {
+    background: rgba(255,255,255,0.15);
+    color: #ffffff;
+}
+
+/* MAIN LAYOUT */
+
+.auth-layout {
+    width: 100%;
+    max-width: 1100px;
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+    background: #ffffff;
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: 0 18px 55px rgba(20, 33, 61, 0.12);
+}
+
+/* LEFT WELCOME PANEL */
+
+.auth-welcome {
+    position: relative;
+    overflow: hidden;
+    padding: 65px 48px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    color: #ffffff;
+    background: linear-gradient(145deg, #14213d, #1e3a68, #2563eb);
+}
+
+.auth-welcome::before,
+.auth-welcome::after {
+    content: "";
+    position: absolute;
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.auth-welcome::before {
+    width: 340px;
+    height: 340px;
+    right: -150px;
+    top: -130px;
+}
+
+.auth-welcome::after {
+    width: 260px;
+    height: 260px;
+    left: -120px;
+    bottom: -110px;
+}
+
+.auth-brand {
+    position: relative;
+    z-index: 1;
+    margin-bottom: 55px;
+    color: #bfdbfe;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+.welcome-line {
+    position: relative;
+    z-index: 1;
+    width: 55px;
+    height: 4px;
+    margin-bottom: 25px;
+    border-radius: 5px;
+    background: #93c5fd;
+}
+
+.auth-welcome h1 {
+    position: relative;
+    z-index: 1;
+    margin: 0 0 20px;
+    font-size: clamp(30px, 3.5vw, 43px);
+    line-height: 1.2;
+    font-weight: 800;
+    letter-spacing: -1px;
+}
+
+.auth-welcome p {
+    position: relative;
+    z-index: 1;
+    max-width: 380px;
+    margin: 0;
+    color: #dbeafe;
+    font-size: 14px;
+    line-height: 1.9;
+}
+
+.welcome-features {
+    position: relative;
+    z-index: 1;
+    margin-top: 35px;
+    color: #dbeafe;
+    font-size: 13px;
+    line-height: 2.5;
+}
+
+/* RIGHT LOGIN SECTION */
+
+.auth-form-section {
+    padding: 50px 55px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 450px;
+    margin: auto;
+}
+
+.hotel-login-header {
+    text-align: left;
+    margin-bottom: 28px;
+}
+
+.hotel-login-eyebrow {
+    color: #2563eb;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    margin-bottom: 10px;
+}
+
+.auth-card h2 {
+    margin: 0 0 9px;
+    color: #14213d;
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: -0.6px;
+}
+
+.auth-subtitle {
+    margin: 0;
+    color: #718096;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+/* MESSAGES */
+
+.hotel-login-messages {
+    margin-bottom: 20px;
+}
+
+.hotel-login-message {
+    padding: 12px 14px;
+    margin-bottom: 9px;
+    border-radius: 9px;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.hotel-login-message:last-child {
+    margin-bottom: 0;
+}
+
+.hotel-login-message.success {
+    color: #166534;
+    background: #dcfce7;
+    border: 1px solid #bbf7d0;
+}
+
+.hotel-login-message.error {
+    color: #991b1b;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+}
+
+.hotel-login-message.warning {
+    color: #92400e;
+    background: #fef3c7;
+    border: 1px solid #fde68a;
+}
+
+.hotel-login-message.info {
+    color: #1e40af;
+    background: #dbeafe;
+    border: 1px solid #bfdbfe;
+}
+
+/* FORM */
+
+.hotel-login-form {
+    width: 100%;
+    text-align: left;
+}
+
+.hotel-login-form label {
+    display: block;
+    margin: 18px 0 8px;
+    color: #263852;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.hotel-login-form input {
+    display: block;
+    width: 100%;
+    height: 49px;
+    box-sizing: border-box;
+    padding: 0 14px;
+    border: 1px solid #dce4f0;
+    border-radius: 9px;
+    outline: none;
+    background: #f8faff;
+    color: #14213d;
+    font-family: inherit;
+    font-size: 13px;
+    transition: 0.25s ease;
+}
+
+.hotel-login-form input:focus {
+    border-color: #2563eb;
+    background: #ffffff;
+    box-shadow: 0 0 0 4px rgba(37,99,235,0.09);
+}
+
+.hotel-login-form input::placeholder {
+    color: #9aa7ba;
+}
+
+/* LOGIN BUTTON */
+
+.hotel-login-form button[type="submit"] {
+    width: 100%;
+    height: 49px;
+    margin-top: 28px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(120deg, #1e3a68, #2563eb);
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.25s ease;
+}
+
+.hotel-login-form button[type="submit"]:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(37,99,235,0.25);
+}
+
+/* FOOTER */
+
+.hotel-login-footer {
+    margin-top: 25px;
+    padding-top: 20px;
+    border-top: 1px solid #edf1f7;
+    text-align: center;
+    color: #8491a5;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 850px) {
+    .auth-page {
+        padding: 75px 18px 30px;
+    }
+
+    .auth-home-link {
+        top: 17px;
+        left: 18px;
+    }
+
+    .auth-layout {
+        max-width: 600px;
+        grid-template-columns: 1fr;
+    }
+
+    .auth-welcome {
+        padding: 35px 32px;
+    }
+
+    .auth-brand {
+        margin-bottom: 25px;
+    }
+
+    .auth-welcome h1 {
+        font-size: 32px;
+    }
+
+    .welcome-features {
+        margin-top: 15px;
+    }
+
+    .auth-form-section {
+        padding: 40px 32px;
+    }
+}
+
+@media (max-width: 480px) {
+    .auth-page {
+        padding: 70px 12px 20px;
+    }
+
+    .auth-welcome {
+        padding: 30px 23px;
+    }
+
+    .auth-welcome h1 {
+        font-size: 28px;
+    }
+
+    .auth-form-section {
+        padding: 32px 22px;
+    }
+
+    .auth-card h2 {
+        font-size: 26px;
+    }
+}
+</style>
+
+<div class="auth-page">
+
+    <!-- BACK TO HOME -->
+    <a href="{% url 'home' %}" class="auth-home-link">
+        <span class="back-arrow">←</span>
+        <span>Back to Home</span>
+    </a>
+
+    <div class="auth-layout">
+
+        <!-- LEFT WELCOME PANEL -->
+        <div class="auth-welcome">
+
+            <div class="auth-brand">
+                Campus Smart Services
+            </div>
+
+            <div class="welcome-line"></div>
+
+            <h1>Welcome<br>Back, Manager.</h1>
+
+            <p>
+                Manage your campus hotel services from one place.
+                Keep your food menu updated, manage student orders
+                and provide a smooth dining experience.
+            </p>
+
+            <div class="welcome-features">
+                ✓ Food Menu Management<br>
+                ✓ Student Order Management<br>
+                ✓ Hotel Services Dashboard
+            </div>
+
+        </div>
+
+        <!-- RIGHT HOTEL MANAGER LOGIN -->
+        <div class="auth-form-section">
+
+            <div class="auth-card">
+
+                <div class="hotel-login-header">
+
+                    <div class="hotel-login-eyebrow">
+                        HOTEL MANAGEMENT PORTAL
+                    </div>
+
+                    <h2>Hotel Manager Login</h2>
+
+                    <p class="auth-subtitle">
+                        Welcome back! Sign in to manage your food menu
+                        and student orders.
+                    </p>
+
+                </div>
+
+                {% if messages %}
+                    <div class="hotel-login-messages">
+                        {% for message in messages %}
+                            <div class="hotel-login-message {{ message.tags }}">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <form method="POST" class="hotel-login-form">
+                    {% csrf_token %}
+
+                    <label for="hotel-username">Username</label>
+
+                    <input
+                        type="text"
+                        id="hotel-username"
+                        name="username"
+                        placeholder="Enter your username"
+                        autocomplete="username"
+                        required
+                    >
+
+                    <label for="hotel-password">Password</label>
+
+                    <input
+                        type="password"
+                        id="hotel-password"
+                        name="password"
+                        placeholder="Enter your password"
+                        autocomplete="current-password"
+                        required
+                    >
+
+                    <button type="submit">
+                        Login to Dashboard →
+                    </button>
+                </form>
+
+                <div class="hotel-login-footer">
+                    Secure Hotel Manager Access
+                </div>
+
+            </div>
+
+        </div>
+
     </div>
 </div>
+
 {% endblock %}

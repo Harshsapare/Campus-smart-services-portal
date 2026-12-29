@@ -1,0 +1,725 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+/* =========================================
+   STUDENT COMPLAINT DETAIL PAGE
+   LAVENDER / PURPLE THEME
+========================================= */
+
+.cd-page {
+    width: 100%;
+    max-width: 1150px;
+    margin: 0 auto;
+    padding: 24px 18px 48px;
+    color: #28264c;
+    box-sizing: border-box;
+}
+
+.cd-page * {
+    box-sizing: border-box;
+}
+
+/* NAVIGATION */
+
+.cd-navigation {
+    margin-bottom: 20px;
+}
+
+.cd-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 11px 17px;
+    background: #eeeaff;
+    color: #5036b5 !important;
+    border: 1px solid #ddd5ff;
+    border-radius: 10px;
+    text-decoration: none !important;
+    font-size: 13px;
+    font-weight: 750;
+    transition: all .25s ease;
+}
+
+.cd-back:hover {
+    background: #e1dbff;
+    transform: translateX(-3px);
+    box-shadow: 0 4px 10px rgba(80,52,196,.08);
+}
+
+/* HEADER */
+
+.cd-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 29px 32px;
+    margin-bottom: 23px;
+    border: 1px solid #d8d0ff;
+    border-radius: 19px;
+    background: linear-gradient(120deg, #f0edff, #e7e2ff 55%, #dcd6ff);
+}
+
+.cd-hero-content {
+    display: flex;
+    align-items: center;
+    gap: 17px;
+    min-width: 0;
+}
+
+.cd-hero-icon {
+    width: 68px;
+    height: 68px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border: 1px solid rgba(255,255,255,.8);
+    border-radius: 19px;
+    background: rgba(255,255,255,.75);
+    font-size: 33px;
+}
+
+.cd-hero h1 {
+    margin: 0 0 8px;
+    color: #211e4b;
+    font-size: 27px;
+    font-weight: 850;
+    overflow-wrap: anywhere;
+}
+
+.cd-hero p {
+    margin: 0;
+    color: #686486;
+    font-size: 13px;
+}
+
+/* COMPLAINT ID */
+
+.cd-id {
+    flex-shrink: 0;
+    padding: 11px 15px;
+    border: 1px solid #d6cefa;
+    border-radius: 10px;
+    background: rgba(255,255,255,.65);
+    color: #5946a8;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+/* STATUS CARD */
+
+.cd-status-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+    padding: 21px 24px;
+    margin-bottom: 23px;
+    border: 1px solid #e6e2f3;
+    border-radius: 15px;
+    background: #fff;
+    box-shadow: 0 4px 16px rgba(40,35,100,.04);
+}
+
+.cd-status-label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #77748e;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.cd-status-icon {
+    width: 39px;
+    height: 39px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 11px;
+    background: #eeeaff;
+    color: #6249c2;
+    font-size: 19px;
+}
+
+.cd-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 16px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.cd-status::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.cd-submitted {
+    color: #a16b13;
+    background: #fff5dc;
+}
+
+.cd-in-progress {
+    color: #3264bd;
+    background: #eaf2ff;
+}
+
+.cd-resolved {
+    color: #218452;
+    background: #e5f8ed;
+}
+
+.cd-rejected {
+    color: #bd3949;
+    background: #ffebee;
+}
+
+/* MAIN CONTENT GRID */
+
+.cd-content-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(260px, .8fr);
+    gap: 22px;
+    align-items: start;
+}
+
+/* COMMON CARDS */
+
+.cd-card {
+    padding: 25px;
+    margin-bottom: 22px;
+    border: 1px solid #e6e3f3;
+    border-radius: 17px;
+    background: #fff;
+    box-shadow: 0 5px 18px rgba(40,35,100,.045);
+}
+
+.cd-card:last-child {
+    margin-bottom: 0;
+}
+
+.cd-card-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 21px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #efedf7;
+}
+
+.cd-card-icon {
+    width: 41px;
+    height: 41px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: #eeeaff;
+    color: #5d43bf;
+    font-size: 20px;
+}
+
+.cd-card-heading h2 {
+    margin: 0 0 4px;
+    color: #29264f;
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.cd-card-heading p {
+    margin: 0;
+    color: #89869e;
+    font-size: 11px;
+}
+
+/* INFORMATION GRID */
+
+.cd-info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 17px;
+}
+
+.cd-info-item {
+    min-width: 0;
+    padding: 15px;
+    border: 1px solid #eeebf8;
+    border-radius: 12px;
+    background: #faf9ff;
+}
+
+.cd-info-item.cd-full {
+    grid-column: 1 / -1;
+}
+
+.cd-info-label {
+    display: block;
+    margin-bottom: 8px;
+    color: #85819e;
+    font-size: 11px;
+    font-weight: 750;
+    text-transform: uppercase;
+    letter-spacing: .45px;
+}
+
+.cd-info-value {
+    display: block;
+    color: #373354;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+/* DESCRIPTION */
+
+.cd-description {
+    padding: 17px;
+    border: 1px solid #e9e5f7;
+    border-radius: 12px;
+    background: #faf9ff;
+    color: #55516f;
+    font-size: 13px;
+    line-height: 1.85;
+    overflow-wrap: anywhere;
+}
+
+.cd-description p:last-child {
+    margin-bottom: 0;
+}
+
+/* TIMELINE / DATES */
+
+.cd-date-list {
+    display: flex;
+    flex-direction: column;
+    gap: 17px;
+}
+
+.cd-date-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.cd-date-icon {
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 10px;
+    background: #eeeaff;
+    color: #6148c1;
+    font-size: 15px;
+}
+
+.cd-date-item strong {
+    display: block;
+    margin-bottom: 5px;
+    color: #494568;
+    font-size: 12px;
+}
+
+.cd-date-item span {
+    color: #77748e;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* RESPONSE CARD */
+
+.cd-response-card {
+    border-color: #ded8ff;
+    background: linear-gradient(145deg, #fff, #faf9ff);
+}
+
+.cd-response-card .cd-card-icon {
+    background: #e9e3ff;
+}
+
+.cd-response-text {
+    padding: 18px;
+    border: 1px solid #e5defe;
+    border-radius: 12px;
+    background: #f7f5ff;
+    color: #514b70;
+    font-size: 13px;
+    line-height: 1.85;
+    overflow-wrap: anywhere;
+}
+
+.cd-response-text p:last-child {
+    margin-bottom: 0;
+}
+
+.cd-responded-by {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 17px;
+    padding-top: 15px;
+    border-top: 1px solid #ebe7fa;
+}
+
+.cd-avatar {
+    width: 35px;
+    height: 35px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #e8e2ff;
+    color: #583db8;
+    font-size: 15px;
+}
+
+.cd-responded-by strong {
+    display: block;
+    margin-bottom: 3px;
+    color: #4c4670;
+    font-size: 12px;
+}
+
+.cd-responded-by span {
+    color: #89869e;
+    font-size: 11px;
+}
+
+/* PENDING RESPONSE */
+
+.cd-pending {
+    padding: 21px;
+    border: 1px dashed #d8d0f5;
+    border-radius: 13px;
+    background: #faf9ff;
+    text-align: center;
+}
+
+.cd-pending-icon {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 27px;
+}
+
+.cd-pending h3 {
+    margin: 0 0 7px;
+    color: #50418e;
+    font-size: 14px;
+}
+
+.cd-pending p {
+    margin: 0;
+    color: #85819e;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 850px) {
+    .cd-content-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .cd-page {
+        padding: 16px 12px 32px;
+    }
+
+    .cd-hero {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 22px;
+    }
+
+    .cd-hero-icon {
+        width: 55px;
+        height: 55px;
+        font-size: 27px;
+    }
+
+    .cd-hero h1 {
+        font-size: 22px;
+    }
+
+    .cd-status-card {
+        padding: 17px;
+    }
+
+    .cd-card {
+        padding: 19px 15px;
+    }
+
+    .cd-info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .cd-info-item.cd-full {
+        grid-column: auto;
+    }
+}
+
+@media (max-width: 380px) {
+    .cd-status-card {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .cd-id {
+        align-self: flex-start;
+    }
+}
+</style>
+
+<div class="cd-page">
+
+    <!-- BACK BUTTON -->
+    <div class="cd-navigation">
+        <a href="{% url 'complaint_list' %}" class="cd-back">
+            ← Back to My Complaints
+        </a>
+    </div>
+
+    <!-- HEADER -->
+    <div class="cd-hero">
+
+        <div class="cd-hero-content">
+
+            <div class="cd-hero-icon">📋</div>
+
+            <div>
+                <h1>{{ complaint.title }}</h1>
+                <p>Complaint details and progress information</p>
+            </div>
+
+        </div>
+
+        <div class="cd-id">
+            Complaint #{{ complaint.id }}
+        </div>
+
+    </div>
+
+    <!-- CURRENT STATUS -->
+    <div class="cd-status-card">
+
+        <div class="cd-status-label">
+            <div class="cd-status-icon">◷</div>
+            Current Complaint Status
+        </div>
+
+        {% if complaint.status == "Submitted" %}
+            <span class="cd-status cd-submitted">
+                {{ complaint.status }}
+            </span>
+        {% elif complaint.status == "In Progress" %}
+            <span class="cd-status cd-in-progress">
+                {{ complaint.status }}
+            </span>
+        {% elif complaint.status == "Resolved" %}
+            <span class="cd-status cd-resolved">
+                {{ complaint.status }}
+            </span>
+        {% elif complaint.status == "Rejected" %}
+            <span class="cd-status cd-rejected">
+                {{ complaint.status }}
+            </span>
+        {% else %}
+            <span class="cd-status cd-submitted">
+                {{ complaint.status }}
+            </span>
+        {% endif %}
+
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="cd-content-grid">
+
+        <!-- LEFT COLUMN -->
+        <div>
+
+            <!-- COMPLAINT INFORMATION -->
+            <div class="cd-card">
+
+                <div class="cd-card-heading">
+
+                    <div class="cd-card-icon">📝</div>
+
+                    <div>
+                        <h2>Complaint Information</h2>
+                        <p>Details provided when submitting your complaint</p>
+                    </div>
+
+                </div>
+
+                <div class="cd-info-grid">
+
+                    <div class="cd-info-item">
+                        <span class="cd-info-label">Category</span>
+                        <span class="cd-info-value">
+                            {{ complaint.get_category_display }}
+                        </span>
+                    </div>
+
+                    <div class="cd-info-item">
+                        <span class="cd-info-label">Specific Issue</span>
+                        <span class="cd-info-value">
+                            {{ complaint.issue|default:"Not specified" }}
+                        </span>
+                    </div>
+
+                    <div class="cd-info-item">
+                        <span class="cd-info-label">Complaint Destination</span>
+                        <span class="cd-info-value">
+                            {{ complaint.get_destination_display }}
+                        </span>
+                    </div>
+
+                    <div class="cd-info-item">
+                        <span class="cd-info-label">Location</span>
+                        <span class="cd-info-value">
+                            {{ complaint.location }}
+                        </span>
+                    </div>
+
+                    <div class="cd-info-item cd-full">
+                        <span class="cd-info-label">Description</span>
+                        <div class="cd-description">
+                            {{ complaint.description|linebreaks }}
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- STAFF / ADMIN RESPONSE -->
+            <div class="cd-card cd-response-card">
+
+                <div class="cd-card-heading">
+
+                    <div class="cd-card-icon">💬</div>
+
+                    <div>
+                        <h2>Staff / Admin Response</h2>
+                        <p>Updates from the department or management</p>
+                    </div>
+
+                </div>
+
+                {% if complaint.response %}
+
+                    <div class="cd-response-text">
+                        {{ complaint.response|linebreaks }}
+                    </div>
+
+                    {% if complaint.responded_by %}
+
+                        <div class="cd-responded-by">
+
+                            <div class="cd-avatar">✓</div>
+
+                            <div>
+                                <strong>
+                                    {{ complaint.responded_by.get_full_name|default:complaint.responded_by.username }}
+                                </strong>
+                                <span>Response provided by staff / admin</span>
+                            </div>
+
+                        </div>
+
+                    {% endif %}
+
+                {% else %}
+
+                    <div class="cd-pending">
+
+                        <span class="cd-pending-icon">⏳</span>
+
+                        <h3>Awaiting Response</h3>
+
+                        <p>
+                            Your complaint has been submitted successfully.
+                            The concerned team has not provided a response yet.
+                            Please check again later for updates.
+                        </p>
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        <!-- RIGHT COLUMN -->
+        <div>
+
+            <!-- SUBMISSION TIMELINE -->
+            <div class="cd-card">
+
+                <div class="cd-card-heading">
+
+                    <div class="cd-card-icon">🕒</div>
+
+                    <div>
+                        <h2>Complaint Timeline</h2>
+                        <p>Submission and update information</p>
+                    </div>
+
+                </div>
+
+                <div class="cd-date-list">
+
+                    <div class="cd-date-item">
+
+                        <div class="cd-date-icon">＋</div>
+
+                        <div>
+                            <strong>Submitted On</strong>
+                            <span>
+                                {{ complaint.created_at|date:"d M Y, h:i A" }}
+                            </span>
+                        </div>
+
+                    </div>
+
+                    <div class="cd-date-item">
+
+                        <div class="cd-date-icon">↻</div>
+
+                        <div>
+                            <strong>Last Updated</strong>
+                            <span>
+                                {{ complaint.updated_at|date:"d M Y, h:i A" }}
+                            </span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,984 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Marks | Campus Portal{% endblock %}
+
+{% block content %}
+
+<style>
+/* =========================================
+   MY ACADEMIC MARKS - PREMIUM DESIGN
+========================================= */
+
+.marks-page {
+    width: 100%;
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 22px clamp(12px, 3vw, 36px) 55px;
+    color: #26344d;
+    box-sizing: border-box;
+    overflow-x: hidden;
+}
+
+.marks-page *,
+.marks-page *::before,
+.marks-page *::after {
+    box-sizing: border-box;
+}
+
+/* BACK BUTTON */
+
+.marks-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 20px;
+    padding: 10px 17px;
+    color: #1e40af;
+    background: #fff;
+    border: 1px solid #dbe5f5;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 750;
+    text-decoration: none;
+    box-shadow: 0 3px 12px rgba(30, 64, 175, .06);
+    transition: .25s ease;
+}
+
+.marks-back:hover {
+    color: #fff;
+    background: #1e40af;
+    border-color: #1e40af;
+    transform: translateY(-2px);
+    box-shadow: 0 7px 17px rgba(30, 64, 175, .18);
+}
+
+.marks-back span {
+    font-size: 17px;
+    line-height: 1;
+}
+
+/* HERO */
+
+.marks-hero {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+    padding: 38px;
+    margin-bottom: 25px;
+    color: white;
+    background: linear-gradient(120deg, #111c45, #243c91 55%, #477cf0);
+    border-radius: 22px;
+    box-shadow: 0 13px 32px rgba(30, 64, 175, .18);
+}
+
+.marks-hero::before,
+.marks-hero::after {
+    content: "";
+    position: absolute;
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.marks-hero::before {
+    width: 280px;
+    height: 280px;
+    right: 5%;
+    top: -190px;
+    box-shadow: 0 0 0 35px rgba(255,255,255,.035),
+                0 0 0 70px rgba(255,255,255,.025);
+}
+
+.marks-hero::after {
+    width: 170px;
+    height: 170px;
+    right: 25%;
+    bottom: -135px;
+}
+
+.marks-hero-content {
+    position: relative;
+    z-index: 1;
+}
+
+.marks-eyebrow {
+    margin: 0 0 10px;
+    color: #bfdbfe;
+    font-size: 10px;
+    font-weight: 850;
+    letter-spacing: 2.2px;
+}
+
+.marks-hero h1 {
+    margin: 0 0 10px;
+    color: #fff;
+    font-size: clamp(25px, 3.5vw, 36px);
+    font-weight: 850;
+    letter-spacing: -.8px;
+}
+
+.marks-hero p {
+    max-width: 550px;
+    margin: 0;
+    color: #dbeafe;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.current-semester {
+    position: relative;
+    z-index: 1;
+    flex-shrink: 0;
+    min-width: 155px;
+    padding: 17px 22px;
+    color: #1e40af;
+    background: rgba(255,255,255,.97);
+    border: 1px solid rgba(255,255,255,.5);
+    border-radius: 15px;
+    text-align: center;
+    box-shadow: 0 8px 22px rgba(0,0,0,.13);
+}
+
+.current-semester small {
+    display: block;
+    margin-bottom: 7px;
+    color: #64748b;
+    font-size: 9px;
+    font-weight: 850;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.current-semester strong {
+    color: #1e40af;
+    font-size: 20px;
+    font-weight: 850;
+}
+
+/* INTRO */
+
+.marks-intro {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-bottom: 25px;
+    padding: 17px 20px;
+    background: linear-gradient(110deg, #eff6ff, #f5f7ff);
+    border: 1px solid #dce8fb;
+    border-radius: 13px;
+}
+
+.intro-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 38px;
+    height: 38px;
+    color: #2563eb;
+    background: #dbeafe;
+    border-radius: 11px;
+    font-size: 18px;
+}
+
+.marks-intro p {
+    margin: 0;
+    color: #52647f;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+/* MESSAGES */
+
+.marks-message {
+    margin-bottom: 15px;
+    padding: 13px 16px;
+    color: #166534;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 10px;
+    font-size: 12px;
+}
+
+/* SEMESTER SECTION */
+
+.semester-marks-section {
+    margin-bottom: 28px;
+    padding: 25px;
+    background: #fff;
+    border: 1px solid #e6ebf3;
+    border-radius: 19px;
+    box-shadow: 0 7px 24px rgba(31,45,75,.055);
+    transition: box-shadow .25s ease;
+}
+
+.semester-marks-section:hover {
+    box-shadow: 0 11px 30px rgba(31,45,75,.09);
+}
+
+.semester-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 21px;
+    padding-bottom: 17px;
+    border-bottom: 1px solid #edf0f6;
+}
+
+.semester-heading h2 {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin: 0;
+    color: #172554;
+    font-size: 21px;
+    font-weight: 850;
+}
+
+.semester-heading h2::before {
+    content: "";
+    display: block;
+    width: 5px;
+    height: 27px;
+    background: linear-gradient(#3b82f6, #6366f1);
+    border-radius: 8px;
+}
+
+.semester-tag {
+    padding: 7px 13px;
+    color: #1d4ed8;
+    background: #eff6ff;
+    border: 1px solid #dbeafe;
+    border-radius: 30px;
+    font-size: 10px;
+    font-weight: 850;
+    letter-spacing: .5px;
+}
+
+/* MARKS TABLE - DESKTOP */
+
+.marks-table-wrapper {
+    width: 100%;
+    max-width: 100%;
+    margin-bottom: 25px;
+    overflow: hidden;
+    border: 1px solid #e6ebf2;
+    border-radius: 13px;
+}
+
+.marks-table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    font-size: 11px;
+}
+
+.marks-table th {
+    padding: 13px 5px;
+    color: #475569;
+    background: #eef3fc;
+    border-bottom: 1px solid #dfe7f2;
+    font-size: 9px;
+    font-weight: 850;
+    line-height: 1.5;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.marks-table td {
+    padding: 13px 5px;
+    color: #526078;
+    background: #fff;
+    border-bottom: 1px solid #edf0f5;
+    font-size: 10px;
+    line-height: 1.6;
+    text-align: center;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.marks-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.marks-table tbody tr {
+    transition: background .2s ease;
+}
+
+.marks-table tbody tr:hover td {
+    background: #f5f8ff;
+}
+
+.marks-table td:nth-child(1) {
+    color: #1d4ed8;
+    font-weight: 750;
+}
+
+.marks-table td:nth-child(2) {
+    color: #263653;
+    font-weight: 700;
+    text-align: left;
+}
+
+.marks-table td:nth-child(9) {
+    color: #1d4ed8;
+    font-weight: 850;
+}
+
+/* SOURCE LABELS */
+
+.source-label {
+    display: inline-block;
+    max-width: 100%;
+    padding: 5px 6px;
+    color: #64748b;
+    background: #f1f5f9;
+    border-radius: 6px;
+    font-size: 8px;
+    font-weight: 850;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.source-auto {
+    color: #7c3aed;
+    background: #f5f3ff;
+}
+
+.source-staff {
+    color: #047857;
+    background: #ecfdf5;
+}
+
+/* RESULT LABELS */
+
+.result-label {
+    display: inline-block;
+    padding: 5px 8px;
+    border-radius: 20px;
+    font-size: 9px;
+    font-weight: 850;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.result-pass {
+    color: #047857;
+    background: #d1fae5;
+}
+
+.result-fail {
+    color: #b91c1c;
+    background: #fee2e2;
+}
+
+.result-other {
+    color: #64748b;
+    background: #f1f5f9;
+}
+
+/* SUMMARY */
+
+.summary-heading {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 27px 0 15px;
+    color: #263653;
+    font-size: 15px;
+    font-weight: 850;
+}
+
+.summary-heading::before {
+    content: "✦";
+    color: #3b82f6;
+    font-size: 16px;
+}
+
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 13px;
+}
+
+.summary-card {
+    position: relative;
+    min-width: 0;
+    overflow: hidden;
+    padding: 19px 15px;
+    background: #f8fafc;
+    border: 1px solid #e8edf4;
+    border-radius: 13px;
+    transition: transform .25s ease, box-shadow .25s ease;
+}
+
+.summary-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 19px rgba(31,45,75,.08);
+}
+
+.summary-card small {
+    display: block;
+    min-height: 29px;
+    margin-bottom: 10px;
+    color: #8290a5;
+    font-size: 9px;
+    font-weight: 850;
+    line-height: 1.6;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+}
+
+.summary-card strong {
+    display: block;
+    color: #263653;
+    font-size: clamp(18px, 2vw, 23px);
+    font-weight: 850;
+    overflow-wrap: anywhere;
+}
+
+.summary-card.sgpa {
+    background: linear-gradient(145deg, #eff6ff, #e8f0ff);
+    border-color: #dbeafe;
+}
+
+.summary-card.sgpa strong {
+    color: #1d4ed8;
+}
+
+.summary-card.cgpa {
+    background: linear-gradient(145deg, #f5f3ff, #ede9fe);
+    border-color: #e9ddff;
+}
+
+.summary-card.cgpa strong {
+    color: #7c3aed;
+}
+
+/* INFORMATION */
+
+.marks-information {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    margin-top: 18px;
+    padding: 15px 17px;
+    color: #795b16;
+    background: #fffbeb;
+    border: 1px solid #f5e7b5;
+    border-radius: 11px;
+    font-size: 11px;
+    line-height: 1.8;
+}
+
+.marks-information span {
+    font-size: 17px;
+}
+
+/* EMPTY STATES */
+
+.no-marks {
+    padding: 27px 18px;
+    color: #718096;
+    background: #f8fafc;
+    border: 1px dashed #d5deea;
+    border-radius: 12px;
+    font-size: 12px;
+    text-align: center;
+}
+
+.no-semesters {
+    padding: 45px 20px;
+    color: #64748b;
+    background: #fff;
+    border: 1px dashed #d5deea;
+    border-radius: 16px;
+    text-align: center;
+}
+
+.no-semesters h3 {
+    margin: 0 0 9px;
+    color: #263653;
+    font-size: 19px;
+}
+
+.no-semesters p {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+/* TABLET */
+
+@media (max-width: 1100px) {
+    .summary-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .marks-table th {
+        font-size: 8px;
+        padding: 11px 3px;
+    }
+
+    .marks-table td {
+        font-size: 9px;
+        padding: 11px 3px;
+    }
+}
+
+/* MOBILE - CONVERT EACH SUBJECT ROW INTO A CARD */
+
+@media (max-width: 760px) {
+
+    .marks-page {
+        padding: 16px 12px 35px;
+    }
+
+    .marks-back {
+        margin-bottom: 15px;
+    }
+
+    .marks-hero {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 27px 22px;
+        border-radius: 17px;
+    }
+
+    .marks-hero h1 {
+        font-size: 27px;
+    }
+
+    .current-semester {
+        min-width: 140px;
+        padding: 13px 17px;
+        text-align: left;
+    }
+
+    .marks-intro {
+        align-items: flex-start;
+        padding: 14px;
+    }
+
+    .semester-marks-section {
+        padding: 18px 13px;
+        border-radius: 15px;
+    }
+
+    .semester-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .semester-heading h2 {
+        font-size: 19px;
+    }
+
+    .marks-table-wrapper {
+        overflow: visible;
+        border: none;
+    }
+
+    .marks-table {
+        display: block;
+        width: 100%;
+        table-layout: auto;
+    }
+
+    .marks-table thead {
+        display: none;
+    }
+
+    .marks-table tbody {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 15px;
+        width: 100%;
+    }
+
+    .marks-table tbody tr {
+        display: block;
+        width: 100%;
+        padding: 13px;
+        background: #fff;
+        border: 1px solid #e2eaf5;
+        border-radius: 13px;
+        box-shadow: 0 4px 13px rgba(31,45,75,.045);
+    }
+
+    .marks-table tbody tr:hover td {
+        background: transparent;
+    }
+
+    .marks-table tbody tr:last-child td {
+        border-bottom: 1px solid #edf0f5;
+    }
+
+    .marks-table tbody tr:last-child td:last-child {
+        border-bottom: none;
+    }
+
+    .marks-table td,
+    .marks-table td:nth-child(2) {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        padding: 10px 2px;
+        color: #526078;
+        background: transparent;
+        border-bottom: 1px solid #edf0f5;
+        font-size: 11px;
+        text-align: right;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    .marks-table td::before {
+        content: attr(data-label);
+        flex: 0 0 44%;
+        color: #64748b;
+        font-size: 10px;
+        font-weight: 800;
+        line-height: 1.5;
+        text-align: left;
+    }
+
+    .marks-table td:nth-child(2) {
+        color: #263653;
+        font-weight: 750;
+    }
+
+    .marks-table td:nth-child(9) {
+        color: #1d4ed8;
+        font-weight: 850;
+    }
+
+    .marks-table td:last-child {
+        border-bottom: none;
+    }
+
+    .source-label,
+    .result-label {
+        max-width: 55%;
+    }
+
+    .summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .summary-card {
+        padding: 15px 12px;
+    }
+
+    .summary-card small {
+        min-height: auto;
+        font-size: 9px;
+    }
+
+    .summary-card strong {
+        font-size: 20px;
+    }
+}
+
+/* SMALL MOBILE */
+
+@media (max-width: 380px) {
+
+    .marks-page {
+        padding-right: 9px;
+        padding-left: 9px;
+    }
+
+    .marks-hero {
+        padding: 23px 17px;
+    }
+
+    .marks-hero h1 {
+        font-size: 24px;
+    }
+
+    .semester-marks-section {
+        padding: 15px 10px;
+    }
+
+    .marks-table tbody tr {
+        padding: 10px;
+    }
+
+    .marks-table td::before {
+        flex-basis: 42%;
+        font-size: 9px;
+    }
+
+    .marks-table td {
+        font-size: 10px;
+    }
+
+    .summary-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .summary-card strong {
+        font-size: 18px;
+    }
+}
+</style>
+
+<div class="marks-page">
+
+    <!-- BACK BUTTON -->
+    <a href="/dashboard/" class="marks-back">
+        <span>←</span>
+        Back to Dashboard
+    </a>
+
+    <!-- HEADER -->
+    <section class="marks-hero">
+        <div class="marks-hero-content">
+            <p class="marks-eyebrow">CAMPUS SMART SERVICES PORTAL</p>
+            <h1>My Academic Marks</h1>
+            <p>
+                Track your academic performance, examination results
+                and semester progress in one place.
+            </p>
+        </div>
+
+        <div class="current-semester">
+            <small>Current Semester</small>
+            <strong>{{ current_semester }}</strong>
+        </div>
+    </section>
+
+    <!-- INTRODUCTION -->
+    <div class="marks-intro">
+        <div class="intro-icon">✦</div>
+        <p>
+            View your subject-wise marks, credits, grades, SGPA and CGPA.
+            Your academic results are organised semester-wise for easy reference.
+        </p>
+    </div>
+
+    <!-- MESSAGES -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="marks-message">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- SEMESTER RESULTS -->
+    {% for semester_data in semester_summaries %}
+
+        <section class="semester-marks-section">
+
+            <div class="semester-heading">
+                <h2>Semester {{ semester_data.semester }}</h2>
+                <span class="semester-tag">
+                    SEMESTER {{ semester_data.semester }}
+                </span>
+            </div>
+
+            {% if semester_data.marks %}
+
+                <div class="marks-table-wrapper">
+                    <table class="marks-table">
+
+                        <thead>
+                            <tr>
+                                <th>Subject Code</th>
+                                <th>Subject Name</th>
+                                <th>Credits</th>
+                                <th>Internal Test 1 / 10</th>
+                                <th>Internal Test 2 / 10</th>
+                                <th>Assignments / 10</th>
+                                <th>Internal Total / 30</th>
+                                <th>Semester Exam / 70</th>
+                                <th>Grand Total / 100</th>
+                                <th>Grade</th>
+                                <th>Grade Points</th>
+                                <th>Result</th>
+                                <th>Marks Source</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for mark in semester_data.marks %}
+                                <tr>
+                                    <td data-label="Subject Code">
+                                        {{ mark.subject.subject_code }}
+                                    </td>
+
+                                    <td data-label="Subject Name">
+                                        {{ mark.subject.subject_name }}
+                                    </td>
+
+                                    <td data-label="Credits">
+                                        {{ mark.subject.credits|default_if_none:"-" }}
+                                    </td>
+
+                                    <td data-label="Internal Test 1 / 10">
+                                        {{ mark.internal_test_1|default_if_none:"-"|default:"-" }}
+                                    </td>
+
+                                    <td data-label="Internal Test 2 / 10">
+                                        {{ mark.internal_test_2|default_if_none:"-"|default:"-" }}
+                                    </td>
+
+                                    <td data-label="Assignments / 10">
+                                        {{ mark.assignments|default_if_none:"-"|default:"-" }}
+                                    </td>
+
+                                    <td data-label="Internal Total / 30">
+                                        {{ mark.internal_total|default_if_none:"-"|default:"-" }}
+                                    </td>
+
+                                    <td data-label="Semester Exam / 70">
+                                        {{ mark.semester_exam_marks|default_if_none:"-"|default:"-" }}
+                                    </td>
+
+                                    <td data-label="Grand Total / 100">
+                                        {{ mark.grand_total|default_if_none:"-"|default:"-" }}
+                                    </td>
+
+                                    <td data-label="Grade">
+                                        {{ mark.grade|default_if_none:"-"|default:"-" }}
+                                    </td>
+
+                                    <td data-label="Grade Points">
+                                        {{ mark.grade_point|default_if_none:"-"|default:"-" }}
+                                    </td>
+
+                                    <td data-label="Result">
+                                        {% if mark.result_status %}
+                                            {% if "PASS" in mark.result_status|upper %}
+                                                <span class="result-label result-pass">
+                                                    {{ mark.result_status }}
+                                                </span>
+                                            {% elif "FAIL" in mark.result_status|upper %}
+                                                <span class="result-label result-fail">
+                                                    {{ mark.result_status }}
+                                                </span>
+                                            {% else %}
+                                                <span class="result-label result-other">
+                                                    {{ mark.result_status }}
+                                                </span>
+                                            {% endif %}
+                                        {% else %}
+                                            -
+                                        {% endif %}
+                                    </td>
+
+                                    <td data-label="Marks Source">
+                                        {% if mark.mark_source == "AUTO" %}
+                                            <span class="source-label source-auto">
+                                                AUTO-GENERATED DEMO
+                                            </span>
+                                        {% elif mark.mark_source == "STAFF" %}
+                                            <span class="source-label source-staff">
+                                                STAFF
+                                            </span>
+                                        {% else %}
+                                            <span class="source-label">-</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+
+                    </table>
+                </div>
+
+            {% else %}
+                <div class="no-marks">
+                    No subjects have been added for this semester yet.
+                </div>
+            {% endif %}
+
+            <!-- SEMESTER SUMMARY -->
+            <h3 class="summary-heading">
+                Semester {{ semester_data.semester }} Summary
+            </h3>
+
+            <div class="summary-grid">
+
+                <div class="summary-card">
+                    <small>Total Credits</small>
+                    <strong>
+                        {{ semester_data.summary.total_credits|default_if_none:"-" }}
+                    </strong>
+                </div>
+
+                <div class="summary-card">
+                    <small>Completed Credits</small>
+                    <strong>
+                        {{ semester_data.summary.completed_credits|default_if_none:"-" }}
+                    </strong>
+                </div>
+
+                <div class="summary-card sgpa">
+                    <small>Semester SGPA</small>
+                    <strong>
+                        {% if semester_data.summary.sgpa != None %}
+                            {{ semester_data.summary.sgpa }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </strong>
+                </div>
+
+                <div class="summary-card">
+                    <small>Cumulative Credits</small>
+                    <strong>
+                        {{ semester_data.cumulative.total_credits|default_if_none:"-" }}
+                    </strong>
+                </div>
+
+                <div class="summary-card cgpa">
+                    <small>Overall CGPA (Sem 1–{{ semester_data.semester }})</small>
+                    <strong>
+                        {% if semester_data.cumulative.cgpa != None %}
+                            {{ semester_data.cumulative.cgpa }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </strong>
+                </div>
+
+            </div>
+
+            {% if not semester_data.summary.is_completed %}
+                <div class="marks-information">
+                    <span>ⓘ</span>
+                    <div>
+                        SGPA will be available after all required subject marks
+                        are entered and every subject is passed.
+                    </div>
+                </div>
+            {% endif %}
+
+        </section>
+
+    {% empty %}
+
+        <div class="no-semesters">
+            <h3>No Semester Information Available</h3>
+            <p>
+                Your semester marks will appear here once they are available.
+            </p>
+        </div>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

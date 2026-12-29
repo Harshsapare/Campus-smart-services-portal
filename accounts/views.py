@@ -1061,7 +1061,8 @@ def dashboard(request):
         context
     )
 
-
+def project_info_view(request):
+    return render(request, "project_info.html")
 
 
 
@@ -1386,6 +1387,7 @@ def staff_student_profiles(request):
     )
 
 
+
 @student_required
 def my_fees(request):
     profile = StudentProfile.objects.filter(user=request.user).first()
@@ -1394,15 +1396,12 @@ def my_fees(request):
         messages.error(request, "Student profile not found.")
         return redirect("dashboard")
 
-    # Get all four academic years.
     all_fee_records = get_student_fee_records(profile)
 
-    # Only current and future years are payable.
     payable_fee_records = all_fee_records.filter(
         academic_year__gte=profile.year
     )
 
-    # Overall summary: entire four-year course.
     total_fee = sum(
         (record.total_fee for record in all_fee_records),
         Decimal("0.00")
@@ -1418,35 +1417,54 @@ def my_fees(request):
         Decimal("0.00")
     )
 
-    # Payment limit: current and future years only.
     payable_pending = sum(
         (record.pending_amount for record in payable_fee_records),
         Decimal("0.00")
     )
 
-    payments = (
-        FeePayment.objects
-        .filter(fee_record__student=profile)
-        .select_related("fee_record")
-        .order_by("-payment_date", "-created_at")
-    )
-
     return render(
         request,
-        "accounts/my_fees.html",
+        "accounts/student_fees/my_fees.html",
         {
             "fee_records": all_fee_records,
             "payable_fee_records": payable_fee_records,
             "fee_record": all_fee_records.filter(
                 academic_year=profile.year
             ).first(),
-            "payments": payments,
             "total_fee": total_fee,
             "total_paid": total_paid,
             "total_pending": total_pending,
             "payable_pending": payable_pending,
         }
     )
+
+
+@student_required
+def payment_history(request):
+    profile = StudentProfile.objects.filter(
+        user=request.user
+    ).first()
+
+    if not profile:
+        messages.error(request, "Student profile not found.")
+        return redirect("dashboard")
+
+    payments = (
+        FeePayment.objects
+        .filter(fee_record__student=profile)
+        .select_related("fee_record")
+        .order_by("payment_date", "-created_at", "-id")
+    )
+
+    return render(
+        request,
+        "accounts/student_fees/payment_history.html",
+        {
+            "payments": payments,
+            "profile": profile,
+        }
+    )
+
 
 
 

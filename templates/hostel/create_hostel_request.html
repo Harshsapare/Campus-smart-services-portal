@@ -2,41 +2,351 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div class="form-card">
-    <h1>Submit Hostel Request</h1>
-    <p>Submit a request related to your hostel.</p>
+<style>
+.hostel-create-page {
+    max-width: 1000px;
+    margin: 20px auto;
+    padding: 0 18px 35px;
+    color: #23443f;
+}
 
-    {% if form.non_field_errors %}
-        <div class="error">
-            {{ form.non_field_errors }}
+/* Back Button */
+.hostel-back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 16px;
+    margin-bottom: 15px;
+    background: #e3f5ef;
+    color: #247563;
+    border: 1px solid #c6e8dc;
+    border-radius: 9px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 650;
+    transition: .2s ease;
+}
+
+.hostel-back-btn:hover {
+    background: #cceee2;
+    color: #155b4d;
+    transform: translateX(-3px);
+}
+
+/* Header */
+.hostel-create-banner {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 25px;
+    margin-bottom: 18px;
+    border: 1px solid #c9e9dd;
+    border-radius: 17px;
+    background: linear-gradient(110deg, #e5f8f0, #cceee0);
+}
+
+.hostel-create-banner::after {
+    content: "";
+    position: absolute;
+    width: 180px;
+    height: 180px;
+    right: 7%;
+    top: -115px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.35);
+}
+
+.hostel-banner-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    flex-shrink: 0;
+    border-radius: 15px;
+    background: rgba(255,255,255,.9);
+    font-size: 28px;
+    box-shadow: 0 3px 10px rgba(35, 100, 80, .08);
+}
+
+.hostel-create-banner h1 {
+    margin: 0 0 6px;
+    font-size: 23px;
+    font-weight: 800;
+    color: #20483f;
+}
+
+.hostel-create-banner p {
+    margin: 0;
+    color: #55766d;
+    font-size: 13px;
+}
+
+/* Form Card */
+.hostel-form-card {
+    padding: 25px;
+    background: #fff;
+    border: 1px solid #e0eae6;
+    border-radius: 17px;
+    box-shadow: 0 5px 20px rgba(35, 80, 65, .06);
+}
+
+.hostel-form-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 17px;
+    margin-bottom: 22px;
+    border-bottom: 1px solid #e8efec;
+}
+
+.hostel-heading-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 39px;
+    height: 39px;
+    border-radius: 11px;
+    background: #e3f5ed;
+    color: #27836d;
+    font-size: 19px;
+}
+
+.hostel-form-heading h2 {
+    margin: 0 0 4px;
+    font-size: 17px;
+    font-weight: 750;
+    color: #294b42;
+}
+
+.hostel-form-heading p {
+    margin: 0;
+    color: #82938d;
+    font-size: 11px;
+}
+
+/* Form Fields */
+.hostel-form-card form {
+    width: 100%;
+}
+
+.hostel-form-card label {
+    display: block;
+    margin-bottom: 7px;
+    color: #36584e;
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.hostel-form-card input:not([type="checkbox"]),
+.hostel-form-card select,
+.hostel-form-card textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 11px 13px;
+    border: 1px solid #dce6e1;
+    border-radius: 10px;
+    background: #fff;
+    color: #34534a;
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+    transition: .2s ease;
+}
+
+.hostel-form-card input:focus,
+.hostel-form-card select:focus,
+.hostel-form-card textarea:focus {
+    border-color: #55ad91;
+    box-shadow: 0 0 0 3px rgba(67, 163, 132, .12);
+}
+
+.hostel-form-card textarea {
+    min-height: 125px;
+    resize: vertical;
+}
+
+.hostel-form-card input::placeholder,
+.hostel-form-card textarea::placeholder {
+    color: #a5b1ab;
+}
+
+.hostel-field-error,
+.hostel-form-card .errorlist {
+    color: #d04455;
+    font-size: 11px;
+    margin: 6px 0 0;
+    padding-left: 16px;
+}
+
+.hostel-non-field-errors {
+    padding: 12px 15px;
+    margin-bottom: 18px;
+    border: 1px solid #f2c8ce;
+    border-radius: 9px;
+    background: #fff3f4;
+    color: #b83243;
+    font-size: 12px;
+}
+
+/* Footer */
+.hostel-form-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding-top: 19px;
+    margin-top: 23px;
+    border-top: 1px solid #e8efec;
+}
+
+.hostel-form-note {
+    color: #899b94;
+    font-size: 11px;
+}
+
+/* Premium Submit Button */
+.hostel-submit-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: auto !important;
+    min-width: 0;
+    margin: 0 !important;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #319879, #20775f);
+    color: #fff !important;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 5px 13px rgba(32, 119, 95, .2);
+    transition: all .22s ease;
+}
+
+.hostel-submit-btn:hover {
+    background: linear-gradient(135deg, #267f65, #17634e);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 17px rgba(32, 119, 95, .25);
+}
+
+.hostel-submit-btn:active {
+    transform: translateY(0);
+}
+
+.hostel-submit-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 21px;
+    height: 21px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.19);
+    font-size: 12px;
+    font-weight: 800;
+}
+
+@media (max-width: 600px) {
+    .hostel-create-page {
+        padding: 0 12px 25px;
+    }
+
+    .hostel-create-banner {
+        padding: 19px;
+    }
+
+    .hostel-create-banner h1 {
+        font-size: 19px;
+    }
+
+    .hostel-form-card {
+        padding: 18px;
+    }
+
+    .hostel-form-footer {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        margin-top: 25px;
+    }
+
+    .hostel-submit-btn {
+        width: 100%;
+    }
+}
+</style>
+
+<div class="hostel-create-page">
+
+    <a href="{% url 'hostel_request_list' %}" class="hostel-back-btn">
+        ← Back to Hostel Requests
+    </a>
+
+    <div class="hostel-create-banner">
+        <div class="hostel-banner-icon">📝</div>
+        <div>
+            <h1>Submit Hostel Request</h1>
+            <p>Tell us about your hostel issue so we can help resolve it.</p>
         </div>
-    {% endif %}
+    </div>
 
-    <form method="POST">
-        {% csrf_token %}
+    <div class="hostel-form-card">
 
-        {% for field in form %}
-            <div class="form-group">
-                <label for="{{ field.id_for_label }}">
-                    {{ field.label }}
-                </label>
-
-                {{ field }}
-
-                {% for error in field.errors %}
-                    <p class="error">{{ error }}</p>
-                {% endfor %}
+        <div class="hostel-form-heading">
+            <div class="hostel-heading-icon">✎</div>
+            <div>
+                <h2>Request Details</h2>
+                <p>Provide the details of your hostel request below.</p>
             </div>
-        {% endfor %}
+        </div>
 
-        <button type="submit">Submit Request</button>
-    </form>
+        <form method="POST">
+            {% csrf_token %}
 
-    <p>
-        <a href="{% url 'hostel_request_list' %}">
-            ← Back to Hostel Requests
-        </a>
-    </p>
+            {% if form.non_field_errors %}
+                <div class="hostel-non-field-errors">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            {% for field in form %}
+                <div style="margin-bottom: 19px;">
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+
+                    {{ field }}
+
+                    {% if field.help_text %}
+                        <small style="display:block; margin-top:6px; color:#899b94; font-size:11px;">
+                            {{ field.help_text }}
+                        </small>
+                    {% endif %}
+
+                    {% if field.errors %}
+                        <div class="hostel-field-error">
+                            {{ field.errors }}
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+
+            <div class="hostel-form-footer">
+                <span class="hostel-form-note">
+                    Please review your request details before submitting.
+                </span>
+
+                <button type="submit" class="hostel-submit-btn">
+                    <span class="hostel-submit-icon">✓</span>
+                    Submit Request
+                </button>
+            </div>
+        </form>
+    </div>
 </div>
 
 <script>
@@ -44,30 +354,25 @@ document.addEventListener("DOMContentLoaded", function () {
     const floorSelect = document.getElementById("id_floor");
     const roomSelect = document.getElementById("id_room_number");
 
-    function updateRooms() {
-        const floor = parseInt(floorSelect.value);
+    if (floorSelect && roomSelect) {
+        floorSelect.addEventListener("change", function () {
+            const floor = parseInt(this.value);
 
-        roomSelect.innerHTML = "";
+            roomSelect.innerHTML = '<option value="">Select a room</option>';
 
-        const defaultOption = document.createElement("option");
-        defaultOption.value = "";
-        defaultOption.textContent = "Select a room";
-        roomSelect.appendChild(defaultOption);
+            if (!floor || isNaN(floor)) return;
 
-        if (!floor) return;
+            const start = floor * 100 + 1;
 
-        const start = floor * 100 + 1;
-        const end = start + 25;
-
-        for (let room = start; room < end; room++) {
-            const option = document.createElement("option");
-            option.value = room;
-            option.textContent = room;
-            roomSelect.appendChild(option);
-        }
+            for (let room = start; room < start + 25; room++) {
+                const option = document.createElement("option");
+                option.value = room;
+                option.textContent = room;
+                roomSelect.appendChild(option);
+            }
+        });
     }
-
-    floorSelect.addEventListener("change", updateRooms);
 });
 </script>
+
 {% endblock %}

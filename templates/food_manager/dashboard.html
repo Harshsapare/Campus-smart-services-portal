@@ -1,158 +1,1244 @@
 
 {% extends "base.html" %}
+{% load static %}
+
+{% block title %}Hotel Manager Dashboard{% endblock %}
 
 {% block content %}
-<div class="container">
-    <h2>Hotel Manager Dashboard</h2>
-    <p>Welcome, {{ request.user.username }}</p>
+<style>
+.hotel-dashboard {
+    width: 100%;
+    padding: 28px clamp(16px, 3vw, 48px) 45px;
+    box-sizing: border-box;
+    background: #F5F8FD;
+    color: #14213D;
+    font-family: inherit;
+}
+.hotel-dashboard * { box-sizing: border-box; }
 
-    <p>
-        <a href="{% url 'manager_food_add' %}" class="btn">Add Food Item</a>
-        <a href="{% url 'manager_category_add' %}" class="btn">Add Food Category</a>
-        <a href="{% url 'manager_orders' %}" class="btn">View All Orders</a>
-    </p>
+.hd-header {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+    min-height: 180px;
+    padding: 34px 38px;
+    margin-bottom: 27px;
+    overflow: hidden;
+    border-radius: 18px;
+    background: linear-gradient(120deg, #111D38, #1E3A68 60%, #2563A6);
+    box-shadow: 0 10px 28px rgba(20,33,61,.13);
+}
+.hd-header::before {
+    content: "";
+    position: absolute;
+    width: 310px;
+    height: 310px;
+    right: 8%;
+    top: -195px;
+    border: 38px solid rgba(147,197,253,.10);
+    border-radius: 50%;
+}
+.hd-header-content { position: relative; z-index: 1; }
+.hd-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    color: #93C5FD;
+    font-size: 11px;
+    font-weight: 850;
+    letter-spacing: 2px;
+}
+.hd-eyebrow::before {
+    content: "";
+    width: 22px;
+    height: 2px;
+    border-radius: 3px;
+    background: #60A5FA;
+}
+.hd-header h1 {
+    margin: 0 0 10px;
+    color: white;
+    font-size: clamp(26px, 3vw, 35px);
+    font-weight: 850;
+}
+.hd-header p {
+    max-width: 570px;
+    margin: 0;
+    color: #DCEBFF;
+    font-size: 13px;
+    line-height: 1.7;
+}
+.hd-header-icon {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    width: 82px;
+    height: 82px;
+    flex-shrink: 0;
+    place-items: center;
+    border: 1px solid rgba(255,255,255,.24);
+    border-radius: 23px;
+    background: rgba(255,255,255,.12);
+    font-size: 39px;
+}
 
-    <div class="dashboard-stats">
-        <div class="stat-card">
-            <h3>{{ total_food_items }}</h3>
-            <p>Total Food Items</p>
+/* QUICK ACTIONS */
+.hd-actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 29px;
+}
+.hd-action {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-width: 0;
+    min-height: 72px;
+    padding: 14px 18px;
+    border: 1px solid #2563EB;
+    border-radius: 12px;
+    background: linear-gradient(120deg, #2563EB, #1D4ED8);
+    color: white !important;
+    font-size: 13px;
+    font-weight: 800;
+    text-decoration: none !important;
+    box-shadow: 0 5px 13px rgba(37,99,235,.12);
+    transition: .2s;
+}
+.hd-action:hover {
+    color: white !important;
+    transform: translateY(-3px);
+    box-shadow: 0 9px 20px rgba(37,99,235,.19);
+}
+.hd-action.secondary {
+    border-color: #DBEAFE;
+    background: white;
+    color: #1E3A68 !important;
+}
+.hd-action.secondary:hover {
+    background: #EFF6FF;
+    color: #1D4ED8 !important;
+}
+.hd-action-icon {
+    display: grid;
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    place-items: center;
+    border-radius: 11px;
+    background: rgba(255,255,255,.17);
+    font-size: 21px;
+}
+.hd-action.secondary .hd-action-icon { background: #EFF6FF; }
+
+/* STATISTICS */
+.hd-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 32px;
+}
+.hd-stat {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 17px;
+    min-width: 0;
+    padding: 23px;
+    overflow: hidden;
+    border: 1px solid #E4EAF3;
+    border-radius: 14px;
+    background: white;
+    box-shadow: 0 4px 14px rgba(20,33,61,.035);
+    transition: .2s;
+}
+.hd-stat:hover { transform: translateY(-3px); }
+.hd-stat-icon {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    width: 55px;
+    height: 55px;
+    flex: 0 0 55px;
+    place-items: center;
+    border-radius: 15px;
+    background: #DBEAFE;
+    font-size: 25px;
+}
+.hd-stat:nth-child(2) .hd-stat-icon { background: #DCFCE7; }
+.hd-stat:nth-child(3) .hd-stat-icon { background: #EDE9FE; }
+.hd-stat-label {
+    margin: 0 0 7px;
+    color: #64748B;
+    font-size: 10px;
+    font-weight: 850;
+    letter-spacing: .8px;
+}
+.hd-stat-value {
+    margin: 0;
+    color: #14213D;
+    font-size: 29px;
+    font-weight: 850;
+}
+
+/* REVENUE */
+.hd-revenue { margin-bottom: 32px; }
+.hd-revenue-heading { margin-bottom: 15px; }
+.hd-revenue-heading h2 {
+    margin: 0 0 5px;
+    color: #14213D;
+    font-size: 19px;
+    font-weight: 850;
+}
+.hd-revenue-heading p {
+    margin: 0;
+    color: #8493A8;
+    font-size: 12px;
+}
+.hd-revenue-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+.hd-revenue-card {
+    position: relative;
+    min-width: 0;
+    padding: 23px;
+    overflow: hidden;
+    border: 1px solid #E2EAF4;
+    border-radius: 15px;
+    background: white;
+    box-shadow: 0 4px 14px rgba(20,33,61,.04);
+}
+.hd-revenue-card::after {
+    content: "";
+    position: absolute;
+    width: 100px;
+    height: 100px;
+    right: -35px;
+    bottom: -48px;
+    border-radius: 50%;
+    background: rgba(37,99,235,.06);
+}
+.hd-revenue-card.today { border-top: 4px solid #16A34A; }
+.hd-revenue-card.total { border-top: 4px solid #2563EB; }
+.hd-revenue-card.completed { border-top: 4px solid #7C3AED; }
+.hd-revenue-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+.hd-revenue-label {
+    color: #64748B;
+    font-size: 10px;
+    font-weight: 850;
+    letter-spacing: .8px;
+}
+.hd-revenue-icon {
+    display: grid;
+    width: 42px;
+    height: 42px;
+    place-items: center;
+    border-radius: 12px;
+    background: #DBEAFE;
+    font-size: 21px;
+}
+.hd-revenue-card.today .hd-revenue-icon { background: #DCFCE7; }
+.hd-revenue-card.completed .hd-revenue-icon { background: #EDE9FE; }
+.hd-revenue-value {
+    margin: 0;
+    color: #14213D;
+    font-size: clamp(23px, 2.5vw, 31px);
+    font-weight: 900;
+    overflow-wrap: anywhere;
+}
+.hd-revenue-note {
+    margin: 8px 0 0;
+    color: #94A3B8;
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+/* SECTIONS */
+.hd-section {
+    margin-bottom: 25px;
+    overflow: hidden;
+    border: 1px solid #E3EAF3;
+    border-radius: 15px;
+    background: white;
+    box-shadow: 0 4px 15px rgba(20,33,61,.035);
+}
+.hd-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 21px 25px;
+    border-bottom: 1px solid #EAF0F6;
+    background: linear-gradient(110deg, #FFFFFF, #FAFCFF);
+}
+.hd-section-title {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+.hd-section-title h2 {
+    margin: 0;
+    color: #14213D;
+    font-size: 17px;
+    font-weight: 850;
+}
+.hd-section-title p {
+    margin: 5px 0 0;
+    color: #94A3B8;
+    font-size: 11px;
+}
+.hd-section-symbol {
+    display: grid;
+    width: 43px;
+    height: 43px;
+    flex: 0 0 43px;
+    place-items: center;
+    border: 1px solid #DBEAFE;
+    border-radius: 12px;
+    background: #EFF6FF;
+    font-size: 21px;
+}
+.hd-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 7px 12px;
+    border: 1px solid #DBEAFE;
+    border-radius: 20px;
+    background: #EFF6FF;
+    color: #2563EB;
+    font-size: 10px;
+    font-weight: 850;
+    white-space: nowrap;
+}
+
+/* TABLES */
+.hd-table-wrap { width: 100%; overflow-x: auto; }
+.hd-table {
+    width: 100%;
+    min-width: 650px;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+.hd-table th {
+    padding: 15px 18px;
+    background: #F3F7FD;
+    color: #52647D;
+    font-size: 10px;
+    font-weight: 850;
+    letter-spacing: .7px;
+    text-align: left;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+.hd-table td {
+    padding: 15px 18px;
+    border-top: 1px solid #EDF1F6;
+    color: #475569;
+    font-size: 12px;
+    vertical-align: middle;
+}
+.hd-table tbody tr:hover { background: #F7FAFF; }
+.hd-item-name {
+    color: #14213D;
+    font-size: 12px;
+    font-weight: 800;
+}
+.hd-description {
+    display: inline-block;
+    max-width: 260px;
+    color: #64748B;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+/* FOOD MENU CATEGORY */
+.hd-menu-content { padding: 23px; }
+.hd-category-block {
+    margin-bottom: 25px;
+    overflow: hidden;
+    border: 1px solid #E3EAF3;
+    border-radius: 13px;
+    background: white;
+}
+.hd-category-block:last-child { margin-bottom: 0; }
+.hd-category-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 17px 20px;
+    background: #FBFDFF;
+    border-bottom: 1px solid #E7EDF5;
+}
+.hd-category-name {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    color: #1E3A68;
+    font-size: 16px;
+    font-weight: 850;
+}
+.hd-category-name::before {
+    content: "";
+    width: 5px;
+    height: 23px;
+    border-radius: 5px;
+    background: #3B82F6;
+}
+.hd-category-description {
+    margin: 5px 0 0 15px;
+    color: #8493A8;
+    font-size: 11px;
+}
+.hd-category-count {
+    padding: 6px 11px;
+    border: 1px solid #DBEAFE;
+    border-radius: 20px;
+    background: #EFF6FF;
+    color: #2563EB;
+    font-size: 10px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+.hd-uncategorized { border-color: #FDE2C5; }
+.hd-uncategorized .hd-category-heading { background: #FFFCF8; }
+.hd-uncategorized .hd-category-name::before { background: #F59E0B; }
+.hd-uncategorized .hd-category-count {
+    border-color: #FDE2C5;
+    background: #FFF7ED;
+    color: #C2410C;
+}
+
+/* FOOD ITEM TABLE */
+.hd-food-table {
+    width: 100%;
+    min-width: 850px;
+    border-collapse: collapse;
+}
+.hd-food-table th {
+    padding: 13px 15px;
+    background: #F3F7FD;
+    color: #52647D;
+    font-size: 10px;
+    font-weight: 850;
+    letter-spacing: .6px;
+    text-align: left;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+.hd-food-table td {
+    padding: 12px 15px;
+    border-top: 1px solid #EDF1F6;
+    color: #475569;
+    font-size: 12px;
+    vertical-align: middle;
+}
+.hd-food-table tbody tr:hover { background: #F7FAFF; }
+.hd-food-image {
+    display: block;
+    width: 58px;
+    height: 52px;
+    object-fit: cover;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    background: #EFF6FF;
+}
+.hd-food-placeholder {
+    display: grid;
+    width: 58px;
+    height: 52px;
+    place-items: center;
+    border-radius: 8px;
+    background: #EFF6FF;
+    font-size: 23px;
+}
+.hd-food-price {
+    color: #1D4ED8;
+    font-size: 13px;
+    font-weight: 900;
+    white-space: nowrap;
+}
+
+/* STATUS */
+.hd-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 850;
+    white-space: nowrap;
+}
+.hd-available { background: #DCFCE7; color: #15803D; }
+.hd-unavailable { background: #FEE2E2; color: #B91C1C; }
+.hd-order-status { background: #DBEAFE; color: #1D4ED8; }
+.hd-cancelled { background: #FEE2E2; color: #B91C1C; }
+.hd-completed { background: #DCFCE7; color: #15803D; }
+.hd-order-amount {
+    color: #15803D;
+    font-weight: 900;
+    white-space: nowrap;
+}
+
+/* BUTTONS */
+.hd-row-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    white-space: nowrap;
+}
+.hd-small-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 30px;
+    padding: 7px 11px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    font-size: 10px;
+    font-weight: 850;
+    text-decoration: none !important;
+    transition: .2s;
+    cursor: pointer;
+}
+.hd-edit { border-color: #BFDBFE; background: #EFF6FF; color: #1D4ED8 !important; }
+.hd-edit:hover { background: #DBEAFE; }
+.hd-delete { border-color: #FECACA; background: #FEF2F2; color: #DC2626 !important; }
+.hd-delete:hover { background: #FEE2E2; }
+.hd-view { border-color: #C7D2FE; background: #EEF2FF; color: #4338CA !important; }
+.hd-view:hover { background: #E0E7FF; }
+
+/* CURRENT FOOD ITEMS - ACTION ALIGNMENT */
+.hd-current-orders-table {
+    min-width: 1350px;
+    table-layout: fixed;
+}
+
+.hd-current-orders-table th:nth-child(1),
+.hd-current-orders-table td:nth-child(1) { width: 9%; }
+
+.hd-current-orders-table th:nth-child(2),
+.hd-current-orders-table td:nth-child(2) { width: 15%; }
+
+.hd-current-orders-table th:nth-child(3),
+.hd-current-orders-table td:nth-child(3) { width: 19%; }
+
+.hd-current-orders-table th:nth-child(4),
+.hd-current-orders-table td:nth-child(4) { width: 12%; }
+
+.hd-current-orders-table th:nth-child(5),
+.hd-current-orders-table td:nth-child(5) { width: 10%; }
+
+.hd-current-orders-table th:nth-child(6),
+.hd-current-orders-table td:nth-child(6) { width: 16%; }
+
+.hd-current-orders-table th:nth-child(7),
+.hd-current-orders-table td:nth-child(7) {
+    width: 19%;
+    text-align: center;
+}
+
+.hd-current-orders-table .hd-current-actions-cell {
+    vertical-align: middle !important;
+    text-align: center !important;
+}
+
+.hd-current-actions {
+    display: grid !important;
+    grid-template-columns: 72px 72px 72px;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px;
+    width: 100%;
+}
+
+.hd-current-actions form {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 72px;
+    height: 36px;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+.hd-current-action {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 72px !important;
+    min-width: 72px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    margin: 0 !important;
+    padding: 0 5px !important;
+    box-sizing: border-box !important;
+    border-radius: 7px !important;
+    font-family: inherit !important;
+    font-size: 10px !important;
+    font-weight: 850 !important;
+    line-height: 1 !important;
+    text-align: center !important;
+    text-decoration: none !important;
+    white-space: nowrap !important;
+    cursor: pointer;
+    transform: none !important;
+}
+
+.hd-current-view {
+    background: #EEF2FF !important;
+    border: 1px solid #C7D2FE !important;
+    color: #4338CA !important;
+}
+
+.hd-current-complete {
+    background: #F0FDF4 !important;
+    border: 1px solid #BBF7D0 !important;
+    color: #15803D !important;
+}
+
+.hd-current-cancel {
+    background: #FEF2F2 !important;
+    border: 1px solid #FECACA !important;
+    color: #DC2626 !important;
+}
+
+.hd-current-view:hover { background: #E0E7FF !important; }
+.hd-current-complete:hover { background: #DCFCE7 !important; }
+.hd-current-cancel:hover { background: #FEE2E2 !important; }
+
+/* Complete button */
+.hd-current-orders-table .hd-complete-btn {
+    background: #F0FDF4 !important;
+    border: 1px solid #BBF7D0 !important;
+    color: #15803D !important;
+}
+
+.hd-current-orders-table .hd-complete-btn:hover {
+    background: #DCFCE7 !important;
+}
+
+/* Cancel button */
+.hd-current-orders-table .hd-cancel-btn {
+    background: #FEF2F2 !important;
+    border: 1px solid #FECACA !important;
+    color: #DC2626 !important;
+}
+
+.hd-current-orders-table .hd-cancel-btn:hover {
+    background: #FEE2E2 !important;
+}
+
+/* View button */
+.hd-current-orders-table .hd-view {
+    background: #EEF2FF !important;
+    border: 1px solid #C7D2FE !important;
+    color: #4338CA !important;
+}
+
+/* BUTTON COLORS */
+.hd-current-orders-table .hd-complete-btn {
+    background: #F0FDF4 !important;
+    border: 1px solid #BBF7D0 !important;
+    color: #15803D !important;
+}
+
+.hd-current-orders-table .hd-complete-btn:hover {
+    background: #DCFCE7 !important;
+}
+
+.hd-current-orders-table .hd-cancel-btn {
+    background: #FEF2F2 !important;
+    border: 1px solid #FECACA !important;
+    color: #DC2626 !important;
+}
+
+.hd-current-orders-table .hd-cancel-btn:hover {
+    background: #FEE2E2 !important;
+}
+
+.hd-current-orders-table .hd-view {
+    background: #EEF2FF !important;
+    border: 1px solid #C7D2FE !important;
+    color: #4338CA !important;
+}
+
+/* EMPTY STATES */
+.hd-empty {
+    padding: 35px 20px !important;
+    color: #94A3B8 !important;
+    text-align: center;
+}
+.hd-empty-icon {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 29px;
+}
+.hd-empty strong {
+    display: block;
+    margin-bottom: 6px;
+    color: #334155;
+    font-size: 13px;
+}
+.hd-empty-message { color: #94A3B8; font-size: 11px; }
+.hd-food-empty {
+    padding: 22px 15px;
+    color: #94A3B8;
+    font-size: 12px;
+    text-align: center;
+}
+.hd-food-empty strong {
+    display: block;
+    margin-bottom: 5px;
+    color: #475569;
+}
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+    .hd-actions, .hd-stats, .hd-revenue-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@media (max-width: 560px) {
+    .hotel-dashboard { padding: 17px 12px 30px; }
+    .hd-header { min-height: auto; padding: 24px 20px; border-radius: 14px; }
+    .hd-header h1 { font-size: 25px; }
+    .hd-header p { font-size: 12px; }
+    .hd-header-icon { width: 51px; height: 51px; border-radius: 13px; font-size: 25px; }
+    .hd-actions, .hd-stats, .hd-revenue-grid { grid-template-columns: 1fr; }
+    .hd-action { min-height: 61px; }
+    .hd-stat { padding: 17px; }
+    .hd-stat-value { font-size: 25px; }
+    .hd-revenue-card { padding: 19px; }
+    .hd-section-header { padding: 16px; }
+    .hd-section-title h2 { font-size: 15px; }
+    .hd-section-symbol { width: 38px; height: 38px; flex-basis: 38px; }
+    .hd-menu-content { padding: 12px; }
+    .hd-category-heading { padding: 14px; }
+    .hd-food-table { min-width: 800px; }
+    .hd-small-btn { padding: 7px 9px; }
+}
+</style>
+
+<div class="hotel-dashboard">
+
+    <!-- WELCOME HEADER -->
+    <section class="hd-header">
+        <div class="hd-header-content">
+            <div class="hd-eyebrow">HOTEL MANAGEMENT</div>
+            <h1>Welcome, {{ request.user.username }}!</h1>
+            <p>Manage your food menu, categories, student orders and earnings from one place.</p>
+        </div>
+        <div class="hd-header-icon">🍽️</div>
+    </section>
+
+    <!-- QUICK ACTIONS -->
+    <div class="hd-actions">
+        <a href="{% url 'manager_food_add' %}" class="hd-action">
+            <span class="hd-action-icon">＋</span>
+            <span>Add Food Item</span>
+        </a>
+        <a href="{% url 'manager_category_add' %}" class="hd-action secondary">
+            <span class="hd-action-icon">▦</span>
+            <span>Add Category</span>
+        </a>
+        <a href="{% url 'manager_orders' %}" class="hd-action secondary">
+            <span class="hd-action-icon">🛍️</span>
+            <span>View All Orders</span>
+        </a>
+    </div>
+
+    <!-- STATISTICS -->
+    <section class="hd-stats">
+        <div class="hd-stat">
+            <div class="hd-stat-icon">🍱</div>
+            <div>
+                <p class="hd-stat-label">TOTAL FOOD ITEMS</p>
+                <p class="hd-stat-value">{{ total_food_items }}</p>
+            </div>
+        </div>
+        <div class="hd-stat">
+            <div class="hd-stat-icon">✓</div>
+            <div>
+                <p class="hd-stat-label">AVAILABLE ITEMS</p>
+                <p class="hd-stat-value">{{ available_items }}</p>
+            </div>
+        </div>
+        <div class="hd-stat">
+            <div class="hd-stat-icon">🛒</div>
+            <div>
+                <p class="hd-stat-label">TOTAL ORDERS</p>
+                <p class="hd-stat-value">{{ total_orders }}</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- REVENUE SECTION -->
+    <section class="hd-revenue">
+        <div class="hd-revenue-heading">
+            <h2>💰 Earnings & Revenue</h2>
+            <p>Summary of student food orders. Cancelled orders are excluded.</p>
         </div>
 
-        <div class="stat-card">
-            <h3>{{ available_items }}</h3>
-            <p>Available Items</p>
+        <div class="hd-revenue-grid">
+            <div class="hd-revenue-card total">
+                <div class="hd-revenue-top">
+                    <span class="hd-revenue-label">TOTAL REVENUE</span>
+                    <span class="hd-revenue-icon">💰</span>
+                </div>
+                <p class="hd-revenue-value">₹{{ total_revenue|floatformat:2 }}</p>
+                <p class="hd-revenue-note">All non-cancelled orders</p>
+            </div>
+
+            <div class="hd-revenue-card today">
+                <div class="hd-revenue-top">
+                    <span class="hd-revenue-label">TODAY'S REVENUE</span>
+                    <span class="hd-revenue-icon">📅</span>
+                </div>
+                <p class="hd-revenue-value">₹{{ today_revenue|floatformat:2 }}</p>
+                <p class="hd-revenue-note">Non-cancelled orders placed today</p>
+            </div>
+
+            <div class="hd-revenue-card completed">
+                <div class="hd-revenue-top">
+                    <span class="hd-revenue-label">COMPLETED REVENUE</span>
+                    <span class="hd-revenue-icon">✓</span>
+                </div>
+                <p class="hd-revenue-value">₹{{ completed_revenue|floatformat:2 }}</p>
+                <p class="hd-revenue-note">Orders marked as Completed</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- CURRENT FOOD ITEMS -->
+    <section class="hd-section">
+        <div class="hd-section-header">
+            <div class="hd-section-title">
+                <div class="hd-section-symbol">🍳</div>
+                <div>
+                    <h2>Current Food Items</h2>
+                    <p>Manage active student orders and finish or cancel them</p>
+                </div>
+            </div>
+            <span class="hd-count">{{ current_orders|length }} Active Orders</span>
         </div>
 
-        <div class="stat-card">
-            <h3>{{ total_orders }}</h3>
-            <p>Total Orders</p>
+        <div class="hd-table-wrap">
+            <table class="hd-table hd-current-orders-table">
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Student</th>
+                        <th>Food Items</th>
+                        <th>Total Amount</th>
+                        <th>Status</th>
+                        <th>Order Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in current_orders %}
+                    <tr>
+                        <td>
+                            <span class="hd-item-name">#{{ order.id }}</span>
+                        </td>
+
+                        <td>
+                            <span class="hd-item-name">{{ order.student.username }}</span>
+                        </td>
+
+                        <td>
+                            <div class="hd-food-order-list">
+                                {% for order_item in order.items.all %}
+                                <span>
+                                    {{ order_item.food_item.name }} × {{ order_item.quantity }}
+                                </span>
+                                {% empty %}
+                                <span>No food items</span>
+                                {% endfor %}
+                            </div>
+                        </td>
+
+                        <td>
+                            <span class="hd-order-amount">
+                                ₹{{ order.total_price|floatformat:2 }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {% if order.status == "Ready" %}
+                            <span class="hd-status hd-completed">{{ order.status }}</span>
+                            {% else %}
+                            <span class="hd-status hd-order-status">{{ order.status }}</span>
+                            {% endif %}
+                        </td>
+
+                        <td>{{ order.ordered_at|date:"d M Y, h:i A" }}</td>
+
+                        <td class="hd-current-actions-cell">
+                            <div class="hd-current-actions">
+
+                                <a href="{% url 'manager_order_detail' order.id %}"
+                                   class="hd-current-action hd-current-view">
+                                    View
+                                </a>
+
+                                <form method="POST"
+                                      action="{% url 'manager_update_order_status' order.id %}"
+                                      onsubmit="return confirm('Mark order #{{ order.id }} as Completed?');">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="status" value="Completed">
+                                    <input type="hidden" name="source" value="dashboard">
+                                    <button type="submit" class="hd-current-action hd-current-complete">
+                                        Complete
+                                    </button>
+                                </form>
+
+                                <form method="POST"
+                                      action="{% url 'manager_update_order_status' order.id %}"
+                                      onsubmit="return confirm('Are you sure you want to cancel order #{{ order.id }}?');">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="status" value="Cancelled">
+                                    <input type="hidden" name="source" value="dashboard">
+                                    <button type="submit" class="hd-current-action hd-current-cancel">
+                                        Cancel
+                                    </button>
+                                </form>
+
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="hd-empty">
+                            <span class="hd-empty-icon">🍽️</span>
+                            <strong>No current food orders</strong>
+                            <span class="hd-empty-message">
+                                New student orders will appear here.
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
         </div>
-    </div>
+    </section>
 
-    <h3>Manage Food Categories</h3>
+    <!-- FOOD CATEGORIES -->
+    <section class="hd-section">
+        <div class="hd-section-header">
+            <div class="hd-section-title">
+                <div class="hd-section-symbol">▦</div>
+                <div>
+                    <h2>Food Categories</h2>
+                    <p>Manage your menu categories</p>
+                </div>
+            </div>
+            <span class="hd-count">{{ categories|length }} Categories</span>
+        </div>
 
-    <div class="table-responsive">
-        <table>
-            <thead>
-                <tr>
-                    <th>Category</th>
-                    <th>Description</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
+        <div class="hd-table-wrap">
+            <table class="hd-table">
+                <thead>
+                    <tr>
+                        <th>Category Name</th>
+                        <th>Description</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for category in categories %}
+                    <tr>
+                        <td><span class="hd-item-name">{{ category.name }}</span></td>
+                        <td>
+                            <span class="hd-description">
+                                {{ category.description|default:"No description" }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="hd-row-actions">
+                                <a href="{% url 'manager_category_edit' category.id %}" class="hd-small-btn hd-edit">Edit</a>
+                                <a href="{% url 'manager_category_delete' category.id %}" class="hd-small-btn hd-delete">Delete</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="3" class="hd-empty">
+                            <span class="hd-empty-icon">📂</span>
+                            <strong>No categories created yet</strong>
+                            <span class="hd-empty-message">Add a category to organize your food menu.</span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
 
-            <tbody>
-                {% for category in categories %}
-                <tr>
-                    <td>{{ category.name }}</td>
-                    <td>{{ category.description }}</td>
-                    <td>
-                        <a href="{% url 'manager_category_edit' category.id %}">Edit</a>
-                        |
-                        <a href="{% url 'manager_category_delete' category.id %}">Delete</a>
-                    </td>
-                </tr>
-                {% empty %}
-                <tr>
-                    <td colspan="3">No categories created yet.</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
+    <!-- CATEGORY-WISE FOOD MENU -->
+    <section class="hd-section">
+        <div class="hd-section-header">
+            <div class="hd-section-title">
+                <div class="hd-section-symbol">🍽️</div>
+                <div>
+                    <h2>Food Menu</h2>
+                    <p>Food items displayed row by row under each category</p>
+                </div>
+            </div>
+            <span class="hd-count">{{ total_food_items }} Items</span>
+        </div>
 
-    <h3>Manage Food Items</h3>
+        <div class="hd-menu-content">
 
-    <div class="table-responsive">
-        <table>
-            <thead>
-                <tr>
-                    <th>Image</th>
-                    <th>Name</th>
-                    <th>Category</th>
-                    <th>Description</th>
-                    <th>Price</th>
-                    <th>Availability</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-
-            <tbody>
-                {% for item in food_items %}
-                <tr>
-                    <td>
-                        {% if item.image %}
-                            <img src="{{ item.image.url }}"
-                                 alt="{{ item.name }}"
-                                 style="width: 65px; height: 65px; object-fit: cover; border-radius: 8px;">
-                        {% else %}
-                            No Image
+            {% for category in categories %}
+            <div class="hd-category-block" data-category-section>
+                <div class="hd-category-heading">
+                    <div>
+                        <h3 class="hd-category-name">{{ category.name }}</h3>
+                        {% if category.description %}
+                        <p class="hd-category-description">{{ category.description }}</p>
                         {% endif %}
-                    </td>
-                    <td>{{ item.name }}</td>
-                    <td>
-                        {% if item.category %}
-                            {{ item.category.name }}
-                        {% else %}
-                            Uncategorized
-                        {% endif %}
-                    </td>
-                    <td>{{ item.description }}</td>
-                    <td>₹{{ item.price }}</td>
-                    <td>
-                        {% if item.available %}
-                            Available
-                        {% else %}
-                            Unavailable
-                        {% endif %}
-                    </td>
-                    <td>
-                        <a href="{% url 'manager_food_edit' item.id %}">Edit</a>
-                        |
-                        <a href="{% url 'manager_food_delete' item.id %}">Delete</a>
-                    </td>
-                </tr>
-                {% empty %}
-                <tr>
-                    <td colspan="7">No food items available.</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
+                    </div>
+                    <span class="hd-category-count" data-category-count>0 Items</span>
+                </div>
 
-    <h3>Recent Orders</h3>
+                <div class="hd-table-wrap">
+                    <table class="hd-food-table">
+                        <thead>
+                            <tr>
+                                <th>Image</th>
+                                <th>Food Item</th>
+                                <th>Description</th>
+                                <th>Price</th>
+                                <th>Availability</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in food_items %}
+                                {% if item.category_id == category.id %}
+                                <tr class="hd-food-row">
+                                    <td>
+                                        {% if item.image %}
+                                        <img src="{{ item.image.url }}" alt="{{ item.name }}" class="hd-food-image">
+                                        {% else %}
+                                        <div class="hd-food-placeholder">🍴</div>
+                                        {% endif %}
+                                    </td>
+                                    <td><span class="hd-item-name">{{ item.name }}</span></td>
+                                    <td>
+                                        <span class="hd-description">
+                                            {{ item.description|default:"No description available."|truncatechars:100 }}
+                                        </span>
+                                    </td>
+                                    <td><span class="hd-food-price">₹{{ item.price }}</span></td>
+                                    <td>
+                                        {% if item.available %}
+                                        <span class="hd-status hd-available">Available</span>
+                                        {% else %}
+                                        <span class="hd-status hd-unavailable">Unavailable</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="hd-row-actions">
+                                            <a href="{% url 'manager_food_edit' item.id %}" class="hd-small-btn hd-edit">Edit</a>
+                                            <a href="{% url 'manager_food_delete' item.id %}" class="hd-small-btn hd-delete">Delete</a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endif %}
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% endfor %}
 
-    <div class="table-responsive">
-        <table>
-            <thead>
-                <tr>
-                    <th>Order ID</th>
-                    <th>Student</th>
-                    <th>Status</th>
-                    <th>Ordered At</th>
-                    <th>Action</th>
-                </tr>
-            </thead>
+            <!-- UNCATEGORIZED ITEMS -->
+            <div class="hd-category-block hd-uncategorized" data-uncategorized-section>
+                <div class="hd-category-heading">
+                    <div>
+                        <h3 class="hd-category-name">Uncategorized</h3>
+                        <p class="hd-category-description">Food items without an assigned category</p>
+                    </div>
+                    <span class="hd-category-count" data-uncategorized-count>0 Items</span>
+                </div>
 
-            <tbody>
-                {% for order in recent_orders %}
-                <tr>
-                    <td>#{{ order.id }}</td>
-                    <td>{{ order.student.username }}</td>
-                    <td>{{ order.status }}</td>
-                    <td>{{ order.ordered_at|date:"d M Y, h:i A" }}</td>
-                    <td>
-                        <a href="{% url 'manager_order_detail' order.id %}">View</a>
-                    </td>
-                </tr>
-                {% empty %}
-                <tr>
-                    <td colspan="5">No orders found.</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
+                <div class="hd-table-wrap">
+                    <table class="hd-food-table">
+                        <thead>
+                            <tr>
+                                <th>Image</th>
+                                <th>Food Item</th>
+                                <th>Description</th>
+                                <th>Price</th>
+                                <th>Availability</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in food_items %}
+                                {% if not item.category_id %}
+                                <tr class="hd-food-row">
+                                    <td>
+                                        {% if item.image %}
+                                        <img src="{{ item.image.url }}" alt="{{ item.name }}" class="hd-food-image">
+                                        {% else %}
+                                        <div class="hd-food-placeholder">🍴</div>
+                                        {% endif %}
+                                    </td>
+                                    <td><span class="hd-item-name">{{ item.name }}</span></td>
+                                    <td>
+                                        <span class="hd-description">
+                                            {{ item.description|default:"No description available."|truncatechars:100 }}
+                                        </span>
+                                    </td>
+                                    <td><span class="hd-food-price">₹{{ item.price }}</span></td>
+                                    <td>
+                                        {% if item.available %}
+                                        <span class="hd-status hd-available">Available</span>
+                                        {% else %}
+                                        <span class="hd-status hd-unavailable">Unavailable</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="hd-row-actions">
+                                            <a href="{% url 'manager_food_edit' item.id %}" class="hd-small-btn hd-edit">Edit</a>
+                                            <a href="{% url 'manager_food_delete' item.id %}" class="hd-small-btn hd-delete">Delete</a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endif %}
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            {% if not food_items %}
+            <div class="hd-empty">
+                <span class="hd-empty-icon">🍱</span>
+                <strong>No food items available yet</strong>
+                <span class="hd-empty-message">Add your first food item to start building the menu.</span>
+            </div>
+            {% endif %}
+
+        </div>
+    </section>
+
+    <!-- RECENT ORDERS -->
+    <section class="hd-section">
+        <div class="hd-section-header">
+            <div class="hd-section-title">
+                <div class="hd-section-symbol">🛍️</div>
+                <div>
+                    <h2>Recent Orders</h2>
+                    <p>Latest student food orders and order amounts</p>
+                </div>
+            </div>
+            <a href="{% url 'manager_orders' %}" class="hd-small-btn hd-view">View All Orders →</a>
+        </div>
+
+        <div class="hd-table-wrap">
+            <table class="hd-table">
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Student</th>
+                        <th>Order Status</th>
+                        <th>Order Amount</th>
+                        <th>Order Date</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in recent_orders %}
+                    <tr>
+                        <td><span class="hd-item-name">#{{ order.id }}</span></td>
+                        <td>{{ order.student.username }}</td>
+                        <td>
+                            {% if order.status == "Cancelled" %}
+                            <span class="hd-status hd-cancelled">{{ order.status }}</span>
+                            {% elif order.status == "Completed" %}
+                            <span class="hd-status hd-completed">{{ order.status }}</span>
+                            {% else %}
+                            <span class="hd-status hd-order-status">{{ order.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="hd-order-amount">₹{{ order.total_price|floatformat:2 }}</span>
+                        </td>
+                        <td>{{ order.ordered_at|date:"d M Y, h:i A" }}</td>
+                        <td>
+                            <a href="{% url 'manager_order_detail' order.id %}" class="hd-small-btn hd-view">View Details</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="hd-empty">
+                            <span class="hd-empty-icon">🛒</span>
+                            <strong>No orders found</strong>
+                            <span class="hd-empty-message">New student orders will appear here.</span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
 </div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll("[data-category-section]").forEach(function (section) {
+        const rows = section.querySelectorAll(".hd-food-row");
+        const count = section.querySelector("[data-category-count]");
+        const tbody = section.querySelector(".hd-food-table tbody");
+
+        if (count) {
+            count.textContent = rows.length + (rows.length === 1 ? " Item" : " Items");
+        }
+
+        if (rows.length === 0 && tbody) {
+            const row = document.createElement("tr");
+            row.innerHTML = '<td colspan="6" class="hd-food-empty"><strong>No food items in this category</strong>Add food items using the Add Food Item button.</td>';
+            tbody.appendChild(row);
+        }
+    });
+
+    const uncategorized = document.querySelector("[data-uncategorized-section]");
+
+    if (uncategorized) {
+        const rows = uncategorized.querySelectorAll(".hd-food-row");
+        const count = uncategorized.querySelector("[data-uncategorized-count]");
+
+        if (count) {
+            count.textContent = rows.length + (rows.length === 1 ? " Item" : " Items");
+        }
+
+        if (rows.length === 0) {
+            uncategorized.style.display = "none";
+        }
+    }
+});
+</script>
 {% endblock %}
