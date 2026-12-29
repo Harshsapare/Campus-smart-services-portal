@@ -134,6 +134,14 @@ def get_year_wise_attendance_percentages():
 
 
 def account_counts(request):
+
+    # Only calculate dashboard statistics on the Admin homepage.
+    if (
+        request.path != "/admin/"
+        or not request.user.is_authenticated
+        or not request.user.is_staff
+    ):
+        return {}
     department_counts = (
         StudentProfile.objects
         .values("department")
