@@ -25,6 +25,9 @@ def admin_logout_view(request):
 
 
 urlpatterns = [
+    # Android Native App APIs
+    path("api/", include("api.urls")),
+    
     # Admin logout
     path("admin/logout/", admin_logout_view, name="admin_logout"),
 

@@ -57,6 +57,11 @@ INSTALLED_APPS = [
     "cloudinary",
     "cloudinary_storage",
 
+    # REST API
+    "rest_framework",
+    "rest_framework.authtoken",
+    # Project apps
+    "api",
     "accounts.apps.AccountsConfig",
     "academics",
     "complaints",
